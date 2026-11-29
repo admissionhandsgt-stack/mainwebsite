@@ -356,6 +356,21 @@ export default async function StateRoundResultPage(props: Props) {
         aside={authority ? <StateAuthority a={authority} state={s} level="pg" /> : undefined}
       />
 
+      {/* A round the authority has put on hold says so first, before any figure (Bihar's Round 2, 29 Nov 2026; MP's
+          Round 1 under a High Court order): the round's own note, which says what is on hold and why the figures may change. */}
+      {figures?.note && /\bon hold\b/i.test(figures.note) && (
+        <section className="container-custom pt-8">
+          <p role="note" className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-[15px] leading-relaxed text-foreground dark:border-amber-900/30 dark:bg-amber-950/20">
+            {figures.note}{" "}
+            {figures.noteUrl && (
+              <a href={figures.noteUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary-strong hover:underline dark:text-primary">
+                The notice →
+              </a>
+            )}
+          </p>
+        </section>
+      )}
+
       {newer && (
         <section className="container-custom pt-8">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-primary/30 bg-primary-soft px-5 py-4 text-[15px] leading-relaxed text-foreground">
