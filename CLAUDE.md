@@ -2485,6 +2485,17 @@ showed us for almost none of them (185 impressions in 28 days) because no page a
   opening/closing rank file includes them, so 31 lines differ from it). New `normCategory` case "Bihar", as Round 1's
   adapter stored: UR/GEN → GEN, EBC-GEN → EBC, BC-GEN → BC, "-Female"/"-FEM" → the base + "Female seat", RCG its own list,
   DQ the PwD flag. G.G.S. Sadar Hospital Patna's one D.C.H. seat is not placed (not in the tool). Admission 30 Nov – 1 Dec.
+  **On hold since 29 Nov 2026**: BCECEB's home page says the Round 2 result and the document verification / admission are
+  "kept on hold" and the result's link is gone (checked on the Board's site). The figures stay, with the hold as the note
+  (MP's Round 1 precedent); since that day a state round whose note says "on hold" prints it in an amber box right under
+  the hero, before any figure. **When the Board re-posts Round 2, reload it (zyn-27 sends it) and drop the hold note.**
+  Backup `r2_Bihar_PG_before_2026_11_29_hold.json`.
+- **UP and Rajasthan Round 2, 27 more seats placed (2026-11-29, zyn-27):** UP's "AUTONOMOUS MEDICAL COLLEGE, BULANDSAHAR" is
+  Kalyan Singh GMC, Bulandshahr (NMC's only medical college in that district; its MCC MD/MS courses are the nine the list
+  prints): 12 seats, 870 → 882 lines. Rajasthan: JIET and Vyas, Jodhpur print their State seats as "(Government)" — they are
+  "Rajasthan Private Seats - Govt Quota" (the Board's R2 private matrix of 14.11): 15 seats, 379 → 388 lines (2 in-service
+  only), 0 unplaced. Reloaded from the feed the same way; backups `r2_UP_PG_before_2026_11_29.json`,
+  `r2_RJSTHN_PG_before_2026_11_29.json`.
 - **Uttarakhand's Round 2 (HNBUMU provisional broad sheet, 27 Nov 2026; loaded 2026-11-27, zyn-27):** 108 lines, 7 colleges,
   key "UK PG" R2. The sheet is cumulative; the figures are this round's fresh and upgraded seats only. The feed's codes
   differ from Round 1's: `normCategory` reads UR-MNG as GEN, UR-NRI as GEN + "NRI merit list", "-Female" as the base
