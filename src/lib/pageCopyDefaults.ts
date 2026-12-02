@@ -3422,26 +3422,36 @@ export const PAGE_COPY = {
   "page.services": {
     group: "Page: Services",
     fields: {
-      hero_badge: { label: "Hero badge", value: "Expert NEET Counselling" },
+      hero_badge: { label: "Hero badge", value: "Expert NEET UG & NEET PG Counselling", was: ["Expert NEET Counselling"] },
       hero_title: { label: "Hero title", value: "Your Unfair Advantage in" },
-      hero_accent: { label: "Hero title, coloured part", value: "MBBS Admissions" },
+      // 2026-12-02, owner: "Why this page only state MBBS only?" — the page sells MBBS, MD/MS and DNB counselling.
+      hero_accent: { label: "Hero title, coloured part", value: "MBBS, MD/MS & DNB Admissions", was: ["MBBS Admissions"] },
       hero_subtitle: {
-        label: "Hero line — {students}",
-        value: "While others guess, our students get data-driven strategy, two years of published closing ranks, and dedicated counsellors who've guided {students} students to their dream medical colleges. Every rank has a best-fit seat — we find yours.",
+        label: "Hero line — {students}, {years}",
+        value:
+          "While others guess, you get a plan built on the authorities' own round-by-round results, for MBBS, BDS, MD/MS, DNB, deemed and NRI seats, from counsellors who have guided {students} students in {years} years. Whatever your rank, we find the best seats it can reach, and the order to claim them.",
+        // The old line promised "published closing ranks" (none are shown since 2026-10-12) and a seat for every rank.
+        was: ["While others guess, our students get data-driven strategy, two years of published closing ranks, and dedicated counsellors who've guided {students} students to their dream medical colleges. Every rank has a best-fit seat — we find yours."],
         long: true,
       },
       hero_points: {
         label: "Hero points — one per line",
         value:
-          "1-on-1 Personalized counseling with senior experts\nEvery shortlist backed by the published closing rank it came from\nFee packages negotiated directly with colleges, confirmed in writing\nEvery document pre-checked weeks before your reporting date",
+          "1-on-1 counselling with senior experts, for NEET UG and NEET PG\nEvery shortlist checked for fee, stipend and bond in the official documents\nDirect fee talks with college offices: instalments and terms, where the college offers them\nMCC, deemed and every state's counselling, handled round by round",
+        // No "package" and no "confirmed in writing" (owner, 2026-11-05 and 11-27), no closing ranks shown (2026-10-12).
         was: [
+          "1-on-1 Personalized counseling with senior experts\nEvery shortlist backed by the published closing rank it came from\nFee packages negotiated directly with colleges, confirmed in writing\nEvery document pre-checked weeks before your reporting date",
           "1-on-1 Personalized counseling with senior experts\nEvery shortlist backed by the published closing rank it came from\nEvery document pre-checked weeks before your reporting date",
         ],
         long: true,
       },
       hero_call: { label: "Hero call button", value: "Talk to an Expert" },
       hero_whatsapp: { label: "Hero WhatsApp button", value: "WhatsApp Us" },
-      hero_whatsapp_message: { label: "WhatsApp opening message", value: "Hi, I want to know about your NEET counselling services" },
+      hero_whatsapp_message: {
+        label: "WhatsApp opening message",
+        value: "Hi, I want to know about your NEET UG / NEET PG counselling services",
+        was: ["Hi, I want to know about your NEET counselling services"],
+      },
       stat_students: { label: "Stats bar: students label", value: "Students Guided" },
       stat_ranks: { label: "Stats bar: closing ranks label", value: "Closing Ranks" },
       stat_years: { label: "Stats bar: years label", value: "Years Experience" },
