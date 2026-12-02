@@ -2521,6 +2521,15 @@ try to get past it; read an official state copy instead. NEET MDS 2026 (lowered 
 revised 2026 table, once NBEMS posts one, goes into `NEET_PG_QUALIFYING` as a "lowered" row (the page then prints it beside
 the result's). Copy: "Page: NEET PG cut off reduction". Linked from /neet-pg-cutoff and /neet-pg-marks-vs-rank; hubs sitemap,
 dated by its newest notice.
+**The question as typed (2026-12-02).** At the end of November the page drew ~7,000 impressions a day, the biggest search
+"will neet pg 2026 cut off be reduced" (~1,800 a day at #8.7, 0.1% clicked) — answered only in the FAQ at the foot. While no
+notice is listed, the status heading asks it word for word (`status_title`; `status_title_out` "Has … been reduced?" once a
+notice is out), its answer gives the record without a forecast ("lowered for every NEET PG from 2021 to {prev_year}, each
+time after counselling had begun … known only from NBEMS's notice"), and the title ("NEET PG Cut Off Reduction 2026: Will It
+Be Reduced? Latest") and description lead with it. The record was checked: 2021 (−15 percentile), 2022 (20 Oct 2022), 2023
+(zero percentile, Sep 2023 — Akashvani's government report), 2024 (15th/10th in Jan 2025, then the 5th percentile in Feb
+2025, NBEMS's notice as the press quotes it), 2025 (13 Jan 2026). The earlier-notices intro names 2023's and 2024's, which
+the feed does not hold. Copy carries `was` — re-run `seed_page_copy.mjs` after a deploy that changes it.
 
 ## State counselling rounds of the year in progress (2026-11-04) — never in the predictor
 
@@ -3550,6 +3559,24 @@ Owner: "itne pending task complete karo" (Meta's Conversions API token comes lat
   it — the bot answers' effect (17–23 Nov sat in the November update), the PG title test (decide ~9 Dec) — compares two
   algorithms as well as two versions of a page: read the control group's move first, and avoid template-wide changes to
   titles or descriptions while it rolls out.
+- **"Positions are falling" — read like-for-like first (2026-12-02).** GSC's average-position line rose from ~6.2 to 7.4–8.4
+  at the end of November while clicks held ~700–1,050 a day. Two things moved it: impressions on new, deeper searches
+  (47k → 66k a day; the cut off reduction surge alone ~7k at #7) and a sitewide 3-day dip, 28–30 Nov, in every page family
+  at once (pages ranked every day since 9 Nov: ~6.1 on 27 Nov → 7.5 / 8.3 / 7.5 → 6.2 on 1 Dec), with no server error and
+  no change of ours that touched every family — Google's side. `scripts/tmp/gsc_daily_like.mjs <start> <end>` (pages
+  ranked every day, fixed weights), `gsc_family_daily.mjs`, `gsc_page_pos.mjs <A1> <A2> <B1> <B2>`, `gsc_pos_decompose.mjs`
+  (same query×page vs new vs gone) answer it in a minute; never act on the raw average alone.
+- **An official answer about another year stays off the page (2026-12-02).** The cut off reduction page's searched-question
+  block showed 2023's zero percentile under "NEET PG cutoff reduction" and NBEMS's 2025 reduction under "NEET PG reduced
+  cut off 2026", which reads as if 2026's had been cut. `wrongYear()` in lib/officialAnswer.ts: a search naming a year needs
+  that year in the answer, one naming none takes no answer whose newest year is older than last year, and a year that is
+  only part of a date ("13.01.2026", "13 January 2026") does not count. Applied when the answer is made and on render
+  (5 hidden, all on that page). Test: `scripts/tmp/harness/wrong_year_check.ts`.
+- **WhatsApp PDF lead notes failed for three weeks (fixed 2026-12-02).** `concat_ws` takes VARIADIC "any", so Postgres could
+  not type a bare parameter: every PDF request or "1" reply from a student already on the leads list threw in
+  `waPdf.noteLead` and skipped the team's alert (15 times since 11 Nov, 8 of them a student asking for a call). The note is
+  `::text` now (waPdf.ts, waReplies.ts); the 15 missed notes were added to their 12 leads, marked "[recovered 2 Dec]". Any
+  parameter passed to `concat_ws`, `concat`, `format` or `json_build_object` needs a cast.
 - **The bot implements, not only advises — search answers on our pages** (owner: "review to ara hai lekin usko hum
   website mai kese implement + target karenge… implementation bhi to chaiye"). `lib/searchFaq.ts` + `search_faqs`
   (migration 0059): a real search a page is shown for (Search Console's page) or the hub autocomplete points to goes on
