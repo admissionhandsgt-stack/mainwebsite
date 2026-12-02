@@ -4465,7 +4465,8 @@ export const PAGE_COPY = {
       check_eligible: {
         label: "…result: eligible — {score}, {cat}, {cut}",
         long: true,
-        value: "You're eligible: {score} is at or above the {cat} cut off of {cut}. Now the order of your choices decides which seat you get, and that is where most candidates lose a better seat.",
+        value: "You're eligible: {score} is at or above the {cat} cut off of {cut}. Now the order of your choices decides which seat you get, and that is where a better seat is won or lost.",
+        was: ["You're eligible: {score} is at or above the {cat} cut off of {cut}. Now the order of your choices decides which seat you get, and that is where most candidates lose a better seat."],
       },
       check_below: {
         label: "…result: below — {score}, {cat}, {cut}, {gap}",
