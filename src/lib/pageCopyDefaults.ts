@@ -1537,6 +1537,15 @@ export const PAGE_COPY = {
           "DNB me stipend kitna milta hai? | Counselling ki listing ke hisaab se middle DNB hospital first year me {dnb_y1} mahina deta hai. Join karne se pehle hospital se confirm karein.",
         ].join("\n"),
       },
+      qualifying: {
+        label: "Qualifying marks page — {year}, {gen}, {pwd}, {res}, {out_of}, {prev_year}",
+        long: true,
+        value: [
+          "NEET PG {year} me qualify karne ke liye kitne marks chahiye? | General/EWS ke liye {gen}, General PwBD ke liye {pwd} aur SC/ST/OBC ke liye {res}, {out_of} me se.",
+          "NEET PG me qualify nahi hua to kya kare? | Reduction ke liye pehle se taiyar rahein: apne rank band ke hisaab se college list, fees, stipend aur bond check karke, documents taiyar. {prev_year} tak har saal cut off kam hua tha, counselling shuru hone ke baad.",
+          "Bina qualify kiye management quota se seat mil sakti hai kya? | Nahi. Management aur NRI seat bhi counselling se hi milti hai, sirf qualify kiye candidates ko. Jo bina counselling seat dene ki baat kare, usse bachein.",
+        ].join("\n"),
+      },
       cut_reduction: {
         label: "Cut off reduction page — {year}, {prev_year}, {prev_date}, {after_seats}, {after_clinical}",
         long: true,
@@ -4618,6 +4627,124 @@ export const PAGE_COPY = {
         value:
           "अभी तक NBEMS का कट ऑफ घटाने का कोई नोटिस नहीं आया है। कट ऑफ घटाने का फैसला स्वास्थ्य मंत्रालय करता है और NBEMS उसका नोटिस जारी करता है। 2021 से {prev_year} तक हर साल काउंसलिंग शुरू होने के बाद कट ऑफ घटाया गया था; {year} के लिए यह NBEMS के नोटिस से ही पता चलेगा, और नोटिस आते ही इस पेज पर दिखेगा।",
       },
+    },
+  },
+  "page.pg_qualifying": {
+    group: "Page: NEET PG qualifying marks (and below them)",
+    fields: {
+      eyebrow: { label: "Hero eyebrow — {year}", value: "NBEMS · NEET PG {year}" },
+      title: { label: "Hero title — {year}", value: "NEET PG {year} qualifying marks" },
+      accent: { label: "Hero title, coloured part", value: "category wise, and what to do below them" },
+      subtitle: {
+        label: "Hero line — {gen}, {gen_pct}, {pwd}, {pwd_pct}, {res}, {res_pct}, {out_of}, {date}",
+        long: true,
+        value:
+          "{gen} for General/EWS ({gen_pct} percentile), {pwd} for General PwBD ({pwd_pct}) and {res} for SC/ST/OBC including their PwBD ({res_pct}), out of {out_of}, as NBEMS declared with the result on {date}. Below your category's mark? There is a plan for that too.",
+      },
+      source: { label: "Source line", long: true, value: "From NBEMS's NEET PG result notice and its published scores and ranks, and MCC's NEET PG counselling bulletin." },
+      cta: { label: "Hero button", value: "Plan my next step" },
+      tile_gen: { label: "Tile: General/EWS", value: "General / EWS" },
+      tile_pwd: { label: "Tile: General PwBD", value: "General PwBD" },
+      tile_res: { label: "Tile: SC/ST/OBC", value: "SC / ST / OBC" },
+      tile_below: { label: "Tile: below every mark", value: "Below every category's mark" },
+      tile_below_note: { label: "…note — {year}", value: "candidates in NEET PG {year}" },
+      check_title: { label: "Check — heading — {year}", value: "Did I qualify NEET PG {year}?" },
+      check_intro: {
+        label: "…line — {year}",
+        long: true,
+        value: "Enter your score and category. See at once whether you qualified, the rank your score held, and the next step either way.",
+      },
+      check_score: { label: "…score field — {year}, {out_of}", value: "Your NEET PG {year} score (out of {out_of})" },
+      check_category: { label: "…category field", value: "Your category" },
+      check_button: { label: "…button", value: "Check" },
+      check_eligible: {
+        label: "…result: qualified — {score}, {cat}, {cut}",
+        long: true,
+        value: "You qualified: {score} is at or above the {cat} mark of {cut}. Now your choice order decides which seat you get, and that is where a better seat is won or lost.",
+      },
+      check_below: {
+        label: "…result: below — {score}, {cat}, {cut}, {gap}",
+        long: true,
+        value:
+          "You're {gap} marks below the {cat} mark of {cut}. Your way into this year's counselling is a reduction of the qualifying percentile. Get your plan ready now, so you can move the day it is notified.",
+      },
+      check_rank: { label: "…rank line — {year}, {score}, {rank}", value: "In NBEMS's NEET PG {year} result, a score of {score} held rank {rank}." },
+      check_cta_eligible: { label: "…button when qualified", value: "Get my choice order from a counsellor" },
+      check_cta_below: { label: "…button when below", value: "Get my below-cut-off plan" },
+      check_wa_eligible: { label: "…WhatsApp when qualified — {year}, {score}, {cat}", value: "Hi, my NEET PG {year} score is {score} ({cat}). I qualified and want help with my choice order." },
+      check_wa_below: {
+        label: "…WhatsApp when below — {year}, {score}, {cat}, {gap}",
+        value: "Hi, my NEET PG {year} score is {score} ({cat}), {gap} marks below the qualifying mark. I want personal counselling and a seat plan for if the cut off is reduced.",
+      },
+      check_note: {
+        label: "…small print",
+        long: true,
+        value: "Qualifying marks as NBEMS declared them with the result. Your score is not stored or sent anywhere unless you message us.",
+      },
+      marks_title: { label: "Marks table heading — {year}", value: "NEET PG {year} qualifying marks, category wise" },
+      marks_intro: {
+        label: "…line — {date}",
+        long: true,
+        value: "From NBEMS's result notice of {date}. Qualifying makes you eligible to take part in counselling; it is not a seat. “Candidates at or above” counts the ranks at that score in NBEMS's published result.",
+      },
+      prev_line: {
+        label: "Last year's line — {prev_year}, {p_gen_from}, {p_gen_to}, {p_out_of}, {prev_date}",
+        long: true,
+        value: "In {prev_year} the General/EWS mark was {p_gen_from}/{p_out_of} at the result and was lowered to {p_gen_to} on {prev_date}, for round 3.",
+      },
+      prev_link: { label: "…link words", value: "How the cut off was lowered, year by year" },
+      elig_title: { label: "Eligibility heading — {year}", value: "Qualifying is step one: what NEET PG {year} counselling also asks" },
+      elig_points: {
+        label: "Eligibility points, one per line (from MCC's bulletin)",
+        long: true,
+        value: [
+          "Your MBBS degree, or the provisional certificate, and the mark sheets of every professional examination",
+          "Your internship complete by 30 September 2026, or a certificate from your institution's head that it will be",
+          "Permanent or provisional registration with a State Medical Council (provisional only if the internship ends by 30 September 2026)",
+          "Foreign medical graduates: the FMGE pass, registration with NMC or a State Medical Council, and the internship complete by 30 September 2026",
+        ].join("\n"),
+      },
+      elig_note: { label: "…note", value: "From MCC's NEET PG Counselling 2026 information bulletin. Each state adds its own domicile and document rules." },
+      below_eyebrow: { label: "Below the marks — eyebrow", value: "Below the qualifying marks" },
+      below_title: { label: "…heading", value: "Didn't qualify? This is not the end of your PG plan." },
+      below_intro: {
+        label: "…line",
+        long: true,
+        value:
+          "No college can make you eligible, and no one can promise a seat. What we can do is make sure that if the qualifying percentile comes down, you are first in line with the right list, the right budget and the right documents.",
+      },
+      below_points: {
+        label: "…points, one per line \"title | text\" — {prev_year}, {after_seats}, {after_clinical}",
+        long: true,
+        value: [
+          "Personal counselling, one to one | A senior counsellor on your case: your score, category, budget and states, and what to do each day until the notice, and after it.",
+          "Expert seat strategy and analysis | We map the branches, colleges and seat types your rank band reached in the late rounds, with fee, stipend and bond, so your list is ready before the notice.",
+          "Ready for the reduction | It came for every NEET PG from 2021 to {prev_year}. In {prev_year}, {after_seats} seats in MCC's round 3 and stray round went to candidates below every category's original mark, {after_clinical} of them clinical.",
+          "College fee terms, talked through | We speak with college offices about instalments, a lump-sum or early-payment discount where the college offers one, and hostel and deposit terms. The seat itself comes only through counselling.",
+          "Your documents, checked in advance | MBBS, internship, registration and category certificates checked against MCC's and your state's lists, so nothing stops you on the day.",
+        ].join("\n"),
+      },
+      below_wa: { label: "…WhatsApp button", value: "Get my below-cut-off plan" },
+      below_wa_text: { label: "…WhatsApp message — {year}", value: "Hi, I did not qualify NEET PG {year}. I want personal counselling and a seat plan for if the cut off is reduced. My score: " },
+      below_call: { label: "…call button", value: "Call a counsellor" },
+      below_form: { label: "…form heading", value: "Or leave your number and a counsellor calls you" },
+      faq_title: { label: "FAQ heading — {year}", value: "NEET PG {year} qualifying marks: questions" },
+      faq: {
+        label:
+          "FAQs, one per line \"question | answer\" — {year}, {gen}, {pwd}, {res}, {out_of}, {gen_pct}, {pwd_pct}, {res_pct}, {prev_year}, {after_seats}",
+        long: true,
+        value: [
+          "What are the NEET PG {year} qualifying marks for General and EWS? | {gen} out of {out_of}, the {gen_pct} percentile, as NBEMS declared with the result.",
+          "What are the NEET PG {year} qualifying marks for OBC, SC and ST? | {res} out of {out_of}, the {res_pct} percentile, for SC, ST and OBC candidates and their PwBD candidates.",
+          "What are the NEET PG {year} qualifying marks for PwBD (PwD)? | {pwd} out of {out_of} ({pwd_pct} percentile) for General PwBD; {res} for SC, ST and OBC PwBD.",
+          "What are the passing marks of NEET PG? | NEET PG has no pass mark: it has a qualifying percentile. For {year} that was {gen} for General/EWS, {pwd} for General PwBD and {res} for SC/ST/OBC, out of {out_of}.",
+          "Can I get an MD, MS or DNB seat without qualifying NEET PG? | No. Every PG seat, including management and NRI seats, is allotted through counselling among candidates who qualified, and NMC's regulations bar a college from admitting anyone on its own.",
+          "Is direct admission in MD/MS possible through management quota? | No. Management, NRI and deemed seats are allotted in counselling too. Anyone offering a PG seat without counselling is offering something no college can legally give.",
+          "Will the NEET PG {year} qualifying marks be reduced? | Only NBEMS's notice can say. The qualifying percentile was lowered for every NEET PG from 2021 to {prev_year}, each time after counselling had begun; our cut off reduction page shows this year's notice when it is posted.",
+          "What should I do if I did not qualify NEET PG {year}? | Get ready for a reduction before it comes: a shortlist for your rank band with fee, stipend and bond checked, your documents in order, and your registrations planned. In {prev_year}, {after_seats} seats went to candidates who became eligible only after the reduction.",
+        ].join("\n"),
+      },
+      links_title: { label: "Links heading", value: "More on NEET PG cut off and counselling" },
     },
   },
   "page.pg_bond_state": {

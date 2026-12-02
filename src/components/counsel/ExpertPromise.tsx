@@ -56,7 +56,7 @@ async function copy() {
   return pageCopy("page.counsel_expert", { years: team.years, students: team.students });
 }
 
-export default async function ExpertPromise({ variant = "full", placement, stateName }: { variant?: "full" | "state"; placement: string; stateName?: string }) {
+export default async function ExpertPromise({ variant = "full", placement, stateName }: { variant?: "full" | "state" | "fraud"; placement: string; stateName?: string }) {
   const [c, contact] = await Promise.all([copy(), getContactInfo().catch(() => null)]);
   const phone = contact?.phoneNumber || CONTACT_INFO.phone;
   const waNumber = (contact?.whatsappNumber || CONTACT_INFO.whatsapp).replace(/\D/g, "");
@@ -133,6 +133,9 @@ export default async function ExpertPromise({ variant = "full", placement, state
       </div>
     </section>
   );
+
+  // `fraud`: the seat-booking / direct-admission section alone (the qualifying-marks page, 2026-12-02).
+  if (variant === "fraud") return fraudBlock;
 
   if (variant === "state") return (
     <>

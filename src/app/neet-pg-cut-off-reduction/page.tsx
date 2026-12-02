@@ -290,6 +290,7 @@ export default async function NeetPgCutOffReductionPage() {
   );
 
   const links = [
+    { label: `NEET PG ${d.year} qualifying marks`, href: "/neet-pg-qualifying-marks", note: "Category wise, and what to do below them" },
     { label: `NEET PG ${d.year} marks vs rank`, href: "/neet-pg-marks-vs-rank", note: "Every score with its rank, from NBEMS's result" },
     { label: "NEET PG cut off, branch wise", href: "/neet-pg-cutoff", note: "The rank each branch closed at, round by round" },
     { label: "Clinical branches at a low rank", href: "/neet-pg-low-score-clinical-branches", note: "Where low ranks were admitted, and how" },

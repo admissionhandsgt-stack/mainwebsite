@@ -327,6 +327,11 @@ export default async function NeetPgCutoffPage(props: Props) {
             Has the NEET PG {NEET_PG_QUALIFYING[0].year} cut off been reduced? Every NBEMS reduction notice →
           </Link>
         </p>
+        <p className="mt-2 text-[14px]">
+          <Link href="/neet-pg-qualifying-marks" className="font-semibold text-primary-strong hover:underline dark:text-primary">
+            NEET PG {NEET_PG_QUALIFYING[0].year} qualifying marks, category wise, and what to do if you are below them →
+          </Link>
+        </p>
       </section>
 
       {year && (

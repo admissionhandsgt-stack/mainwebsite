@@ -64,6 +64,8 @@ const STATIC: { path: string; priority: number; freq: SitemapEntry["changeFreque
   { path: "/neet-pg-marks-vs-rank", priority: 0.9, freq: "weekly" },
   // NEET PG cut off reduction (2026-11-26): NBEMS's and MCC's notices lowering the qualifying percentile, by themselves.
   { path: "/neet-pg-cut-off-reduction", priority: 0.8, freq: "daily" },
+  // NEET PG qualifying marks (2026-12-02): category wise, and the plan for a candidate below them.
+  { path: "/neet-pg-qualifying-marks", priority: 0.8, freq: "weekly" },
   { path: "/md-ms-india/stipend", priority: 0.8, freq: "monthly" },
   { path: "/bds-india", priority: 0.8, freq: "weekly" },
   { path: "/ayush-colleges", priority: 0.6, freq: "monthly" },
@@ -378,7 +380,7 @@ async function buildSitemapGroups(): Promise<Record<SitemapGroup, SitemapEntry[]
             ? nmcDay
             : NOTICE_HUBS.has(s.path)
               ? hubDay || undefined
-              : s.path === "/neet-pg-cut-off-reduction"
+              : s.path === "/neet-pg-cut-off-reduction" || s.path === "/neet-pg-qualifying-marks"
                 ? reductionDay || undefined
                 : undefined;
     out.hubs.push({ url: BASE + s.path, lastModified, changeFrequency: s.freq, priority: s.priority });
