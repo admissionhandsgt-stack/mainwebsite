@@ -35,7 +35,8 @@ import { fitDescription, fitTitle } from "@/lib/seoTitle";
  * upgrade; a round 2+ seat not joined costs the deposit; the stray round is only for candidates holding no seat; a state
  * seat joined by the state's round 3 removes you before MCC's stray). "Top clinical branches / top medical colleges" are
  * what the strategy goes after, never a result promised. The way of working is the team's own account, and the page says
- * outright that nobody can guarantee a seat — which Google Ads' misrepresentation policy needs too.
+ * no guarantee of a seat, eligibility or a result (Google Ads' misrepresentation policy and India's 2024 coaching-ad rules
+ * forbid such claims; neither asks for a disclaimer — the owner, 2026-12-02: no negative "no one can guarantee" line).
  *
  * noindex, follow and out of the sitemap: it carries no data of its own, and the round pages answer "neet pg round 3" for
  * search. Every word is in Admin → Content → "Page: NEET PG after Round 2 (ads landing page)". Leads are tagged with the

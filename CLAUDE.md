@@ -236,8 +236,8 @@ beside Expert Counselling's features, "Get Expert Counselling" on WhatsApp and a
 the note says the counsellor tells the fee before anything starts — and **no promise of a seat**. **Said positively since
 2026-12-02 (owner: "hatao ye sab negative chije"):** sales blocks no longer print "No one can promise a seat: counselling
 allots it" (Expert Counselling's note, the counselling-page note, the city lead band, the low-score plans and notes, the
-cut off reduction and qualifying pages) — they say what the plan gives instead, and still promise nothing. Kept on purpose:
-the Round 3 ads page (Google Ads' misrepresentation policy), TrustShield's fraud signs, "how to choose a counsellor"
+cut off reduction and qualifying pages, and the Round 3 ads page — Google Ads needs no such disclaimer, only no false claim)
+— they say what the plan gives instead, and still promise nothing. Kept on purpose: TrustShield's fraud signs, "how to choose a counsellor"
 (a counsellor who says so is a good sign) and /how-we-check-data's "what we never publish". The free side never includes the preference order or the round-by-round call; those are the paid
 service. Service and Know Us steps read: free rank check & call → Expert Counselling → round by round → joining your
 college. Words that are gone and stay gone: "cutoff predictions", "Seat Secured", "zero last-mile", a free call of a stated
@@ -3284,8 +3284,10 @@ seats, budget seats: what the strategy goes after, never a promised result), MCC
 and **no figures** (only MCC's dates from `pg_schedule` and round numbers).
 Strong but true: every rule is MCC's (`lib/choiceFillingRules.ts` — round 3 no resignation or upgrade, a round 2+ seat not
 joined costs the deposit, the stray round only for candidates holding no seat, a state seat joined by the state's round 3
-removes you before MCC's stray), the way of working is the team's own, and the page says outright that nobody can
-guarantee a seat (also what Google Ads' misrepresentation policy needs). Never add "guaranteed", "direct admission",
+removes you before MCC's stray), the way of working is the team's own, and nothing on it claims a seat, eligibility or a
+result. Google Ads' misrepresentation policy (and India's 2024 coaching-ad rules) forbid *claiming* a guarantee; neither
+asks for a "nobody can guarantee" disclaimer, so since 2026-12-02 (owner: "are we claiming to guarantee a seat? no") the
+page says what we commit to instead (`promise_note`, the FAQ "Do you guarantee a seat?" answered with the work and the refund). Never add "guaranteed", "direct admission",
 "100%" or a typed count here — the one exception is the owner's refund promise (`RefundPromise` strip under the form,
 linked to its terms; see "The refund promise" above). `noindex, follow`, not in the sitemap or menus (no data of its own; the round pages answer
 "neet pg round 3" for search). Sections: hero with the call-back form (`#plan`) and the round clock (dates +
