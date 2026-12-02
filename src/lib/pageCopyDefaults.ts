@@ -4414,7 +4414,8 @@ export const PAGE_COPY = {
       plan_note: {
         label: "Personal plan — small print",
         long: true,
-        value: "No one can promise a seat: counselling allots it. A plan gives you every seat your rank can reach, in the right order, on time.",
+        value: "A plan gives you every seat your rank can reach, in the right order, on time.",
+        was: ["No one can promise a seat: counselling allots it. A plan gives you every seat your rank can reach, in the right order, on time."],
       },
       after_title: { label: "Seats after the reduction — heading — {prev_year}", value: "NEET PG {prev_year}: who got a seat after the cut off was lowered" },
       after_intro: {
@@ -4711,7 +4712,8 @@ export const PAGE_COPY = {
         label: "…line",
         long: true,
         value:
-          "No college can make you eligible, and no one can promise a seat. What we can do is make sure that if the qualifying percentile comes down, you are first in line with the right list, the right budget and the right documents.",
+          "If the qualifying percentile comes down, the candidates who gain most are the ones who are ready. We make sure you are first in line: the right list, the right budget and the right documents, prepared before the notice.",
+        was: ["No college can make you eligible, and no one can promise a seat. What we can do is make sure that if the qualifying percentile comes down, you are first in line with the right list, the right budget and the right documents."],
       },
       below_points: {
         label: "…points, one per line \"title | text\" — {prev_year}, {after_seats}, {after_clinical}",
