@@ -2551,6 +2551,23 @@ bot's season seeds carry the reduction searches. When NBEMS lowers 2026's, add i
 to `hist_rows`; the seats section keeps showing the year before the counselling year (2025) until the page's year
 moves on, so a 2026 version of it would need `getAfterReduction(year)` once 2026's late rounds are in `mcc_allotments`.
 
+## NEET PG qualifying marks — /neet-pg-qualifying-marks (2026-12-02)
+
+Owner: *"not eligible candidates jo eligible hona chahte hai unke liye personalised counselling + expert seat strategy &
+analysis + college fee … targeting karo"*. Searched as "neet pg 2026 qualifying marks" (+ for general / obc / sc, reduced,
+pdf), "counselling eligibility criteria 2026", "passing marks", "200 / 250 marks", "direct admission", "failed / not
+qualified" — which had landed on /neet-pg-cutoff (closing ranks) at #7–10 (`scripts/tmp/suggest_notqual.mjs`). The page:
+the marks category wise with candidates at or above (NBEMS's result; 1,06,016 below every category's mark in 2026); "Did I
+qualify?" (`components/reduction/EligibilityCheck`, shared with the reduction page); what else MCC's 2026 bulletin asks
+(MBBS, internship by 30 Sep 2026, registration, FMGE — `elig_points`, re-check each year); below the marks: one-to-one
+counselling, seat strategy for the rank band, fee terms with college offices **where the college offers them**, documents —
+never a promise of eligibility or a seat ("No college can make you eligible, and no one can promise a seat"); the readiness
+check (the reduction page's `ready_*` copy); `ExpertPromise variant="fraud"` (seat booking / direct admission, PGMER-2023
+4.3 and 4.5: no seat, management or NRI included, without qualifying and counselling); FAQs incl. "Is 200 / 250 marks
+qualified" built from NBEMS's marks, and Hinglish lines (`site.faq_hinglish.qualifying`). Copy: "Page: NEET PG qualifying
+marks (and below them)". Linked from /neet-pg-cutoff's qualifying section and the reduction page; hubs sitemap, dated like
+the reduction page. When this year's cut off is lowered, the page uses the lowered table (`lowered ?? result`).
+
 ## State counselling rounds of the year in progress (2026-11-04) — never in the predictor
 
 Owner's rule, 2026-11-04: *"Predictor mai 2026 round 1 ka data use mat karo bas feed karke rakho"*.
