@@ -18,6 +18,8 @@ import DataTools from "@/components/ui/DataTools";
 import QuickPgForm from "@/components/lead/QuickPgForm";
 import RefundPromise from "@/components/counsel/RefundPromise";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
+import EligibilityCheck from "@/components/reduction/EligibilityCheck";
+import ReadinessCheck from "@/components/reduction/ReadinessCheck";
 import { getAfterReduction, type AfterReduction } from "@/lib/cutoffReductionSeats";
 import { hinglishFaqs } from "@/lib/hinglishFaq";
 import { toolLabels } from "@/lib/dataToolLabels";
@@ -228,6 +230,18 @@ export default async function NeetPgCutOffReductionPage() {
     .map((l) => l.split("|").map((x) => x.trim()))
     .filter((x) => x.length >= 3 && x[0] && x[2] && !/\{|\}|\s{2}/.test(x.join(" ")));
   const lowestNegative = (d.prev.lowered?.rows.at(-1)?.score ?? 0) < 0;
+  // The cut offs the eligibility check compares with: this year's lowered table once it is typed in, else the result's.
+  const checkAgainst = d.cur.lowered ?? r;
+  const readyItems = c.ready_items
+    .split("\n")
+    .map((l) => l.split("|").map((x) => x.trim()))
+    .filter((x) => x.length >= 2 && x[0] && x[1])
+    .map(([q, fix]) => ({ q, fix }));
+  const vsHead = c.vs_head.split("|").map((x) => x.trim());
+  const vsRows = c.vs_rows
+    .split("\n")
+    .map((l) => l.split("|").map((x) => x.trim()))
+    .filter((x) => x.length >= 3 && x[0]);
 
   const faqs = [
     { question: c.faq_will_q, answer: out ? c.faq_will_out_a : c.faq_will_a },
@@ -365,6 +379,34 @@ export default async function NeetPgCutOffReductionPage() {
           </>
         )}
       </section>
+
+      {/* ------------------------------------------------------- am I eligible? (score + category, against NBEMS's cut off) */}
+      {checkAgainst && (
+        <section className="container-custom pt-10 md:pt-14" id="check">
+          <EligibilityCheck
+            year={d.year}
+            outOf={checkAgainst.outOf}
+            cutoffs={checkAgainst.rows.map((x) => ({ label: x.category, score: x.score }))}
+            rows={(d.tCur?.rows ?? []).map((x) => [x.score, x.rankMin, x.rankMax] as [number, number, number])}
+            waNumber={waNumber}
+            copy={{
+              title: c.check_title,
+              intro: c.check_intro,
+              score: c.check_score,
+              category: c.check_category,
+              button: c.check_button,
+              eligible: c.check_eligible,
+              below: c.check_below,
+              rank: c.check_rank,
+              cta_eligible: c.check_cta_eligible,
+              cta_below: c.check_cta_below,
+              wa_eligible: c.check_wa_eligible,
+              wa_below: c.check_wa_below,
+              note: c.check_note,
+            }}
+          />
+        </section>
+      )}
 
       {/* ------------------------------------------------------- the personal plan (the page's offer, high on the page) */}
       <section className="container-custom pt-10 md:pt-14" id="plan">
@@ -542,6 +584,65 @@ export default async function NeetPgCutOffReductionPage() {
           <p className="text-[12.5px] leading-relaxed text-muted-foreground">{c.after_note}</p>
         </section>
       )}
+
+      {/* ------------------------------------------------------- readiness, alone vs with us, and the closing ask */}
+      {readyItems.length > 0 && (
+        <section className="container-custom pt-12 md:pt-16" id="ready">
+          <ReadinessCheck
+            items={readyItems}
+            waNumber={waNumber}
+            copy={{ title: c.ready_title, intro: c.ready_intro, result: c.ready_result, gaps: c.ready_gaps, all: c.ready_all, cta: c.ready_cta, wa: c.ready_wa }}
+          />
+        </section>
+      )}
+      {vsRows.length > 0 && (
+        <section className="container-custom pt-12 md:pt-16" id="alone-vs-expert">
+          <h2 className="font-heading text-[clamp(1.3rem,2.3vw,1.75rem)] font-extrabold leading-tight text-foreground">{c.vs_title}</h2>
+          <div className="mt-5 overflow-x-auto rounded-2xl border border-border bg-card">
+            <table className="w-full min-w-[640px] text-left text-sm">
+              <thead className="border-b border-border bg-surface-1 text-[11.5px] uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th scope="col" className="w-[24%] px-4 py-3 font-semibold">{vsHead[0]}</th>
+                  <th scope="col" className="w-[36%] px-4 py-3 font-semibold">{vsHead[1]}</th>
+                  <th scope="col" className="w-[40%] bg-accent-soft px-4 py-3 font-semibold text-foreground">{vsHead[2]}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {vsRows.map((x) => (
+                  <tr key={x[0]}>
+                    <th scope="row" className="px-4 py-3 font-semibold text-foreground">{x[0]}</th>
+                    <td className="px-4 py-3 text-muted-foreground">{x[1]}</td>
+                    <td className="bg-accent-soft/60 px-4 py-3 font-medium text-foreground">
+                      <span className="inline-flex gap-2">
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                        {x[2]}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+      <section className="container-custom pt-10 md:pt-14" id="get-plan">
+        <div className="rounded-3xl bg-primary-strong p-6 text-primary-foreground md:p-9">
+          <h2 className="font-heading max-w-[32ch] text-[clamp(1.4rem,2.6vw,2rem)] font-extrabold leading-tight">{c.final_title}</h2>
+          <p className="mt-3 max-w-[60ch] text-[15.5px] leading-relaxed opacity-90">{c.final_body}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href={wa(c.plan_wa_text)} target="_blank" rel="noopener noreferrer" data-placement="cut_reduction_final_wa" className={waBtn}>
+              <WhatsAppIcon size={18} aria-hidden="true" /> {c.final_wa}
+            </a>
+            <a
+              href={`tel:${phone}`}
+              data-placement="cut_reduction_final_call"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/40 px-5 text-[15px] font-semibold text-primary-foreground hover:bg-white/10"
+            >
+              <Phone className="h-4 w-4" aria-hidden="true" /> {c.final_call}
+            </a>
+          </div>
+        </div>
+      </section>
 
       {/* ------------------------------------------------------- the record, year by year */}
       {hist.length > 0 && (
