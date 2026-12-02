@@ -2561,7 +2561,7 @@ wait nhi kar sakta").** (1) NBEMS's and MCC's PG lists are read every 15 minutes
 a lowering word + a cut off word + NEET PG, not MDS/SS/UG, no other year) seen for the first time re-reads and announces the
 reduction, qualifying-marks, cut off, marks-vs-rank and home pages (`notifyChange`: IndexNow, sitemap resubmit, the edge's
 old copy dropped) and sends the team one WhatsApp + the owner one Telegram line (`announceCutReduction` in lib/alertFeed.ts,
-once per notice via an `alarm.cut-reduction.<hash>` integrations row). Checked on the real titles: it flags "Revised cut-off
+once per notice via an `alarm.cut-reduction.<hash>` integrations row). **NBEMS's notice list answers the server HTTP 403 (its bot check) since about 29 Oct 2026** (last new `alert_feed_seen` row then) — never try to get past it; so the notice reaches the page through MCC's PG list (read fine), Zyn's owner-approved notices (every 5 minutes after approval) or the admin's typed marks below. Checked on the real titles: it flags "Revised cut-off
 scores of NEET-PG 2025 after lowering of qualifying percentiles" for 2025 only. (2) **The revised marks are typed in the admin,
 no deploy**: Admin → Content → Text & numbers → "NEET PG: lowered qualifying marks" (`page.pg_qualifying_lowered`: three
 scores, three percentiles, the notice's date YYYY-MM-DD, its official link, its title). `lib/neetPgQualifyingLive.ts` uses
