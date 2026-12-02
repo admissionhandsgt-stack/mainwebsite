@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ExternalLink, FileText } from "lucide-react";
+import { CheckCircle2, ExternalLink, FileText, Phone } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { fitDescription, fitTitle } from "@/lib/seoTitle";
-import { resolveMetadata } from "@/lib/content";
+import { getContactInfo, resolveMetadata } from "@/lib/content";
 import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
 import { getScoreTables, type ScoreTable } from "@/lib/scoreRank";
 import { NEET_PG_QUALIFYING, type QualifyingNotice } from "@/lib/neetPgQualifying";
@@ -13,6 +13,15 @@ import SectionHead from "@/components/ui/SectionHead";
 import NoticeSummary from "@/components/states/NoticeSummary";
 import DataPageEnd from "@/components/lead/DataPageEnd";
 import { FaqList, LinkCards } from "@/components/counsel/CounselBlocks";
+import InsightCards from "@/components/ui/InsightCards";
+import DataTools from "@/components/ui/DataTools";
+import QuickPgForm from "@/components/lead/QuickPgForm";
+import RefundPromise from "@/components/counsel/RefundPromise";
+import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
+import { getAfterReduction, type AfterReduction } from "@/lib/cutoffReductionSeats";
+import { hinglishFaqs } from "@/lib/hinglishFaq";
+import { toolLabels } from "@/lib/dataToolLabels";
+import { CONTACT_INFO } from "@/lib/constants";
 
 /**
  * /neet-pg-cut-off-reduction (2026-11-26) — "neet pg cut off reduction 2026", "neet pg percentile reduced", "will neet pg
@@ -23,6 +32,14 @@ import { FaqList, LinkCards } from "@/components/counsel/CounselBlocks";
  * off as declared with the result → last year's: original beside lowered, with how many candidates each covered → NEET MDS
  * this year (dental, a separate exam) → earlier NBEMS notices → DataPageEnd → FAQ → links.
  * Every figure is NBEMS's (its notices, its result list); no forecast of whether or when a reduction comes.
+ *
+ * 2026-12-02 (owner: "is page par kam karke more targeted … personalised plan … non eligible whi becomes eligible … state,
+ * branch, category, college, year"): a personal-plan block right after the status (WhatsApp, call, quick form, the refund
+ * strip); "who got a seat after last year's reduction" from MCC's and the states' own results (lib/cutoffReductionSeats.ts:
+ * branch, seat type, category, state — counts, and a branch's last rank only over 3+ colleges); the reduction record year
+ * by year; FAQs for what people search (when, how much, zero percentile, −40, registration, state quota, clinical, which
+ * colleges, the court case, next year, Hindi and Hinglish). Searches by state, branch or college with "cut off reduction"
+ * do not exist (Google and Bing autocomplete, three months of Search Console), so those are sections here, not pages.
  */
 
 const PATH = "/neet-pg-cut-off-reduction";
@@ -53,7 +70,14 @@ async function load() {
   const tCur = tables.find((t) => t.year === year);
   const tPrev = tables.find((t) => t.year === prevYear);
   const notice = red.current[0] ?? null;
-  return { red, year, cur, prevYear, prev, tCur, tPrev, notice };
+  const after = await getAfterReduction(prevYear).catch(() => null);
+  return { red, year, cur, prevYear, prev, tCur, tPrev, notice, after };
+}
+
+/** "MD General Medicine, MS General Surgery, MS Orthopaedics and MD Radio Diagnosis": the clinical branches with the most seats. */
+function topClinical(a: AfterReduction | null, k = 4): string {
+  const names = (a?.branches ?? []).filter((b) => b.kind === "clinical").slice(0, k).map((b) => `${b.name} (${b.seats})`);
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0] ?? "";
 }
 
 type Loaded = Awaited<ReturnType<typeof load>>;
@@ -98,6 +122,20 @@ function tokensOf(d: Loaded) {
     notice_date: fmtDay(d.notice?.on ?? null),
     notice_by: d.notice?.by ?? "",
     mds_date: fmtDay(d.red.mds?.on ?? null),
+    next_year: d.year + 1,
+    after_seats: d.after ? n(d.after.seats) : "",
+    after_clinical: d.after ? n(d.after.clinical) : "",
+    after_colleges: d.after ? n(d.after.colleges) : "",
+    after_govt: d.after ? n(d.after.government) : "",
+    after_deemed: d.after ? n(d.after.deemed) : "",
+    after_aiq: d.after ? n(d.after.families.find((f) => /^all india/i.test(f.label))?.seats ?? 0) : "",
+    top_clinical: topClinical(d.after),
+    state_count: d.after?.stateLater.length ? d.after.stateLater.length : "",
+    state_options: d.after?.stateLaterTotal ? n(d.after.stateLaterTotal) : "",
+    floor_rank: d.after ? n(d.after.floorRank) : "",
+    floor_score: d.after?.floorScore ?? "",
+    gen_band: d.after ? n(d.after.genBand) : "",
+    before_max: d.after?.beforeMax ? n(d.after.beforeMax) : "",
   };
 }
 
@@ -160,23 +198,89 @@ export default async function NeetPgCutOffReductionPage() {
   const d = await load();
   const t = tokensOf(d);
   const out = !!d.notice;
-  const [c, heroImage] = await Promise.all([pageCopy("page.pg_cut_reduction", t), pageHeroImage("page.pg_cut_reduction.hero", "page.neet_pg_marks_rank.hero")]);
+  const [figures, contact, quick, labels] = await Promise.all([
+    pageCopy("page.services.figures"),
+    getContactInfo().catch(() => null),
+    pageCopy("site.quick_form", { college: "Cut off reduction", topic: "Cut off reduction" }),
+    toolLabels("branch_search"),
+  ]);
+  const tk = { ...t, years: figures.years, students: figures.students };
+  const [c, heroImage, hinglish] = await Promise.all([
+    pageCopy("page.pg_cut_reduction", tk),
+    pageHeroImage("page.pg_cut_reduction.hero", "page.neet_pg_marks_rank.hero"),
+    hinglishFaqs("cut_reduction", tk).catch(() => []),
+  ]);
   const r = d.cur.result;
+  const a = d.after;
+  const waNumber = (contact?.whatsappNumber || CONTACT_INFO.whatsapp).replace(/\D/g, "");
+  const phone = contact?.phoneNumber || CONTACT_INFO.phone;
+  const wa = (text: string) => `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
+  const formCopy = { name: quick.name, phone: quick.phone, rank: quick.rank, rank_hint: quick.rank_hint, button: quick.button, done: quick.done, privacy: quick.privacy };
+  // "title | text" lines; a line left with an empty figure (no state rows, say) is dropped rather than shown with a gap.
+  const points = (a ? c.plan_points : "")
+    .split("\n")
+    .map((l) => l.split("|").map((x) => x.trim()))
+    .filter((x) => x.length >= 2 && x[0] && x[1] && !/\s{2}|\(\s|\s\)|\b0 seat options/.test(x[1]))
+    .map(([title, text]) => ({ title, text }));
+  const histHead = c.hist_head.split("|").map((x) => x.trim());
+  const hist = c.hist_rows
+    .split("\n")
+    .map((l) => l.split("|").map((x) => x.trim()))
+    .filter((x) => x.length >= 3 && x[0] && x[2] && !/\{|\}|\s{2}/.test(x.join(" ")));
+  const lowestNegative = (d.prev.lowered?.rows.at(-1)?.score ?? 0) < 0;
 
   const faqs = [
     { question: c.faq_will_q, answer: out ? c.faq_will_out_a : c.faq_will_a },
+    !out ? { question: c.faq_when_q, answer: c.faq_when_a } : null,
     r ? { question: c.faq_what_q, answer: c.faq_what_a } : null,
     d.prev.lowered && d.prev.result ? { question: c.faq_prev_q, answer: c.faq_prev_a } : null,
+    d.prev.lowered ? { question: c.faq_history_q, answer: c.faq_history_a } : null,
+    d.prev.lowered ? { question: c.faq_zero_q, answer: c.faq_zero_a } : null,
+    lowestNegative ? { question: c.faq_minus_q, answer: c.faq_minus_a } : null,
+    { question: c.faq_register_q, answer: c.faq_register_a },
+    a?.stateLater.length ? { question: c.faq_state_q, answer: c.faq_state_a } : null,
+    a?.clinical ? { question: c.faq_clinical_q, answer: c.faq_clinical_a } : null,
+    a ? { question: c.faq_colleges_q, answer: c.faq_colleges_a } : null,
     { question: c.faq_rank_q, answer: c.faq_rank_a },
     { question: c.faq_who_q, answer: c.faq_who_a },
+    { question: c.faq_court_q, answer: c.faq_court_a },
+    { question: c.faq_next_q, answer: c.faq_next_a },
     d.red.mds ? { question: c.faq_mds_q, answer: c.faq_mds_a } : null,
+    !out ? { question: c.faq_hindi_q, answer: c.faq_hindi_a } : null,
+    ...(!out && a ? hinglish : []),
   ].filter((f): f is { question: string; answer: string } => !!f && !!f.question && !!f.answer);
+
+  const waBtn = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-5 text-[15px] font-bold text-accent-foreground hover:bg-accent/90";
+  const callBtn = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-card px-5 text-[15px] font-semibold text-foreground hover:border-primary/40";
+  const mini = (title: string, head: [string, string], list: { label: string; value: string }[], note?: string) => (
+    <div className="mb-5 break-inside-avoid overflow-hidden rounded-2xl border border-border bg-card">
+      <table className="w-full text-left text-sm">
+        <caption className="px-4 pt-3 text-left text-[13.5px] font-semibold text-foreground">{title}</caption>
+        <thead className="border-b border-border text-[11.5px] uppercase tracking-wide text-muted-foreground">
+          <tr>
+            <th scope="col" className="px-4 py-2 font-semibold">{head[0]}</th>
+            <th scope="col" className="px-4 py-2 text-right font-semibold">{head[1]}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {list.map((x) => (
+            <tr key={x.label}>
+              <th scope="row" className="px-4 py-2 font-medium text-foreground">{x.label}</th>
+              <td className="tnum px-4 py-2 text-right">{x.value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {note && <p className="px-4 pb-3 pt-1 text-[12px] leading-relaxed text-muted-foreground">{note}</p>}
+    </div>
+  );
 
   const links = [
     { label: `NEET PG ${d.year} marks vs rank`, href: "/neet-pg-marks-vs-rank", note: "Every score with its rank, from NBEMS's result" },
     { label: "NEET PG cut off, branch wise", href: "/neet-pg-cutoff", note: "The rank each branch closed at, round by round" },
     { label: "Clinical branches at a low rank", href: "/neet-pg-low-score-clinical-branches", note: "Where low ranks were admitted, and how" },
     { label: `NEET PG counselling ${d.year}`, href: `/neet-pg-counselling/${d.year}`, note: "MCC's rounds and results, and each state's" },
+    { label: `NEET PG ${d.year} round 3`, href: `/neet-pg-counselling/${d.year}/round-3-result`, note: "MCC's dates and rules, and last year's round 3" },
     { label: "NEET PG choice filling", href: "/neet-pg-choice-filling", note: "Rounds, upgrades, deposits — MCC's rules" },
     { label: "Every authority's latest notices", href: "/neet-counselling-updates", note: "NBEMS, MCC and each state, newest first" },
   ];
@@ -262,6 +366,46 @@ export default async function NeetPgCutOffReductionPage() {
         )}
       </section>
 
+      {/* ------------------------------------------------------- the personal plan (the page's offer, high on the page) */}
+      <section className="container-custom pt-10 md:pt-14" id="plan">
+        <div className="grid gap-6 rounded-3xl border border-primary/20 bg-primary-soft/40 p-5 md:p-8 lg:grid-cols-[1.35fr_1fr]">
+          <div>
+            <p className="text-[12px] font-bold uppercase tracking-wide text-primary-strong dark:text-primary">{c.plan_eyebrow}</p>
+            <h2 className="font-heading mt-2 text-[clamp(1.35rem,2.4vw,1.85rem)] font-extrabold leading-tight text-foreground">{c.plan_title}</h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{c.plan_intro}</p>
+            {points.length > 0 && (
+              <ul className="mt-5 space-y-3">
+                {points.map((x) => (
+                  <li key={x.title} className="flex gap-3">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+                    <div>
+                      <p className="text-[15px] font-semibold text-foreground">{x.title}</p>
+                      <p className="mt-0.5 text-[14px] leading-relaxed text-muted-foreground">{x.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href={wa(c.plan_wa_text)} target="_blank" rel="noopener noreferrer" data-placement="cut_reduction_plan_wa" className={waBtn}>
+                <WhatsAppIcon size={18} aria-hidden="true" /> {c.plan_wa}
+              </a>
+              <a href={`tel:${phone}`} data-placement="cut_reduction_plan_call" className={callBtn}>
+                <Phone className="h-4 w-4" aria-hidden="true" /> {c.plan_call}
+              </a>
+            </div>
+            <p className="mt-3 text-[12.5px] leading-relaxed text-muted-foreground">{c.plan_note}</p>
+          </div>
+          <div className="self-start rounded-2xl border border-border bg-card p-5">
+            <p className="font-heading text-[16px] font-bold text-foreground">{c.plan_form_title}</p>
+            <div className="mt-4">
+              <QuickPgForm source="Cut off reduction page — personal plan" waHref={wa(c.plan_wa_text)} copy={formCopy} stacked formName="cut_reduction_plan" />
+            </div>
+            <RefundPromise variant="strip" placement="cut_reduction_plan" className="mt-4" />
+          </div>
+        </div>
+      </section>
+
       {/* ------------------------------------------------------- this year's cut off, as declared */}
       {r && (
         <section className="container-custom pt-10 md:pt-14" id="qualifying">
@@ -298,6 +442,134 @@ export default async function NeetPgCutOffReductionPage() {
               NBEMS's notice →
             </a>
           </p>
+        </section>
+      )}
+
+      {/* ------------------------------------------------------- who got a seat after last year's reduction */}
+      {a && (
+        <section className="container-custom pt-10 md:pt-14" id="seats-after">
+          <SectionHead icon="people" title={c.after_title} intro={c.after_intro} />
+          <InsightCards
+            className="mt-5"
+            items={[
+              { icon: "people", label: c.after_tile_seats, value: n(a.seats), note: c.after_tile_seats_note },
+              { icon: "spark", label: c.after_tile_clinical, value: n(a.clinical), note: c.after_tile_clinical_note },
+              { icon: "college", label: c.after_tile_colleges, value: n(a.colleges), note: c.after_tile_colleges_note },
+              { icon: "authority", label: c.after_tile_aiq, value: t.after_aiq, note: c.after_tile_aiq_note },
+            ]}
+          />
+          <h3 className="font-heading mt-8 text-[17px] font-bold text-foreground" id="seats-after-branches">
+            {c.after_branch_title}
+          </h3>
+          {a.branches.length >= 8 && (
+            <DataTools
+              id="after-branches-tools"
+              className="mt-3"
+              targets={["after-branches"]}
+              total={a.branches.length}
+              placement="cut_reduction_branches"
+              labels={labels}
+              chips={[
+                {
+                  key: "kind",
+                  label: "Kind",
+                  options: (
+                    [
+                      ["clinical", "Clinical"],
+                      ["para", "Para-clinical"],
+                      ["pre", "Pre-clinical"],
+                    ] as const
+                  )
+                    .filter(([k]) => a.branches.some((b) => b.kind === k))
+                    .map(([value, label]) => ({ value, label })),
+                },
+              ]}
+              sorts={[
+                { key: "seats", label: "Most seats first", dir: "desc" },
+                { key: "col", label: "Most colleges first", dir: "desc" },
+                { key: "deep", label: "Highest last rank first", dir: "desc" },
+                { key: "name", label: "Branch, A–Z", text: true },
+              ]}
+            />
+          )}
+          <div className="mt-3 overflow-x-auto rounded-2xl border border-border bg-card">
+            <table id="after-branches" className="w-full min-w-[560px] text-left text-sm">
+              <thead className="border-b border-border bg-surface-1 text-[11.5px] uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-semibold">Branch</th>
+                  <th scope="col" className="px-4 py-3 text-right font-semibold">Seats</th>
+                  <th scope="col" className="px-4 py-3 text-right font-semibold">Colleges</th>
+                  <th scope="col" className="px-4 py-3 text-right font-semibold">Last rank admitted</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {a.branches.map((b) => (
+                  <tr
+                    key={b.slug}
+                    data-row=""
+                    data-f-kind={b.kind}
+                    data-s-name={b.name.toLowerCase()}
+                    data-s-seats={b.seats}
+                    data-s-col={b.colleges}
+                    {...(b.deepest != null ? { "data-s-deep": b.deepest } : {})}
+                  >
+                    <th scope="row" className="px-4 py-2.5 font-medium">
+                      <Link href={`/md-ms-india/branches/${b.slug}`} className="text-foreground hover:text-primary hover:underline">
+                        {b.name}
+                      </Link>
+                    </th>
+                    <td className="tnum px-4 py-2.5 text-right font-semibold">{n(b.seats)}</td>
+                    <td className="tnum px-4 py-2.5 text-right text-muted-foreground">{n(b.colleges)}</td>
+                    <td className="tnum px-4 py-2.5 text-right">{b.deepest != null ? n(b.deepest) : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-2 text-[12.5px] leading-relaxed text-muted-foreground">{c.after_branch_note}</p>
+          <div className="mt-8 lg:columns-2 lg:gap-5">
+            {mini(c.after_family_title, ["Seat type", "Seats"], a.families.map((f) => ({ label: f.label, value: n(f.seats) })))}
+            {mini(c.after_category_title, ["Category", "Seats"], a.categories.map((f) => ({ label: f.label, value: n(f.seats) })))}
+            {mini(c.after_state_title, ["State", "Seats"], a.states.slice(0, 12).map((f) => ({ label: f.state, value: n(f.seats) })))}
+            {a.stateLater.length > 0 &&
+              mini(
+                c.after_later_title,
+                ["State", "Seat options"],
+                a.stateLater.slice(0, 12).map((f) => ({ label: f.state, value: n(f.options) })),
+                c.after_later_note,
+              )}
+          </div>
+          <p className="text-[12.5px] leading-relaxed text-muted-foreground">{c.after_note}</p>
+        </section>
+      )}
+
+      {/* ------------------------------------------------------- the record, year by year */}
+      {hist.length > 0 && (
+        <section className="container-custom pt-10 md:pt-14" id="history">
+          <SectionHead icon="route" title={c.hist_title} intro={c.hist_intro} />
+          <div className="mt-5 overflow-x-auto rounded-2xl border border-border bg-card">
+            <table className="w-full min-w-[620px] text-left text-sm">
+              <thead className="border-b border-border bg-surface-1 text-[11.5px] uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  {histHead.map((h) => (
+                    <th key={h} scope="col" className="px-4 py-3 font-semibold">
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {hist.map((x) => (
+                  <tr key={x[0]}>
+                    <th scope="row" className="whitespace-nowrap px-4 py-3 font-semibold text-foreground">{x[0]}</th>
+                    <td className="px-4 py-3 text-muted-foreground">{x[1]}</td>
+                    <td className="px-4 py-3">{x[2]}</td>
+                    <td className="px-4 py-3 text-muted-foreground">{x[3] ?? ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </section>
       )}
 

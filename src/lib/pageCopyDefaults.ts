@@ -1537,6 +1537,16 @@ export const PAGE_COPY = {
           "DNB me stipend kitna milta hai? | Counselling ki listing ke hisaab se middle DNB hospital first year me {dnb_y1} mahina deta hai. Join karne se pehle hospital se confirm karein.",
         ].join("\n"),
       },
+      cut_reduction: {
+        label: "Cut off reduction page — {year}, {prev_year}, {prev_date}, {after_seats}, {after_clinical}",
+        long: true,
+        value: [
+          "NEET PG {year} cut off kab kam hoga? | Abhi koi date ya notice nahi aaya hai. Pichhle saalon me notice counselling shuru hone ke baad aaya: {prev_year} ka {prev_date} ko, round 3 ke liye. NBEMS ka notice aate hi is page par dikhega.",
+          "Kya NEET PG {year} ka cut off kam hoga? | Yeh NBEMS ke notice se hi pata chalega. 2021 se {prev_year} tak har saal cut off kam kiya gaya tha, har baar counselling shuru hone ke baad.",
+          "Cut off kam hone ke baad seat milti hai kya? | {prev_year} me reduction ke baad eligible hue candidates ko MCC ke round 3 aur stray round me {after_seats} seats mili, jinme {after_clinical} clinical branch ki thi.",
+          "Cut off kam hone par kya karna chahiye? | Notice aate hi MCC aur apne state me registration karein, aur choice list pehle se taiyar rakhein: branch, college, fees aur bond apne rank ke hisaab se. Yeh plan hum aapke saath banate hain.",
+        ].join("\n"),
+      },
       choice_filling: {
         label: "Choice filling (and the Hinglish counselling guide) — MCC's 2026 rules, no tokens",
         long: true,
@@ -4358,6 +4368,168 @@ export const PAGE_COPY = {
       faq_mds_q: { label: "FAQ: NEET MDS — {year}", value: "Was the NEET MDS {year} cut off reduced?" },
       faq_mds_a: { label: "…answer — {year}, {mds_date}", value: "Yes. NBEMS lowered the NEET MDS {year} qualifying percentiles by its notice of {mds_date}. It applies to MDS (dental PG) only, not to NEET PG.", long: true },
       links_title: { label: "Links heading", value: "More on NEET PG cut off and counselling" },
+      plan_eyebrow: { label: "Personal plan — eyebrow", value: "Personal plan · cut off reduction" },
+      plan_title: { label: "Personal plan — heading", value: "Eligible after a reduction? Have your list ready before NBEMS's notice." },
+      plan_intro: {
+        label: "Personal plan — line",
+        long: true,
+        value:
+          "Newly eligible candidates get their seats in the late rounds: round 3, the stray round and the states' later rounds. The window between the notice and choice locking is short, and the students who gain most are the ones whose choice list is ready before it opens.",
+      },
+      plan_points: {
+        label:
+          "Personal plan — points, one per line \"title | text\" — {after_seats}, {after_clinical}, {top_clinical}, {state_count}, {state_options}, {prev_year}, {years}, {students}",
+        long: true,
+        value: [
+          "Specialists in the late rounds | {after_seats} seats in MCC's {prev_year} round 3 and stray round went to candidates who were below every category's original cut off. Planning these late rounds has been part of our counsellors' work for {years} years.",
+          "Your list before the notice | Branches, colleges, fee, stipend and bond for your rank band, worked out in advance, so you register and lock choices on day one, not day three.",
+          "Clinical seats do go | {after_clinical} of those {prev_year} seats were clinical branches, among them {top_clinical}. Which ones fit your rank, budget and bond is the plan we build with you.",
+          "MCC, deemed and every state | In {prev_year}, {state_count} states' later rounds also admitted ranks beyond the original cut off ({state_options} seat options). We follow every counselling you can enter.",
+          "The rules that cost money | From round 2 a seat you do not join costs the security deposit, and a round 3 seat cannot be resigned. We tell you which seat to take and which to let go.",
+        ].join("\n"),
+      },
+      plan_wa: { label: "Personal plan — WhatsApp button", value: "Get my cut off reduction plan" },
+      plan_wa_text: { label: "Personal plan — WhatsApp message", value: "Hi, I want a personal NEET PG plan for the cut off reduction. My NEET PG {year} score / rank: " },
+      plan_call: { label: "Personal plan — call button", value: "Call a counsellor" },
+      plan_form_title: { label: "Personal plan — form heading", value: "Or leave your number and a counsellor calls you" },
+      plan_note: {
+        label: "Personal plan — small print",
+        long: true,
+        value: "No one can promise a seat: counselling allots it. A plan gives you every seat your rank can reach, in the right order, on time.",
+      },
+      after_title: { label: "Seats after the reduction — heading — {prev_year}", value: "NEET PG {prev_year}: who got a seat after the cut off was lowered" },
+      after_intro: {
+        label: "…line — {prev_year}, {floor_rank}, {floor_score}, {p_out_of}",
+        long: true,
+        value:
+          "Counted from MCC's {prev_year} round 3 and stray round results. A candidate ranked beyond AIR {floor_rank} scored below {floor_score}/{p_out_of}, the lowest original cut off of any category, so could take part only because it was lowered.",
+      },
+      after_tile_seats: { label: "…tile: seats", value: "Seats after the reduction" },
+      after_tile_seats_note: { label: "…tile note — {prev_year}", value: "MCC round 3 + stray, {prev_year}" },
+      after_tile_clinical: { label: "…tile: clinical", value: "Clinical branches" },
+      after_tile_clinical_note: { label: "…tile note", value: "medicine, surgery, radiology and more" },
+      after_tile_colleges: { label: "…tile: colleges", value: "Colleges" },
+      after_tile_colleges_note: { label: "…tile note", value: "government and deemed" },
+      after_tile_aiq: { label: "…tile: AIQ", value: "All India Quota seats" },
+      after_tile_aiq_note: { label: "…tile note", value: "at government colleges" },
+      after_note: {
+        label: "…under the tables — {gen_band}, {p_gen_from}, {floor_score}, {before_max}",
+        long: true,
+        value:
+          "A floor, not the whole count: {gen_band} more seats went to General/EWS candidates between their own cut off ({p_gen_from}) and {floor_score}, who were also eligible only after the reduction. Before the notice, rounds 1 and 2 admitted ranks up to {before_max}.",
+      },
+      after_branch_title: { label: "…branch table heading", value: "Branch by branch" },
+      after_branch_note: {
+        label: "…branch table note",
+        long: true,
+        value: "Seats allotted, not seat options. The last rank admitted is shown only where the branch's seats were at three or more colleges.",
+      },
+      after_family_title: { label: "…seat type heading", value: "By seat type" },
+      after_category_title: { label: "…category heading", value: "By category" },
+      after_state_title: { label: "…state heading (MCC)", value: "Where the seats were (MCC)" },
+      after_later_title: { label: "…state counsellings heading", value: "The states' own later rounds" },
+      after_later_note: {
+        label: "…state counsellings note — {floor_rank}, {prev_year}",
+        long: true,
+        value: "Seat options (a college's course in one quota and category) whose last admitted rank was beyond AIR {floor_rank} in a state's rounds after round 2, {prev_year}.",
+      },
+      hist_title: { label: "History heading", value: "When, and how far, the NEET PG cut off came down" },
+      hist_intro: {
+        label: "History line — {prev_year}",
+        long: true,
+        value:
+          "Every NEET PG from 2021 to {prev_year} had its qualifying percentile lowered after counselling had begun. NBEMS notifies it on the Health Ministry's direction; the ranks do not change.",
+      },
+      hist_rows: {
+        label:
+          "History rows, one per line \"exam | when | lowered to | for\" — {prev_year}, {prev_date}, {p_gen_pct_to}, {p_gen_to}, {p_pwd_to}, {p_res_to}, {p_out_of}",
+        long: true,
+        value: [
+          "NEET PG {prev_year} | {prev_date} | General/EWS {p_gen_pct_to} percentile ({p_gen_to}/{p_out_of}), General PwBD 5th ({p_pwd_to}), SC/ST/OBC 0th ({p_res_to}) | round 3",
+          "NEET PG 2024 | January 2025, then February 2025 | 15th percentile (General/EWS) and 10th (reserved), then the 5th for every category | round 3, then after the stray round",
+          "NEET PG 2023 | 20 September 2023 | zero percentile for every category | round 3, registration reopened",
+          "NEET PG 2022 | 20 October 2022 | lowered; NBEMS published revised cut-off scores | —",
+          "NEET PG 2021 | March 2022 | 15 percentile lower for every category | —",
+        ].join("\n"),
+      },
+      hist_head: { label: "History table headings — exam | when | lowered to | for", value: "NEET PG | Lowered on | Lowered to | For" },
+      faq_when_q: { label: "FAQ: when — {year}", value: "When will the NEET PG {year} cut off be reduced?" },
+      faq_when_a: {
+        label: "…answer — {year}, {prev_year}, {prev_date}",
+        long: true,
+        value:
+          "No date is announced and no notice is listed yet. In earlier years the notice came once counselling was under way: {prev_year}'s on {prev_date} (for round 3), 2024's in January and again in February 2025, 2023's on 20 September 2023 (before round 3). This page shows {year}'s notice when NBEMS or MCC posts it.",
+      },
+      faq_history_q: { label: "FAQ: how much earlier", value: "How much was the NEET PG cut off reduced in earlier years?" },
+      faq_history_a: {
+        label: "…answer — {prev_year}, {p_gen_pct_to}",
+        long: true,
+        value:
+          "{prev_year}: to the {p_gen_pct_to} percentile for General/EWS, 5th for General PwBD and 0th for SC/ST/OBC. 2024: to the 15th and 10th percentile in January 2025, then the 5th for every category in February 2025. 2023: to zero for every category. 2021: 15 percentile lower for every category.",
+      },
+      faq_zero_q: { label: "FAQ: zero percentile", value: "Was the NEET PG cut off reduced to zero percentile?" },
+      faq_zero_a: {
+        label: "…answer — {year}, {prev_year}, {p_gen_pct_to}, {p_gen_to}, {p_res_to}",
+        long: true,
+        value:
+          "Yes, in recent years: for NEET PG 2023 to zero percentile in every category (20 September 2023), and for NEET PG {prev_year} to the 0th percentile ({p_res_to} marks) for SC/ST/OBC, with General/EWS at the {p_gen_pct_to} percentile ({p_gen_to} marks). For NEET PG {year} no reduction notice is listed yet.",
+      },
+      faq_minus_q: { label: "FAQ: minus marks — {prev_year}, {p_res_to}", value: "Why was the NEET PG {prev_year} cut off {p_res_to} marks?" },
+      faq_minus_a: {
+        label: "…answer — {prev_year}, {p_res_to}, {p_out_of}",
+        long: true,
+        value:
+          "The 0th percentile is the lowest score anyone got. With negative marking, that was {p_res_to} out of {p_out_of} in {prev_year}, so after the reduction every SC/ST/OBC candidate who sat the paper was eligible to take part.",
+      },
+      faq_register_q: { label: "FAQ: registration", value: "Does registration reopen after a NEET PG cut off reduction?" },
+      faq_register_a: {
+        label: "…answer — {prev_year}",
+        long: true,
+        value:
+          "It has: in {prev_year} newly eligible candidates registered and took part from round 3, on MCC's and each state's own dates, and in 2023 MCC reopened registration and choice filling for round 3 after the zero-percentile notice. The window is short, so have your choice list ready before the notice.",
+      },
+      faq_state_q: { label: "FAQ: state quota", value: "Does a lowered NEET PG cut off apply to state quota counselling?" },
+      faq_state_a: {
+        label: "…answer — {prev_year}, {state_count}, {state_options}",
+        long: true,
+        value:
+          "It did in {prev_year}: in {state_count} states, {state_options} state seat options closed at a rank beyond the original cut off in their rounds after round 2. Each state announces its own registration for newly eligible candidates after NBEMS's notice.",
+      },
+      faq_clinical_q: { label: "FAQ: clinical branch", value: "Can I get a clinical branch after the NEET PG cut off is reduced?" },
+      faq_clinical_a: {
+        label: "…answer — {prev_year}, {after_clinical}, {top_clinical}",
+        long: true,
+        value:
+          "Candidates did in {prev_year}: {after_clinical} clinical seats in MCC's round 3 and stray round went to candidates who were below every category's original cut off, among them {top_clinical}. Most were All India Quota seats at government colleges or deemed universities' paid seats.",
+      },
+      faq_colleges_q: { label: "FAQ: which colleges", value: "Which colleges give seats after a NEET PG cut off reduction?" },
+      faq_colleges_a: {
+        label: "…answer — {prev_year}, {after_colleges}, {after_govt}, {after_deemed}",
+        long: true,
+        value:
+          "In {prev_year}, {after_colleges} colleges admitted candidates who were eligible only after the reduction: {after_govt} seats at government colleges (mostly All India Quota) and {after_deemed} at deemed universities (paid and NRI seats). Which of them fit your rank, budget and bond is what a counsellor works out with you.",
+      },
+      faq_court_q: { label: "FAQ: court case", value: "Is the NEET PG cut off reduction case in the Supreme Court?" },
+      faq_court_a: {
+        label: "…answer — {year}",
+        long: true,
+        value:
+          "A plea challenging the reduction for NEET PG 2025-26 is before the Supreme Court, which sought the Centre's response in February 2026, as Akashvani reported. Any change for NEET PG {year} appears on this page only when NBEMS posts a notice.",
+      },
+      faq_next_q: { label: "FAQ: next year — {next_year}", value: "What will the NEET PG {next_year} cut off be?" },
+      faq_next_a: {
+        label: "…answer — {next_year}, {year}",
+        long: true,
+        value:
+          "NBEMS declares it with the NEET PG {next_year} result. For {year} the information bulletin's minimum was the 50th percentile for General/EWS, the 45th for General PwBD and the 40th for SC/ST/OBC; the marks follow from how candidates score that year.",
+      },
+      faq_hindi_q: { label: "FAQ in Hindi — {year}", value: "क्या नीट पीजी {year} का कट ऑफ कम होगा?" },
+      faq_hindi_a: {
+        label: "…answer in Hindi — {year}, {prev_year}",
+        long: true,
+        value:
+          "अभी तक NBEMS का कट ऑफ घटाने का कोई नोटिस नहीं आया है। कट ऑफ घटाने का फैसला स्वास्थ्य मंत्रालय करता है और NBEMS उसका नोटिस जारी करता है। 2021 से {prev_year} तक हर साल काउंसलिंग शुरू होने के बाद कट ऑफ घटाया गया था; {year} के लिए यह NBEMS के नोटिस से ही पता चलेगा, और नोटिस आते ही इस पेज पर दिखेगा।",
+      },
     },
   },
   "page.pg_bond_state": {

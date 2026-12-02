@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { resolveMetadata } from "@/lib/content";
 import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
-import { getCityIndex } from "@/lib/cityQueries";
+import { getCityIndex, type CityIndexEntry } from "@/lib/cityQueries";
 import StructuredData, { breadcrumb, webPage } from "@/components/seo/StructuredData";
 import DataHero from "@/components/hero/DataHero";
 import SectionHead from "@/components/ui/SectionHead";
@@ -16,7 +16,7 @@ import LeadCapture from "@/components/lead/LeadCapture";
 const PATH = "/medical-colleges";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const cities = (await getCityIndex().catch(() => [])).filter((c) => c.indexable);
+  const cities = (await getCityIndex().catch((): CityIndexEntry[] => [])).filter((c) => c.indexable);
   return resolveMetadata(PATH, {
     title: "Medical Colleges by City in India: PG Fees, MD/MS & MBBS Seats",
     description: `${cities.length} Indian cities with five or more MD/MS colleges — each with every college's 2026-27 PG fee, NMC seats, stipend, bond and branches.`,
@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CityHub() {
-  const cities = (await getCityIndex().catch(() => [])).filter((c) => c.indexable);
+  const cities = (await getCityIndex().catch((): CityIndexEntry[] => [])).filter((c) => c.indexable);
   const colleges = cities.reduce((s, c) => s + c.mdms, 0);
   const [c, heroImage] = await Promise.all([pageCopy("page.city_hub", { cities: cities.length, colleges }), pageHeroImage("page.city.hero")]);
   const byState = new Map<string, typeof cities>();
