@@ -44,6 +44,7 @@ export type AfterReduction = {
 };
 
 const rows = <T,>(r: unknown) => r as unknown as T[];
+const KIND_ORDER: Record<BranchKind, number> = { clinical: 0, para: 1, pre: 2 };
 
 function family(quota: string): string {
   if (/^all india/i.test(quota)) return "All India Quota (government colleges)";
@@ -134,7 +135,8 @@ async function load(year: number): Promise<AfterReduction | null> {
   }
   const branches: AfterBranch[] = [...byCourse]
     .map(([name, x]) => ({ name, slug: branchSlug(name), kind: branchKind(name), seats: x.seats, colleges: x.colleges.size, deepest: x.colleges.size >= 3 ? x.deepest : null }))
-    .sort((a, b) => b.seats - a.seats);
+    // Clinical first (what a newly eligible candidate asks about), then para- and pre-clinical; most seats first in each.
+    .sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || b.seats - a.seats);
 
   const states = [...count((s) => (s.state ?? "").trim())].filter(([k]) => k).map(([state, n]) => ({ state, seats: n })).sort((a, b) => b.seats - a.seats);
   const later = lateRows(laterRaw);
@@ -169,6 +171,6 @@ const lateRows = (r: unknown) =>
 /** The last year NBEMS lowered the cut off for, as typed in lib/neetPgQualifying.ts. Cached a day; tags follow the data. */
 export const getAfterReduction = unstable_cache(
   async (year: number) => load(year).catch(() => null),
-  ["cut-reduction-after-v1"],
+  ["cut-reduction-after-v2"],
   { revalidate: 86400, tags: ["mcc", "seat-data"] },
 );
