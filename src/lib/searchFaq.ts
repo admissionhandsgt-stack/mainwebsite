@@ -18,7 +18,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { draftFor, type Draft } from "@/lib/huntAnswers";
 import { getPgStates } from "@/lib/pgStateQueries";
-import { officialAnswer } from "@/lib/officialAnswer";
+import { officialAnswer, wrongYear } from "@/lib/officialAnswer";
 import { branchWord } from "@/lib/huntBranch";
 
 /** An official page's answer is shown this many days after it was checked, then the hourly run checks it again. */
@@ -254,6 +254,8 @@ export async function getSearchFaqs(path: string | null): Promise<SearchFaq[]> {
     list.slice(0, PER_PAGE).map(async (x): Promise<SearchFaq | null> => {
       if (x.kind === "official") {
         if (!x.answer?.lead || !x.source_url) return null;
+        // Placed before the year check existed: an answer about another year than the search stays off the page.
+        if (wrongYear(x.question, [x.answer.lead, ...(x.answer.points ?? [])].join(" "))) return null;
         return {
           id: x.id,
           question: x.question,

@@ -49,6 +49,32 @@ const flat = (s: string) => s.replace(/[,\s]/g, "");
 const FORBIDDEN = /\b(guarantee|assured|100%\s*(seat|admission)|direct admission|donation)\b/i;
 const COLLEGE_RANK = /\b(closing|last|cut ?off)\s*(rank|air)\b[^.]{0,80}\b(college|institute|hospital|university)\b|\b(college|institute|hospital|university)\b[^.]{0,80}\b(closing|last|cut ?off)\s*(rank|air)\b/i;
 
+/**
+ * The years an answer is about, leaving out a year that is only part of a date ("13.01.2026", "13 January 2026",
+ * "December 2, 2026"): a notice dated January 2026 about NEET PG 2025 is about 2025.
+ */
+function yearsNamed(s: string): number[] {
+  const out: number[] = [];
+  const re = /(\d{1,2}[./-]\d{1,2}[./-]|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(?:\d{1,2}(?:st|nd|rd|th)?,?\s+)?)?\b(20[1-3]\d)\b/gi;
+  for (const m of s.matchAll(re)) if (!m[1]) out.push(Number(m[2]));
+  return out;
+}
+
+/**
+ * An official answer about another year than the search asks (2026-12-02): "neet pg reduced cut off 2026" was answered
+ * with NBEMS's reduction for NEET PG 2025, which reads as if 2026's had been cut, and "neet pg cutoff reduction" with
+ * 2023's zero percentile. A search naming a year needs that year in the answer; a search naming none takes no answer
+ * whose newest year is older than last year.
+ */
+export function wrongYear(question: string, answer: string, now = new Date()): boolean {
+  const asked = yearsNamed(question);
+  const said = yearsNamed(answer);
+  if (asked.length) return !said.includes(Math.max(...asked));
+  if (!said.length) return false;
+  const thisYear = Number(now.toLocaleString("en-CA", { timeZone: "Asia/Kolkata", year: "numeric" }));
+  return Math.max(...said) < thisYear - 1;
+}
+
 const SCHEMA = {
   type: "OBJECT",
   properties: {
@@ -97,5 +123,6 @@ export async function officialAnswer(question: string): Promise<OfficialAnswer |
   const text = flat(doc.raw ?? doc.content);
   if (figures(all).some((f) => !text.includes(f))) return null;
   if (FORBIDDEN.test(all) || COLLEGE_RANK.test(all)) return null;
+  if (wrongYear(question, all)) return null;
   return { lead, points, sourceUrl: doc.url, sourceTitle: doc.title.trim() || host(doc.url), asOf: out.as_of?.trim() || null };
 }

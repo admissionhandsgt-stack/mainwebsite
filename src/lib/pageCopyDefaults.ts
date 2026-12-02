@@ -4250,12 +4250,20 @@ export const PAGE_COPY = {
       tile_cur: { label: "Tile: this year's cut off — {year}", value: "{year} qualifying cut off" },
       tile_prev: { label: "Tile: last year lowered to — {prev_year}", value: "{prev_year}: lowered to" },
       tile_more: { label: "Tile: more candidates — {prev_year}", value: "{prev_year}: more eligible" },
-      status_title: { label: "Status heading — {year}", value: "Has the NEET PG {year} cut off been reduced?" },
+      status_title: {
+        label: "Status heading, none listed — {year} (the search as typed: “will neet pg 2026 cut off be reduced”)",
+        value: "Will the NEET PG {year} cut off be reduced?",
+        was: ["Has the NEET PG {year} cut off been reduced?"],
+      },
+      status_title_out: { label: "Status heading, a notice is listed — {year}", value: "Has the NEET PG {year} cut off been reduced?" },
       status_wait: {
         label: "Status line, none listed — {year}",
         value:
-          "Not by any notice listed here so far. A reduction is the Health Ministry's decision and NBEMS notifies it on natboard.edu.in; this page lists NBEMS's or MCC's notice when it appears in their notice lists, and does not forecast one.",
+          "Not yet: no NBEMS notice lowering it is listed so far. The Health Ministry decides a reduction and NBEMS notifies it. It was lowered for every NEET PG from 2021 to {prev_year}, each time after counselling had begun, so whether it comes for {year} is known only from NBEMS's notice. This page shows that notice when it is posted.",
         long: true,
+        was: [
+          "Not by any notice listed here so far. A reduction is the Health Ministry's decision and NBEMS notifies it on natboard.edu.in; this page lists NBEMS's or MCC's notice when it appears in their notice lists, and does not forecast one.",
+        ],
       },
       status_out: {
         label: "Status line, listed — {notice_by}, {notice_date}",
@@ -4293,8 +4301,10 @@ export const PAGE_COPY = {
       earlier_title: { label: "Earlier notices heading", value: "Earlier NBEMS notices lowering the NEET PG cut off" },
       earlier_intro: {
         label: "…line",
-        value: "As NBEMS's notice list reads in our notice feed. Not every year's notice is in it; NBEMS's own notice board on natboard.edu.in has them all.",
+        value:
+          "As NBEMS's notice list reads in our notice feed. Not every year's notice is in it: 2023's (lowered to zero percentile, September 2023) and 2024's (lowered to the 5th percentile, February 2025) are on NBEMS's own notice board on natboard.edu.in.",
         long: true,
+        was: ["As NBEMS's notice list reads in our notice feed. Not every year's notice is in it; NBEMS's own notice board on natboard.edu.in has them all."],
       },
       lead_title: { label: "Enquiry heading", value: "Just below the cut off, or just above it?" },
       lead_body: {
@@ -4307,8 +4317,11 @@ export const PAGE_COPY = {
       faq_will_a: {
         label: "…answer, none listed — {prev_year}, {prev_date}",
         value:
-          "No notice lowering it is listed here yet. A reduction is decided by the Health Ministry and notified by NBEMS. In {prev_year} it was lowered after two rounds of counselling, by NBEMS's notice of {prev_date}, for round 3; whether it happens this year is not known until NBEMS posts a notice.",
+          "No notice lowering it is listed here yet. A reduction is decided by the Health Ministry and notified by NBEMS. It was lowered for every NEET PG from 2021 to {prev_year}; in {prev_year} after two rounds of counselling, by NBEMS's notice of {prev_date}, for round 3. Whether it happens this year is not known until NBEMS posts a notice.",
         long: true,
+        was: [
+          "No notice lowering it is listed here yet. A reduction is decided by the Health Ministry and notified by NBEMS. In {prev_year} it was lowered after two rounds of counselling, by NBEMS's notice of {prev_date}, for round 3; whether it happens this year is not known until NBEMS posts a notice.",
+        ],
       },
       faq_will_out_a: {
         label: "…answer, listed — {notice_by}, {notice_title}, {notice_date}",

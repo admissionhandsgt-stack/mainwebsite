@@ -105,18 +105,24 @@ export async function generateMetadata(): Promise<Metadata> {
   const d = await load();
   const t = tokensOf(d);
   const out = !!d.notice;
-  // As searched ("neet pg cut off reduction 2026"); "Notice Out" only with a notice on the page.
-  const title = fitTitle(
-    out ? `NEET PG Cut Off Reduction ${d.year}: Revised Percentile, Notice Out` : `NEET PG Cut Off Reduction ${d.year}: Qualifying Percentile & ${d.prevYear} Reduction`,
-    out ? `NEET PG Cut Off Reduction ${d.year}: Notice Out` : `NEET PG Cut Off Reduction ${d.year}: Qualifying Percentile`,
-    `NEET PG Cut Off Reduction ${d.year}`,
-  );
+  // As searched ("neet pg cut off reduction 2026"); "Notice Out" only with a notice on the page. While none is listed, the
+  // question people type most ("will neet pg 2026 cut off be reduced": ~1,800 impressions a day at the end of Nov 2026,
+  // 0.1% clicked) is in the title, and the description answers it first.
+  const title = out
+    ? fitTitle(`NEET PG Cut Off Reduction ${d.year}: Revised Percentile, Notice Out`, `NEET PG Cut Off Reduction ${d.year}: Notice Out`, `NEET PG Cut Off Reduction ${d.year}`)
+    : fitTitle(
+        `NEET PG Cut Off Reduction ${d.year}: Will It Be Reduced? Latest`,
+        `NEET PG Cut Off Reduction ${d.year}: Will It Be Reduced?`,
+        `NEET PG Cut Off Reduction ${d.year}: Qualifying Percentile`,
+        `NEET PG Cut Off Reduction ${d.year}`,
+      );
   const description = out
     ? fitDescription(
         `NEET PG ${d.year} cut off reduction: ${t.notice_by}'s notice “${t.notice_title}” (${t.notice_date}), linked. The cut off declared with the result: ${t.gen}/${t.out_of} for General/EWS.`,
         `NEET PG ${d.year} cut off reduction: ${t.notice_by}'s notice of ${t.notice_date}, linked, beside the cut off declared with the result.`,
       )
     : fitDescription(
+        `Will the NEET PG ${d.year} cut off be reduced? No NBEMS notice yet. Lowered every year 2021–${d.prevYear}; ${d.prevYear}: to ${t.p_gen_to}/${t.p_out_of} on ${t.prev_date}. ${d.year}: ${t.gen}/${t.out_of} General/EWS.`,
         `NEET PG ${d.year} qualifying cut off: ${t.gen}/${t.out_of} General/EWS (${t.gen_pct} percentile), ${t.pwd} PwBD, ${t.res} SC/ST/OBC. No reduction notice listed yet. ${d.prevYear}: lowered to ${t.p_gen_to}/${t.p_out_of} on ${t.prev_date}.`,
         `NEET PG ${d.year} qualifying cut off: ${t.gen}/${t.out_of} for General/EWS. No reduction notice listed yet; ${d.prevYear}'s was lowered on ${t.prev_date}, for round 3.`,
       );
@@ -236,7 +242,7 @@ export default async function NeetPgCutOffReductionPage() {
 
       {/* ------------------------------------------------------- is it reduced */}
       <section className="container-custom pt-10 md:pt-14" id="status">
-        <SectionHead icon="document" title={c.status_title} intro={out ? c.status_out : c.status_wait} />
+        <SectionHead icon="document" title={out ? c.status_title_out || c.status_title : c.status_title} intro={out ? c.status_out : c.status_wait} />
         {d.red.current.length > 0 && (
           <ul className="mt-5 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
             {d.red.current.map((x) => (
