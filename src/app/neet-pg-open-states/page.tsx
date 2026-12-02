@@ -56,6 +56,22 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function OpenStatesPage() {
   const [{ e, c }, heroImage] = await Promise.all([load(), pageHeroImage("page.pg_open_states.hero", "page.pg_state.hero")]);
   const faqs = pairs(c.faqs).map(([question, answer]) => ({ question, answer }));
+  // As searched ("is rajasthan open state for neet pg", "which are open states for neet pg counselling", 2026-12-02): the
+  // list, and one question per open state, from the same results the tables print.
+  if (e?.open.length) {
+    const yr = String(e.year ?? "");
+    const states = e.open.map((o) => o.state);
+    const listed = states.length > 1 ? `${states.slice(0, -1).join(", ")} and ${states.at(-1)}` : states[0];
+    const fill = (t: string, v: Record<string, string>) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+    if (c.faq_list_q && c.faq_list_a)
+      faqs.push({ question: fill(c.faq_list_q, { year: yr }), answer: fill(c.faq_list_a, { year: yr, states: String(states.length), state_list: listed }) });
+    if (c.faq_state_q && c.faq_state_a)
+      for (const o of [...e.open].sort((a, b) => b.colleges - a.colleges).slice(0, 12))
+        faqs.push({
+          question: fill(c.faq_state_q, { state: o.state }),
+          answer: fill(c.faq_state_a, { state: o.state, state_colleges: o.colleges.toLocaleString("en-IN"), state_options: o.options.toLocaleString("en-IN") }),
+        });
+  }
 
   return (
     <main className="min-h-screen bg-background">

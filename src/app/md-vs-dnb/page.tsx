@@ -95,6 +95,14 @@ export default async function MdVsDnb() {
           },
         ]
       : []),
+    ...(d.dnbSeats
+      ? [
+          {
+            question: "What is the DNB quota in NEET PG counselling?",
+            answer: `It is not a reservation. "DNB Quota" is MCC's name for the DNB and NBE diploma seats at NBEMS-accredited hospitals, which MCC allots in its NEET PG counselling beside the All India Quota, deemed and central-university MD/MS seats: ${inr(d.dnbSeats)}${d.dnbHospitals ? ` at ${inr(d.dnbHospitals)} hospitals` : ""} in its ${d.matrixYear} matrix. You choose them in the same choice list, on your NEET PG rank; some are sponsored seats for in-service government doctors.`,
+          },
+        ]
+      : []),
     ...(dnb?.y1
       ? [
           {

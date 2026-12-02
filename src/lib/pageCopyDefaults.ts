@@ -1050,6 +1050,20 @@ export const PAGE_COPY = {
         ].join("\n"),
         long: true,
       },
+      faq_list_q: { label: "FAQ: which states are open — {year}", value: "Which states are open states for NEET PG counselling?" },
+      faq_list_a: {
+        label: "…answer — {year}, {states}, {state_list}",
+        long: true,
+        value:
+          "In the {year} counselling results, {states} states opened private institute seats to candidates from every state: {state_list}. Each state's own counselling notice confirms it for the year you apply.",
+      },
+      faq_state_q: { label: "FAQ per open state: question — {state}", value: "Is {state} an open state for NEET PG?" },
+      faq_state_a: {
+        label: "…answer — {state}, {year}, {state_colleges}, {state_options}",
+        long: true,
+        value:
+          "Yes. In the {year} counselling results, {state}'s private institute seats were open to candidates from every state: {state_colleges} colleges and {state_options} college × branch options. You take part through {state}'s own counselling, on its dates and rules.",
+      },
     },
   },
   "page.pg_in_service": {

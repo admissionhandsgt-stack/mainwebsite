@@ -81,6 +81,21 @@ export default async function StipendPage() {
     off && offFull[0]
       ? `Under each state's own order, ${offFull[0].st.state} pays government-college MD/MS residents the most: ${inr(offFull[0].st.govt.y[0])} a month in year 1${offFull[1] ? `, then ${offFull[1].st.state} at ${inr(offFull[1].st.govt.y[0])}` : ""}. ${offBasic.length ? `${offBasic.join(", ")} print basic pay only, with DA and allowances on top; ` : ""}${offNone.length} states publish no rupee figure. NMC requires every college, private ones included, to pay at par with the state's government colleges.`
       : null;
+  // "which medical college gives highest stipend for pg" (2026-12-02): the highest figure a college's own official document
+  // prints a month in year 1; 2026-27 documents at their top figure named; central institutes are basic pay plus DA, so
+  // they are described, not ranked.
+  const offTop = (off?.colleges ?? []).filter((c) => /^official/.test(c.status) && c.y[0] && !c.periodUnstated).sort((a, b) => (b.y[0] ?? 0) - (a.y[0] ?? 0));
+  const top2627 = offTop.filter((c) => c.status === "official_2026_27");
+  const atTop2627 = top2627.filter((c) => c.y[0] === top2627[0]?.y[0] && c !== offTop[0]).slice(0, 3);
+  const names = (xs: typeof offTop) => (xs.length > 1 ? `${xs.slice(0, -1).map((c) => c.name).join(", ")} and ${xs.at(-1)!.name}` : xs[0]?.name ?? "");
+  const docYear = (c: (typeof offTop)[number]) => /\d{4}-\d{2}/.exec(c.session ?? "")?.[0] ?? "";
+  const collegeAnswer = offTop[0]
+    ? `Among the colleges whose own official document prints a monthly figure, ${offTop[0].name} (${offTop[0].state}) is the highest we hold: ${inr(offTop[0].y[0])} a month in year 1${docYear(offTop[0]) ? ` (its ${docYear(offTop[0])} document)` : ""}.${
+        atTop2627.length ? ` For 2026-27, ${names(atTop2627)} print ${inr(atTop2627[0].y[0])}.` : ""
+      }${
+        off?.central?.y[0] ? ` Central Government institutes such as VMMC-Safdarjung and LHMC pay a basic ${inr(off.central.y[0])} in year 1 plus DA and allowances, so their total is not one printed figure.` : ""
+      } The official table on this page lists each college's own figure.`
+    : null;
   const stateSlug = new Map(pgStates.map((p) => [p.name, p.slug]));
   const top = s.states[0];
   const low = s.states[s.states.length - 1];
@@ -117,6 +132,7 @@ export default async function StipendPage() {
           },
         ]
       : []),
+    ...(collegeAnswer ? [{ question: "Which medical college gives the highest stipend for PG?", answer: collegeAnswer }] : []),
     {
       question: "Do private medical colleges pay a PG stipend?",
       answer:
