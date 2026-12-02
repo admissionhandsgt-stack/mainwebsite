@@ -93,10 +93,15 @@ function metaFor(p: StateRoundPage) {
   const who = p.authority ?? `${s}'s counselling authority`;
   const general = generalOf(p);
   const prevGeneral = prevGeneralOf(p);
+  // A round the authority has put on hold says so first and quotes no figure from the held list (Bihar R2, 2026-11-29).
+  // …and one whose list the authority has replaced with a revised list we do not hold yet (the note says the figures "will
+  // be replaced"): Bihar's revised Round 2 list of 30 Nov 2026.
+  const heldRound = !!p.figures?.note && /\b(on hold|will be replaced)\b/i.test(p.figures.note);
   const facts = [
+    heldRound ? (/\bon hold\b/i.test(p.figures!.note!) ? `put on hold by ${who}` : `a revised list posted by ${who}`) : null,
     p.result ? (p.result.exact ? `result posted ${day(p.result.on)}` : "result posted") : p.figures ? "allotment list out" : null,
     !p.result && !p.figures && p.when?.state ? `states' ${r.toLowerCase()} in MCC's schedule: ${p.when.state}` : null,
-    general?.last ? `last general seat at AIR ${n(general.last)} (${general.quota})` : null,
+    general?.last && !heldRound ? `last general seat at AIR ${n(general.last)} (${general.quota})` : null,
     !general && prevGeneral?.last && p.before
       ? `${p.before.spec.label.toLowerCase()} ${p.year} last general seat at AIR ${n(prevGeneral.last)} (${prevGeneral.quota})`
       : null,
@@ -197,6 +202,10 @@ export default async function StateRoundResultPage(props: Props) {
   // The state's newest later round, linked under the hero: "haryana neet pg counselling 2026" split between Haryana's
   // Round 1 and Round 2 pages, and Round 1 linked Round 2 only far down the page (cannibalisation check, 2026-11-28).
   // A later round whose result is out comes first; else the one made ahead of its result.
+  // The authority has put this round on hold (the round's note says so): Bihar's Round 2, 29 Nov 2026; MP's Round 1.
+  const held = !!figures?.note && /\bon hold\b/i.test(figures.note);
+  // The authority has replaced this list with a revised one we do not hold yet (the note says so): a caution like a hold.
+  const superseded = !held && !!figures?.note && /\bwill be replaced\b/i.test(figures.note);
   const later = p.otherRounds.filter((e) => e.order > spec.order && e.indexable);
   const newer = [...later].reverse().find((e) => e.results > 0 || e.figures) ?? later[later.length - 1] ?? null;
   const newerOut = !!newer && (newer.results > 0 || newer.figures);
@@ -342,11 +351,12 @@ export default async function StateRoundResultPage(props: Props) {
           {
             icon: "spark" as const,
             label: c.tile_result,
-            value: out ? c.tile_result_out : c.tile_result_wait,
-            note: result ? (result.exact ? day(result.on) : "official notice") : figures ? "allotment list" : "no result notice here yet",
+            value: held ? c.tile_result_hold : out ? c.tile_result_out : c.tile_result_wait,
+            note: held || superseded ? c.tile_result_hold_note : result ? (result.exact ? day(result.on) : "official notice") : figures ? "allotment list" : "no result notice here yet",
           },
           ...(notices.length ? [{ icon: "authority" as const, label: c.tile_notices, value: n(notices.length), note: list(kindsHeld.slice(0, 3).map((k) => KIND_LABEL[k].toLowerCase())) }] : []),
-          ...(general?.last ? [{ icon: "down" as const, label: c.tile_last, value: `AIR ${n(general.last)}`, note: `${general.quota}, ${n(general.colleges)} colleges` }] : []),
+          // A held round's figures are not quoted in the hero: the hold note under it comes first.
+          ...(general?.last && !held && !superseded ? [{ icon: "down" as const, label: c.tile_last, value: `AIR ${n(general.last)}`, note: `${general.quota}, ${n(general.colleges)} colleges` }] : []),
           ...(ahead && when?.state ? [{ icon: "calendar" as const, label: c.tile_when, value: when.state, note: when.stateJoinBy ? `joining by ${when.stateJoinBy}` : "MCC's schedule" }] : []),
           ...(ahead && !general && prevGeneral?.last
             ? [{ icon: "down" as const, label: c.tile_prev, value: `AIR ${n(prevGeneral.last)}`, note: `${prevGeneral.quota}, ${n(prevGeneral.colleges)} colleges` }]
@@ -358,7 +368,7 @@ export default async function StateRoundResultPage(props: Props) {
 
       {/* A round the authority has put on hold says so first, before any figure (Bihar's Round 2, 29 Nov 2026; MP's
           Round 1 under a High Court order): the round's own note, which says what is on hold and why the figures may change. */}
-      {figures?.note && /\bon hold\b/i.test(figures.note) && (
+      {(held || superseded) && figures?.note && (
         <section className="container-custom pt-8">
           <p role="note" className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-[15px] leading-relaxed text-foreground dark:border-amber-900/30 dark:bg-amber-950/20">
             {figures.note}{" "}

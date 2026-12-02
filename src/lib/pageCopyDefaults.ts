@@ -4102,6 +4102,8 @@ export const PAGE_COPY = {
       cta: { label: "Hero button", value: "Check your PG chances" },
       tile_result: { label: "Tile: result", value: "Result" },
       tile_result_out: { label: "Tile: result out", value: "Out" },
+      tile_result_hold: { label: "Tile: the authority has put the round on hold", value: "On hold" },
+      tile_result_hold_note: { label: "Under that tile", value: "see the notice below" },
       tile_result_wait: { label: "Tile: no result notice here yet", value: "Not listed yet", was: ["Awaited"] },
       tile_notices: { label: "Tile: notices", value: "Official notices" },
       tile_last: { label: "Tile: last general seat", value: "Last general seat" },

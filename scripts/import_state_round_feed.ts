@@ -7,7 +7,7 @@
  * them out of the open-merit figures). Only group figures over 3+ colleges ever reach a page (lib/stateRoundQueries.ts).
  *
  *   npx tsx --env-file=.env.local scripts/import_state_round_feed.ts "<feed key>" --round R1 \
- *       --counselling "<authority>" [--printed "<the board's title, date>"] [--note "<line for the page>"] \
+ *       --counselling "<authority>" [--printed "<the board's title, date>"] [--note "<line for the page>"] [--note-url <https>] \
  *       [--also "<second feed key of the same state>"] [--apply --backup <f>]
  *
  * The list's name on the page is the tool's `printed` (the board's own title and date, added 2026-11-25 — blank until the
@@ -35,6 +35,9 @@ const round = opt("--round") ?? "R1";
 const printed = opt("--printed");
 const counselling = opt("--counselling");
 const note = opt("--note") ?? null;
+// The official file the note points to ("The notice →" on the page): a hold notice, a revised list (2026-12-02).
+const noteUrl = opt("--note-url") ?? null;
+if (noteUrl && !/^https:\/\/[^\s]+$/.test(noteUrl)) throw new Error("--note-url must be one https address");
 const also = opt("--also");
 const apply = args.includes("--apply");
 const backup = opt("--backup");
@@ -268,7 +271,7 @@ const rows = lines.map((l) => {
     opening_state_rank: null as number | null,
     closing_state_rank: null as number | null,
     note,
-    note_url: null as string | null,
+    note_url: noteUrl,
   };
 });
 
