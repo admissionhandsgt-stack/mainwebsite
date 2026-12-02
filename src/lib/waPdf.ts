@@ -98,7 +98,7 @@ async function noteLead(phone: string, name: string | null, state: string, note:
     let leadId: number | null = lead[0]?.id ?? null;
     if (leadId) {
       await db.execute(sql`
-        UPDATE leads SET admin_notes = concat_ws(E'\n', nullif(admin_notes, ''), ${`${day}: ${note}`}), is_read = false
+        UPDATE leads SET admin_notes = concat_ws(E'\n', nullif(admin_notes, ''), ${`${day}: ${note}`}::text), is_read = false
          WHERE id = ${leadId}`);
     } else {
       const r = (await db.execute(sql`

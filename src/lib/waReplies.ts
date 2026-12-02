@@ -134,7 +134,7 @@ async function flagCallback(phone: string, code: CodeRow, level: "ug" | "pg") {
     const note = `Replied 1 on WhatsApp on ${new Date().toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata" })}: wants a counsellor to call.`;
     if (lead[0]) {
       await db.execute(sql`
-        UPDATE leads SET is_read = false, admin_notes = concat_ws(E'\n', nullif(admin_notes, ''), ${note})
+        UPDATE leads SET is_read = false, admin_notes = concat_ws(E'\n', nullif(admin_notes, ''), ${note}::text)
          WHERE id = ${lead[0].id}
       `);
     } else {
