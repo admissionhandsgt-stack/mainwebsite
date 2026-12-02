@@ -2555,6 +2555,23 @@ bot's season seeds carry the reduction searches. When NBEMS lowers 2026's, add i
 to `hist_rows`; the seats section keeps showing the year before the counselling year (2025) until the page's year
 moves on, so a 2026 version of it would need `getAfterReduction(year)` once 2026's late rounds are in `mcc_allotments`.
 
+**Ready for the day NBEMS lowers it (2026-12-02, owner: "cut off reduction par main focus … ajkal mai down hogi … 1 week
+wait nhi kar sakta").** (1) NBEMS's and MCC's PG lists are read every 15 minutes (server crontab
+`/api/cron/alerts?only=nbems,mcc-pg`, beside the two-hourly full run); a title `isPgCutReduction()` (lib/cutoffReduction.ts:
+a lowering word + a cut off word + NEET PG, not MDS/SS/UG, no other year) seen for the first time re-reads and announces the
+reduction, qualifying-marks, cut off, marks-vs-rank and home pages (`notifyChange`: IndexNow, sitemap resubmit, the edge's
+old copy dropped) and sends the team one WhatsApp + the owner one Telegram line (`announceCutReduction` in lib/alertFeed.ts,
+once per notice via an `alarm.cut-reduction.<hash>` integrations row). Checked on the real titles: it flags "Revised cut-off
+scores of NEET-PG 2025 after lowering of qualifying percentiles" for 2025 only. (2) **The revised marks are typed in the admin,
+no deploy**: Admin → Content → Text & numbers → "NEET PG: lowered qualifying marks" (`page.pg_qualifying_lowered`: three
+scores, three percentiles, the notice's date YYYY-MM-DD, its official link, its title). `lib/neetPgQualifyingLive.ts` uses
+them only when whole and plausible (each score ≤ the result's, an official address); then the reduction page shows the
+lowered table and "Notice Out" (the typed notice stands in until the feed has NBEMS's), the eligibility checks compare with
+the new marks, and /neet-pg-cutoff's table lists it. Later, move the figures into `NEET_PG_QUALIFYING` (code wins) and a
+line into `hist_rows`. (3) Both pages are in the edge's and the watcher's `LIVE_PAGE` (crawlers get a copy ≤10 minutes old,
+re-read every 10 minutes). (4) A hand-written alerts-bar row (live_alerts 356, `auto = false`, expires mid-January) links
+/neet-pg-cut-off-reduction on every page. `/api/cron/revalidate` accepts the `alerts` tag.
+
 ## NEET PG qualifying marks — /neet-pg-qualifying-marks (2026-12-02)
 
 Owner: *"not eligible candidates jo eligible hona chahte hai unke liye personalised counselling + expert seat strategy &

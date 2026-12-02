@@ -7,6 +7,7 @@ import { CONTACT_INFO } from "@/lib/constants";
 import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
 import { getScoreTables, type ScoreTable } from "@/lib/scoreRank";
 import { NEET_PG_QUALIFYING, type QualifyingNotice } from "@/lib/neetPgQualifying";
+import { getQualifyingNotices } from "@/lib/neetPgQualifyingLive";
 import { getCutReduction } from "@/lib/cutoffReduction";
 import { getAfterReduction } from "@/lib/cutoffReductionSeats";
 import { hinglishFaqs } from "@/lib/hinglishFaq";
@@ -45,9 +46,9 @@ function atOrAbove(t: ScoreTable | undefined, score: number): number | null {
 }
 
 async function load() {
-  const [red, tables] = await Promise.all([getCutReduction(), getScoreTables("pg").catch(() => [] as ScoreTable[])]);
+  const [red, tables, all] = await Promise.all([getCutReduction(), getScoreTables("pg").catch(() => [] as ScoreTable[]), getQualifyingNotices()]);
   const year = red.year;
-  const ofYear = (y: number) => NEET_PG_QUALIFYING.filter((x) => x.year === y);
+  const ofYear = (y: number) => all.filter((x) => x.year === y);
   const result = ofYear(year).find((x) => /result/i.test(x.label)) ?? null;
   const lowered = ofYear(year).find((x) => /lower/i.test(x.label)) ?? null;
   const prevYear = [...new Set(NEET_PG_QUALIFYING.filter((x) => x.year < year && /lower/i.test(x.label)).map((x) => x.year))].sort((a, b) => b - a)[0] ?? year - 1;

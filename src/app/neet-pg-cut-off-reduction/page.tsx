@@ -6,6 +6,7 @@ import { getContactInfo, resolveMetadata } from "@/lib/content";
 import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
 import { getScoreTables, type ScoreTable } from "@/lib/scoreRank";
 import { NEET_PG_QUALIFYING, type QualifyingNotice } from "@/lib/neetPgQualifying";
+import { getTypedLowered } from "@/lib/neetPgQualifyingLive";
 import { getCutReduction, type CutNotice } from "@/lib/cutoffReduction";
 import StructuredData, { breadcrumb, faqPage, webPage } from "@/components/seo/StructuredData";
 import DataHero from "@/components/hero/DataHero";
@@ -56,22 +57,26 @@ function atOrAbove(t: ScoreTable | undefined, score: number): number | null {
   return rows.length ? Math.max(...rows.map((r) => r.rankMax)) : null;
 }
 
-/** The result row and the lowered row of one year, from NBEMS's notices. */
-function notices(year: number) {
-  const ofYear = NEET_PG_QUALIFYING.filter((x) => x.year === year);
+/** The result row and the lowered row of one year, from NBEMS's notices (and this year's lowered table, as typed in the admin). */
+function notices(all: QualifyingNotice[], year: number) {
+  const ofYear = all.filter((x) => x.year === year);
   return { result: ofYear.find((x) => /result/i.test(x.label)) ?? null, lowered: ofYear.find((x) => /lower/i.test(x.label)) ?? null };
 }
 
 async function load() {
-  const [red, tables] = await Promise.all([getCutReduction(), getScoreTables("pg").catch(() => [] as ScoreTable[])]);
+  const [red, tables, typed] = await Promise.all([getCutReduction(), getScoreTables("pg").catch(() => [] as ScoreTable[]), getTypedLowered()]);
+  const all = typed ? [typed.notice, ...NEET_PG_QUALIFYING] : NEET_PG_QUALIFYING;
   const year = red.year;
-  const cur = notices(year);
+  const cur = notices(all, year);
   // Last year with a lowered row in NBEMS's notices: the reduction this page shows as precedent.
   const prevYear = [...new Set(NEET_PG_QUALIFYING.filter((x) => x.year < year && /lower/i.test(x.label)).map((x) => x.year))].sort((a, b) => b - a)[0] ?? year - 1;
-  const prev = notices(prevYear);
+  const prev = notices(all, prevYear);
   const tCur = tables.find((t) => t.year === year);
   const tPrev = tables.find((t) => t.year === prevYear);
-  const notice = red.current[0] ?? null;
+  // NBEMS's notice from the boards' lists; until the feed has it, the one the team typed with the lowered marks.
+  const notice =
+    red.current[0] ??
+    (typed && typed.notice.year === year ? { title: typed.title, url: typed.notice.source, on: typed.on, by: "NBEMS", brief: null, points: [] as string[] } : null);
   const after = await getAfterReduction(prevYear).catch(() => null);
   return { red, year, cur, prevYear, prev, tCur, tPrev, notice, after };
 }

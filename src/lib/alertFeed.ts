@@ -26,6 +26,7 @@
 import { createHash } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
+import { logError } from "@/lib/logger";
 
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36";
@@ -263,6 +264,8 @@ export interface SourceReport {
   fresh: number;
   published: string[];
   baseline: boolean;
+  /** Titles this board showed for the first time (none on a board's first read) — the cut off reduction alarm reads them. */
+  firstSeen: string[];
 }
 
 const keyOf = (sourceId: string, item: FeedItem) =>
@@ -273,7 +276,7 @@ const keyOf = (sourceId: string, item: FeedItem) =>
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 async function runSource(source: AlertSource, now: Date): Promise<SourceReport> {
-  const report: SourceReport = { source: source.id, ok: false, found: 0, fresh: 0, published: [], baseline: false };
+  const report: SourceReport = { source: source.id, ok: false, found: 0, fresh: 0, published: [], baseline: false, firstSeen: [] };
   let items: FeedItem[];
   try {
     items = extractItems(await fetchPage(source.url), source.url, source);
@@ -295,6 +298,7 @@ async function runSource(source: AlertSource, now: Date): Promise<SourceReport> 
   const seen = new Set(seenRows.map((r) => r.key));
   const fresh = keyed.filter((k) => !seen.has(k.key));
   report.fresh = fresh.length;
+  if (!report.baseline) report.firstSeen = fresh.map((f) => f.item.title);
 
   const active = (await db.execute(sql`
     SELECT count(*)::int AS n FROM live_alerts
@@ -359,5 +363,53 @@ export async function runAlertFeed(only?: string[]): Promise<{ reports: SourceRe
      WHERE is_active = true AND expires_at IS NOT NULL AND expires_at < now()
     RETURNING id
   `)) as unknown as unknown[];
+  await announceCutReduction(reports).catch((e) => logError(e, { route: "alertFeed.cutReduction" }));
   return { reports, retired: retired.length };
+}
+
+/**
+ * NBEMS or MCC lowering NEET PG's qualifying cut off (owner, 2026-12-02: "cut off reduction … main business"; the server
+ * checks those two boards every 15 minutes): the reduction, qualifying-marks and cut off pages are re-read and announced
+ * to search engines at once (lib/notifyChange.ts), and the team hears of it on WhatsApp and Telegram — with the one step
+ * left to people, typing the revised marks into the admin so the eligibility check uses them.
+ */
+async function announceCutReduction(reports: SourceReport[]) {
+  const boards = reports.filter((r) => (r.source === "nbems" || r.source === "mcc-pg") && r.firstSeen.length);
+  if (!boards.length) return;
+  const { isPgCutReduction } = await import("@/lib/cutoffReduction");
+  const { getCounsellingYear } = await import("@/lib/mccResults");
+  const year = await getCounsellingYear().catch(() => new Date().getFullYear());
+  const hits = boards.flatMap((r) => {
+    const by = r.source === "nbems" ? "NBEMS" : "MCC";
+    return r.firstSeen.filter((t) => isPgCutReduction(t, by, year)).map((t) => `${by}: ${t}`);
+  });
+  if (!hits.length) return;
+  // Once per notice: the 15-minute check and the two-hourly full run can both meet it for the first time.
+  const key = `alarm.cut-reduction.${createHash("sha256").update(hits.slice().sort().join("|")).digest("hex").slice(0, 24)}`;
+  const first = (await db.execute(sql`
+    INSERT INTO integrations (key, value, is_secret, updated_at) VALUES (${key}, ${hits.join(" | ").slice(0, 500)}, false, now())
+    ON CONFLICT (key) DO NOTHING
+    RETURNING key
+  `)) as unknown as unknown[];
+  if (!first.length) return;
+  const { notifyChange } = await import("@/lib/notifyChange");
+  await notifyChange(
+    ["/neet-pg-cut-off-reduction", "/neet-pg-qualifying-marks", "/neet-pg-cutoff", "/neet-pg-marks-vs-rank", "/"],
+    "NEET PG cut off reduction notice",
+  );
+  const text = [
+    `NEET PG ${year} cut off reduction — notice seen just now:`,
+    ...hits.slice(0, 3),
+    "",
+    "The page shows it already: https://www.admissionhands.com/neet-pg-cut-off-reduction",
+    'Next: type the revised marks in Admin → Content → Text & numbers → "NEET PG: lowered qualifying marks", so the eligibility check and the tables use them.',
+  ].join("\n");
+  const { staffList } = await import("@/lib/staffList");
+  const { sendText } = await import("@/lib/waGateway");
+  for (const s of await staffList()) {
+    const r = await sendText(s.phone, text, { purpose: "alert" }).catch((e) => ({ sent: false, error: String(e) }));
+    if (!r.sent) logError(new Error(`cut off reduction alert to ${s.name} failed`), { route: "alertFeed.cutReduction" });
+  }
+  const { tellOwner } = await import("@/lib/telegramBot");
+  await tellOwner(text).catch(() => undefined);
 }

@@ -33,6 +33,18 @@ const CUT = /percentile|cut.?off|qualifying/i;
 const NOT_PG = /\bmds\b|dental|neet.?ss|super.?special|\bug\b|mbbs|\bbds\b|nursing|ayush|bams|bhms|bums|internship|date for/i;
 const PG = /neet.?\s?pg|pg (medical )?counsel|\bmd\/?ms\b|post.?graduate medical|pg medical/i;
 
+/**
+ * A title from NBEMS's or MCC's own notice list that lowers this NEET PG year's qualifying cut off — the alert feed's
+ * alarm (lib/alertFeed.ts), with the page's own words: a lowering word, a cut off word, NEET PG (MCC's PG list is PG by
+ * itself), not dental / SS / UG, and no other year named.
+ */
+export function isPgCutReduction(title: string, by: "NBEMS" | "MCC", year: number): boolean {
+  if (!(LOWER.test(title) && CUT.test(title)) || NOT_PG.test(title)) return false;
+  if (!PG.test(title) && by !== "MCC") return false;
+  const y = yearOf(title);
+  return y == null || y === year;
+}
+
 const rows = <T,>(r: unknown) => r as unknown as T[];
 const day = (v: unknown) => (typeof v === "string" ? v.slice(0, 10) : v instanceof Date ? v.toISOString().slice(0, 10) : null);
 

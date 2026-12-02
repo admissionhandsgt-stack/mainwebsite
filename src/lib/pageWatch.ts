@@ -35,7 +35,7 @@ const MIN = 60_000;
 
 /** The same list as the edge's LIVE_PAGE (deploy/edge/_worker.js). */
 const LIVE_PAGE =
-  /^\/($|neet-pg-counselling(\/.*)?$|neet-pg-counselling-kaise-hoti-hai$|neet-counselling-updates$|neet-pg-choice-filling$|neet-pg-process$|neet-pg-round-3-strategy$)/;
+  /^\/($|neet-pg-counselling(\/.*)?$|neet-pg-counselling-kaise-hoti-hai$|neet-counselling-updates$|neet-pg-choice-filling$|neet-pg-process$|neet-pg-round-3-strategy$|neet-pg-cut-off-reduction$|neet-pg-qualifying-marks$)/;
 
 type Tier = "live" | "hub" | "data" | "college";
 const EVERY: Record<Tier, number> = { live: 10 * MIN, hub: 60 * MIN, data: 6 * 60 * MIN, college: 24 * 60 * MIN };

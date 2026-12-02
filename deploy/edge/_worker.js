@@ -132,7 +132,7 @@ const SEARCH_BOT = /googlebot|bingbot|google-extended|applebot|duckduckbot|yande
 const CRAWLER_STALE_MS = 24 * 60 * 60 * 1000;
 // Pages that follow a live round or MCC's notices keep the visitors' ten-minute rule for crawlers too (2026-11-17:
 // Googlebot was still being handed the Round 2 page from before MCC's hold notice — a day-old copy is wrong there).
-const LIVE_PAGE = /^\/($|neet-pg-counselling(\/.*)?$|neet-pg-counselling-kaise-hoti-hai$|neet-counselling-updates$|neet-pg-choice-filling$|neet-pg-process$|neet-pg-round-3-strategy$)/;
+const LIVE_PAGE = /^\/($|neet-pg-counselling(\/.*)?$|neet-pg-counselling-kaise-hoti-hai$|neet-counselling-updates$|neet-pg-choice-filling$|neet-pg-process$|neet-pg-round-3-strategy$|neet-pg-cut-off-reduction$|neet-pg-qualifying-marks$)/;
 // Data pages (one college, branch, branch × state, PG state, stipend, fee, city, SS/MDS course, counselling-by-state)
 // change only when an import runs, and most are opened a few times a day per edge, so the ten-minute window sent
 // nearly every visit to Mumbai (MISS 0.15–0.42 s vs HIT 0.06 s; real-user mobile TTFB 1.25 s against Shiksha's

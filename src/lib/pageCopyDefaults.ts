@@ -4662,6 +4662,24 @@ export const PAGE_COPY = {
       },
     },
   },
+  // Typed by the team the day NBEMS lowers the year's qualifying percentile (owner, 2026-12-02), so the reduction and
+  // qualifying-marks pages, the eligibility check and the /neet-pg-cutoff table use the new marks without a deploy.
+  // Read by lib/neetPgQualifyingLive.ts: used only when all three scores, a date and an official link are filled, and
+  // each score is no higher than the result's. Empty = nothing lowered.
+  "page.pg_qualifying_lowered": {
+    group: "NEET PG: lowered qualifying marks (fill in when NBEMS lowers them)",
+    fields: {
+      gen: { label: "General / EWS — lowered score (a number, e.g. 103)", value: "" },
+      gen_pct: { label: "General / EWS — lowered percentile (e.g. 7th)", value: "" },
+      pwd: { label: "General PwBD — lowered score", value: "" },
+      pwd_pct: { label: "General PwBD — lowered percentile", value: "" },
+      res: { label: "SC / ST / OBC (incl. their PwBD) — lowered score (may be negative, e.g. -40)", value: "" },
+      res_pct: { label: "SC / ST / OBC — lowered percentile (e.g. 0th)", value: "" },
+      date: { label: "Date of NBEMS's notice (YYYY-MM-DD)", value: "" },
+      source: { label: "Link to NBEMS's notice (an official address: natboard.edu.in, nbe.edu.in, *.gov.in, *.nic.in)", value: "" },
+      title: { label: "The notice's title as NBEMS prints it (optional)", value: "" },
+    },
+  },
   "page.pg_qualifying": {
     group: "Page: NEET PG qualifying marks (and below them)",
     fields: {

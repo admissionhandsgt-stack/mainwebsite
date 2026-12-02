@@ -1,5 +1,6 @@
 import PageDatasets from "@/components/seo/PageDatasets";
 import { NEET_PG_QUALIFYING } from "@/lib/neetPgQualifying";
+import { getQualifyingNotices } from "@/lib/neetPgQualifyingLive";
 import type { Metadata } from "next";
 import { fitTitle, fitDescription } from "@/lib/seoTitle";
 import Link from "@/components/ui/Link";
@@ -118,6 +119,8 @@ export default async function NeetPgCutoffPage(props: Props) {
   const medicine = branches.find((b) => b.branch === "MD General Medicine");
 
   const latestQ = NEET_PG_QUALIFYING[0];
+  // NBEMS's notices, with this year's lowered table as typed in the admin the day NBEMS posts it.
+  const quals = await getQualifyingNotices();
   const branchLabels = await toolLabels("branch_search");
   // Clinical / para-clinical / pre-clinical, by NMC's grouping (lib/branchKinds.ts) — offered only for kinds present.
   const kindChip = (names: string[]): ToolChip => ({
@@ -287,7 +290,7 @@ export default async function NeetPgCutoffPage(props: Props) {
           intro="Set by NBEMS as a percentile and published as a score. Clearing it makes you eligible for counselling; the rank a seat closed at, below, decides whether you get one."
         />
         <div className="mt-5 grid gap-5 lg:grid-cols-3">
-          {NEET_PG_QUALIFYING.map((n) => (
+          {quals.map((n) => (
             <div key={n.label} className="rounded-2xl border border-border bg-card p-5">
               <h3 className="font-semibold text-foreground">{n.label}</h3>
               <p className="text-[12px] text-muted-foreground">
