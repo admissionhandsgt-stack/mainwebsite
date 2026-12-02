@@ -338,7 +338,11 @@ export const PAGE_COPY = {
       cta: { label: "WhatsApp button", value: "Get my personal strategy" },
       call: { label: "Call button", value: "Talk to a counsellor" },
       wa_text: { label: "WhatsApp message — {topic}", value: "Hi, I want a personal counselling strategy ({topic}). My rank is ___ and category ___." },
-      note: { label: "Small note", value: "No one can promise a seat: counselling allots it. What we bring is the plan, round by round." },
+      note: {
+        label: "Small note",
+        value: "What we bring is the plan, round by round: every seat your rank can reach, in the right order.",
+        was: ["No one can promise a seat: counselling allots it. What we bring is the plan, round by round."],
+      },
       branch_title: { label: "Heading — branch pages", value: "How we plan {name} for you — beyond last year's cut-off" },
       branch_points: {
         label: "Four points, one per line: title | text — branch pages",
