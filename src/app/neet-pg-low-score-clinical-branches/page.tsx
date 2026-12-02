@@ -595,7 +595,7 @@ export default async function LowScoreClinicalPage() {
               </article>
             ))}
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">No one can promise a seat: counselling allots it. These are the students&apos; own results, shared with their permission.</p>
+          <p className="mt-3 text-xs text-muted-foreground">These are the students&apos; own results, shared with their permission.</p>
         </section>
       )}
 
@@ -817,7 +817,7 @@ export default async function LowScoreClinicalPage() {
               <Search className="h-4 w-4" aria-hidden /> Check my rank free
             </Link>
           </div>
-          <p className="mt-4 text-xs text-muted-foreground">No one can promise a seat: counselling allots it. We tell you where your rank stood last year and how to fill your choices.</p>
+          <p className="mt-4 text-xs text-muted-foreground">We tell you where your rank stood last year and how to fill your choices, round by round.</p>
         </div>
       </section>
 

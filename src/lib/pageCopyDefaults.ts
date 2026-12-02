@@ -254,7 +254,8 @@ export const PAGE_COPY = {
       },
       plans_note: {
         label: "Example plans note",
-        value: "Examples, not students: the plan changes with category, domicile, budget and each round's result. No one can promise a seat — counselling allots it.",
+        value: "Examples, not students: the plan changes with category, domicile, budget and each round's result.",
+        was: ["Examples, not students: the plan changes with category, domicile, budget and each round's result. No one can promise a seat — counselling allots it."],
         long: true,
       },
       eligible_title: { label: "Just eligible title", value: "Just eligible or just qualified in NEET PG? What a low rank can still get" },
@@ -822,7 +823,8 @@ export const PAGE_COPY = {
       },
       note: {
         label: "Line under the cards",
-        value: "No one can promise a seat: counselling allots it. A counsellor's work is making sure your rank reaches the best seat it can, round by round.",
+        value: "A counsellor's work is making sure your rank reaches the best seat it can, round by round.",
+        was: ["No one can promise a seat: counselling allots it. A counsellor's work is making sure your rank reaches the best seat it can, round by round."],
         long: true,
       },
       ug_line: { label: "Line under the NEET PG cards on /counselling, linking the MBBS states", value: "Preparing for MBBS? Pick your state for MBBS counselling →" },
@@ -1971,7 +1973,8 @@ export const PAGE_COPY = {
       lead_body: {
         label: "Enquiry form — line",
         long: true,
-        value: "Tell us your rank and budget. A counsellor sets the colleges of {city} and its state against your rank, quota and fee, round by round. No one can promise a seat: counselling allots it.",
+        value: "Tell us your rank and budget. A counsellor sets the colleges of {city} and its state against your rank, quota and fee, round by round.",
+        was: ["Tell us your rank and budget. A counsellor sets the colleges of {city} and its state against your rank, quota and fee, round by round. No one can promise a seat: counselling allots it."],
       },
     },
   },
@@ -5624,8 +5627,9 @@ export const PAGE_COPY = {
       note: {
         label: "Small print under the buttons",
         value:
-          "Fees depend on your course and counselling — your counsellor tells you before anything starts. No one can promise a seat: counselling allots it. We make sure your rank goes as far as it can.",
+          "Fees depend on your course and counselling — your counsellor tells you before anything starts. We make sure your rank goes as far as it can, round by round.",
         long: true,
+        was: ["Fees depend on your course and counselling — your counsellor tells you before anything starts. No one can promise a seat: counselling allots it. We make sure your rank goes as far as it can."],
       },
     },
   },

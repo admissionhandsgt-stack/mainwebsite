@@ -233,8 +233,12 @@ eligibility" in Text & numbers, lists one item per line.
 Counselling … features highlight").** `components/lead/ExpertCompare.tsx` (Admin → Content "Free check vs Expert
 Counselling", lists one item per line) sits right after the predictor tool and first on `/services`: the free rank check
 beside Expert Counselling's features, "Get Expert Counselling" on WhatsApp and a call. **No package or fee on the site** —
-the note says the counsellor tells the fee before anything starts — and **no promise of a seat** ("No one can promise a seat:
-counselling allots it"). The free side never includes the preference order or the round-by-round call; those are the paid
+the note says the counsellor tells the fee before anything starts — and **no promise of a seat**. **Said positively since
+2026-12-02 (owner: "hatao ye sab negative chije"):** sales blocks no longer print "No one can promise a seat: counselling
+allots it" (Expert Counselling's note, the counselling-page note, the city lead band, the low-score plans and notes, the
+cut off reduction and qualifying pages) — they say what the plan gives instead, and still promise nothing. Kept on purpose:
+the Round 3 ads page (Google Ads' misrepresentation policy), TrustShield's fraud signs, "how to choose a counsellor"
+(a counsellor who says so is a good sign) and /how-we-check-data's "what we never publish". The free side never includes the preference order or the round-by-round call; those are the paid
 service. Service and Know Us steps read: free rank check & call → Expert Counselling → round by round → joining your
 college. Words that are gone and stay gone: "cutoff predictions", "Seat Secured", "zero last-mile", a free call of a stated
 length that differs between pages.
