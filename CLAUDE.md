@@ -2530,6 +2530,26 @@ Be Reduced? Latest") and description lead with it. The record was checked: 2021 
 (zero percentile, Sep 2023 — Akashvani's government report), 2024 (15th/10th in Jan 2025, then the 5th percentile in Feb
 2025, NBEMS's notice as the press quotes it), 2025 (13 Jan 2026). The earlier-notices intro names 2023's and 2024's, which
 the feed does not hold. Copy carries `was` — re-run `seed_page_copy.mjs` after a deploy that changes it.
+**The page made the season's offer (same day, owner: "sabse hot selling item … personalised plan … non eligible whi
+becomes eligible … state, branch, category, college, year").** Demand first (`scripts/tmp/suggest_reduction.mjs`, Google +
+Bing autocomplete, and 90 days of Search Console): ~22,000 impressions on "will … be reduced / reduction 2026" variants,
+plus year variants (2022–2027), when / date, news, the court case, zero percentile, −40, registration reopening, Hindi —
+and **no search at all for cut off reduction by state, branch, college or category**, so those are sections of this page,
+never pages of their own. Added: a personal-plan block under the status (WhatsApp, call, `QuickPgForm` source "Cut off
+reduction page — personal plan", the refund strip; points built from the figures below, no success rate, no seat
+promise); "who got a seat after last year's reduction" (`lib/cutoffReductionSeats.ts`, tags `mcc` `seat-data`): an
+allotment in MCC's rounds after round 2 at an AIR beyond the last rank holding the lowest original cut off of any category
+(2025: 235/800 → AIR 1,38,678; rounds 1–2 stopped at 1,38,628) is a seat only the reduction made possible — 2,525 in 2025
+at 349 colleges, 850 clinical, 1,066 AIQ, 847 deemed paid, 409 NRI — by branch (linked; last rank only over 3+ colleges),
+seat type, category and state, the states' own rounds after round 2 (6,944 seat options beyond that rank, 28 states), and
+710 more General/EWS seats between 276 and 235 counted apart so the main figure is a floor; the record 2021–2025
+(`hist_rows`, admin lines: 2022's amount is not stated because no source we could check gives it); FAQs for when, how
+much, zero percentile, −40, registration, state quota, clinical, which colleges, the court case (Akashvani, Feb 2026),
+next year's cut off, Hindi, and Hinglish lines (`site.faq_hinglish.cut_reduction`). No college is named with a count —
+a college's count of seats beyond a rank tells its closing rank. Round 3, stray and low-score pages link here; the research
+bot's season seeds carry the reduction searches. When NBEMS lowers 2026's, add its rows to `NEET_PG_QUALIFYING` and a line
+to `hist_rows`; the seats section keeps showing the year before the counselling year (2025) until the page's year
+moves on, so a 2026 version of it would need `getAfterReduction(year)` once 2026's late rounds are in `mcc_allotments`.
 
 ## State counselling rounds of the year in progress (2026-11-04) — never in the predictor
 
