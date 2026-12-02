@@ -4973,6 +4973,10 @@ export const PAGE_COPY = {
       rules_after: { label: "Rules: after the result", value: "After the result" },
       rules_upgrade: { label: "Rules: upgrades", value: "Upgrades" },
       rules_leaving: { label: "Rules: leaving the seat", value: "Leaving the seat" },
+      reduction_link: {
+        label: "Round 3 and stray pages of the running year — link to the cut off reduction page",
+        value: "NEET PG cut off reduction: this year's status, and who got a seat after last year's",
+      },
       // An awaited round's questions, as searched ("neet pg round 3 date", "… rules", "… registration", "… eligibility",
       // "can i resign round 3 seat", "… cut off 2025", "what is mop up round in neet pg"; 2026-11-20).
       faq_r_when_q: { label: "Question, awaited round: dates — {year}, {round_lc}", value: "When is NEET PG {year} {round_lc}?" },

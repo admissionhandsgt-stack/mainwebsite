@@ -626,6 +626,14 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
                 </span>
               ))}
           </p>
+          {/* Newly eligible candidates join from round 3 and the stray round, so those pages point to the reduction page. */}
+          {/round 3|stray/i.test(spec.round) && body.reduction_link && (
+            <p className="mt-2 text-[13.5px]">
+              <Link href="/neet-pg-cut-off-reduction" data-placement="round_rules_reduction" className="font-semibold text-primary-strong hover:underline dark:text-primary">
+                {body.reduction_link} →
+              </Link>
+            </p>
+          )}
         </section>
       )}
 

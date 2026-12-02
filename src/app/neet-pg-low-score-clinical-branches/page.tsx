@@ -457,6 +457,11 @@ export default async function LowScoreClinicalPage() {
               <a href={wa(body.eligible_wa)} target="_blank" rel="noopener noreferrer" data-placement="low_clinical_eligible_wa" className="mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-5 font-semibold text-white">
                 <MessageCircle className="h-4 w-4" aria-hidden /> Ask what is left for my rank
               </a>
+              <p className="mt-4 text-[14px]">
+                <Link href="/neet-pg-cut-off-reduction" data-placement="low_clinical_reduction" className="font-semibold text-primary-strong hover:underline dark:text-primary">
+                  Below the cut off? The NEET PG cut off reduction status, and who got a seat after last year's →
+                </Link>
+              </p>
             </div>
             <ul className="space-y-2 rounded-2xl border border-border bg-card p-5">
               {eligiblePoints.map((x) => (

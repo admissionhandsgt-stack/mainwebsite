@@ -143,6 +143,8 @@ const PG_SEASON = [
   "neet pg stray vacancy round 2026", "neet pg stray round date", "neet pg stray round seat matrix", "neet pg special stray round",
   "neet pg mop up round 2026", "neet pg round 2 cut off", "neet pg round 2 result", "neet pg upgradation",
   "neet pg security deposit refund", "neet pg cut off reduction 2026", "neet pg percentile reduction 2026",
+  "when will neet pg cut off be reduced", "neet pg zero percentile 2026", "neet pg cut off reduction news",
+  "neet pg cut off reduction date", "neet pg cutoff reduction case",
   "neet pg 2026 cut off percentile", "dnb counselling 2026", "neet pg virtual vacancy", "neet pg newly added seats",
   "neet pg 2027 exam date", "neet pg 2027",
 ];
