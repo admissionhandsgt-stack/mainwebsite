@@ -257,6 +257,7 @@ export default async function NeetPgCutOffReductionPage() {
     d.prev.lowered ? { question: c.faq_zero_q, answer: c.faq_zero_a } : null,
     lowestNegative ? { question: c.faq_minus_q, answer: c.faq_minus_a } : null,
     { question: c.faq_register_q, answer: c.faq_register_a },
+    d.prev.lowered ? { question: c.faq_mcc_q, answer: c.faq_mcc_a } : null,
     a?.stateLater.length ? { question: c.faq_state_q, answer: c.faq_state_a } : null,
     a?.clinical ? { question: c.faq_clinical_q, answer: c.faq_clinical_a } : null,
     a ? { question: c.faq_colleges_q, answer: c.faq_colleges_a } : null,

@@ -311,7 +311,7 @@ export async function getOfficialCollegeBond(slug: string): Promise<OfficialColl
  * (AIIMS, ESIC, JIPMER, PGIMER, the AFMS and railway hospitals, central universities' colleges, Delhi's central hospitals).
  */
 const CENTRAL =
-  /\b(aiims|all india institute|esic|esi\b|employees.? state insurance|jipmer|pgimer|post ?graduate institute of medical education|nimhans|armed forces|afmc|command hospital|army|naval|air force|railway|itbp|bsf|crpf|cisf|safdarjung|vardhman mahavir|lady hardinge|ram manohar lohia|dr\.? rml|atal bihari vajpayee institute|banaras hindu|\bbhu\b|institute of medical sciences,? (bhu|banaras)|aligarh muslim|jawaharlal nehru medical college,? aligarh|jamia|hamdard|central|nehru homoeopathic|tata memorial|chittaranjan national cancer|sctimst|sree chitra)/i;
+  /\b(aiims|all india institute|esic|esi\b|employees.? state insurance|jipmer|pgimer|post ?graduate institute of medical education|nimhans|armed forces|afmc|command hospital|army|naval|air force|railway|itbp|bsf|crpf|cisf|safdarjung|vardhman mahavir|lady hardinge|ram manohar lohia|dr\.? rml|atal bihari vajpayee institute|banaras hindu|\bbhu\b|institute of medical sciences,? (bhu|banaras)|aligarh muslim|jawaharlal nehru medical college,? aligarh|jamia|hamdard|central|nehru homoeopathic|tata memorial|chittaranjan national cancer|sctimst|sree chitra|bhopal memorial|icmr|indian council of medical research|national institute of (tb|tuberculosis))/i;
 export const isCentralInstitution = (name: string) => CENTRAL.test(name);
 
 /** The state's official rules by our state name ("Uttar Pradesh"). */

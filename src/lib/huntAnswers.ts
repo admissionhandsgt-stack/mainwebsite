@@ -262,7 +262,8 @@ async function collegeByPhrase(q: string, states: PgState[] = [], level: "pg" | 
   // The word after the name, when it is a place ("government medical college nagpur"), narrows a common name.
   const after = m[3] && !NOT_A_NAME.has(m[3]) ? m[3] : "";
   const tries: string[] = [];
-  for (let take = 1; take <= Math.min(3, before.length); take++) {
+  // The longest name first: "seth gs medical college" is Seth GS, Mumbai, not GS Medical College, Hapur (2026-12-03).
+  for (let take = Math.min(3, before.length); take >= 1; take--) {
     const head = `${before.slice(-take).join(" ")} ${m[2]}`;
     tries.push(`${head}%`);
     if (after) tries.push(`${head}% ${after}%`);
@@ -474,6 +475,10 @@ async function college(c: College, q: string): Promise<Draft | null> {
       ? `${c.state}'s 2026-27 rate for government colleges`
       : "as listed for the counselling, not an official notice";
   const asksFee = /fee|cost|tuition/i.test(q);
+  // An entry named NBEMS's way, ending in a PIN code, is a DNB / NBE-diploma hospital (2026-12-03: Chandan Hospital,
+  // Lucknow and General Hospital, Panchkula were called "MD/MS"). Only for the listing's figure: a state's government rate
+  // or the college's own document is the MD/MS rate (Guru Gobind Singh, Faridkot's NBEMS entry).
+  const nationalBoard = /-\s?\d{6}\s*$/.test(c.name);
   if (!y1 && !f.length) return null;
   // A fee question is answered with a fee, never with the stipend ("fees of afmc pune"); a management or NRI fee
   // question only with that quota's fee.
@@ -492,7 +497,7 @@ async function college(c: College, q: string): Promise<Draft | null> {
   const lead =
     (asksFee || !y1) && f.length
       ? `At ${label}${c.state ? ` (${c.state})` : ""}, the 2026-27 PG fee starts at ${inr(f[0].lo)} ${per(f[0].period)} on a ${quotaWords(f[0].quota ?? "state")} seat${f.length > 1 ? `, and other quotas cost more` : ""}${y1 ? `; the stipend is ${inr(y1)} a month in the first year` : ""}.`
-      : `At ${label}${c.state ? ` (${c.state})` : ""}, a first-year MD/MS resident's stipend is ${inr(y1)} a month (${stipendFrom})${f.length ? `, and the 2026-27 fee starts at ${inr(f[0].lo)} ${per(f[0].period)}` : ""}.`;
+      : `At ${label}${c.state ? ` (${c.state})` : ""}, a first-year ${nationalBoard && !own && !useState ? "DNB" : "MD/MS"} resident's stipend is ${inr(y1)} a month (${stipendFrom})${f.length ? `, and the 2026-27 fee starts at ${inr(f[0].lo)} ${per(f[0].period)}` : ""}.`;
   const [compareState, officialBond] = await Promise.all([c.state ? getStateStipend(c.state).catch(() => null) : Promise.resolve(null), officialBondCheck(c)]);
   const listedBond = false; // the listing's bond is never quoted (2026-11-28)
   return {
@@ -1095,7 +1100,9 @@ async function pickDraft(q: string, all: string, hasText: boolean, states: PgSta
   // A branch, a round, a college or a state in any spelling, asking for a cut off ("neet pg 2026 md radio cut off",
   // "sms jaipur radiology round 2", "md radiology cut off rajasthan") — lib/huntBranch.ts. Not a fee or stipend question.
   const bw = branchWord(q);
-  const cutAsked = (CUTOFF.test(q) || /\b(rank|round|closing|allot\w*)\b/i.test(q)) && !STIPEND.test(q) && !/fee|cost|tuition/i.test(q);
+  // A round named in a process question ("neet pg 2025 round 3 registration") asks how or when, not a rank (2026-12-03).
+  const PROCESS = /\b(registration|register|schedule|dates?|last date|process|documents?|how to|choice filling|security deposit|resign\w*|upgrad\w*|eligib\w*)\b/i;
+  const cutAsked = (CUTOFF.test(q) || (/\b(rank|round|closing|allot\w*)\b/i.test(q) && !PROCESS.test(q))) && !STIPEND.test(q) && !/fee|cost|tuition/i.test(q);
   // AIIMS, JIPMER, PGIMER… fill their PG seats through INI-CET: no NEET PG figure answers their cut off. Their MBBS seats
   // are NEET UG's (MCC), so a search that says UG or MBBS goes on.
   if (cutAsked && INI_CET.test(q) && !(UG_ASK.test(q) && !PG_ASK.test(q))) return null;
@@ -1232,7 +1239,8 @@ async function pickDraft(q: string, all: string, hasText: boolean, states: PgSta
     if (d) return d;
   }
   // India's seat totals — never for a search that names a branch or a super-speciality ("dnb dermatology seats").
-  if (SEATS.test(q) && !bw && !SUPER_SPECIALTY.test(q) && !/\b(dnb|drnb|m\.?\s?ch|dm|diploma)\s+(in\s+)?[a-z]{3,}/i.test(q)) {
+  // Not a question about the increase ("how many seats increased in neet pg 2026"): the totals do not answer it (2026-12-03).
+  if (SEATS.test(q) && !bw && !SUPER_SPECIALTY.test(q) && !/\b(increas\w*|added|addition\w*|new seats|extra|hike\w*|more seats)\b/i.test(q) && !/\b(dnb|drnb|m\.?\s?ch|dm|diploma)\s+(in\s+)?[a-z]{3,}/i.test(q)) {
     const d = await seats();
     if (d) return d;
   }

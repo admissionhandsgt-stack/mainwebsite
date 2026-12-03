@@ -3734,7 +3734,15 @@ Owner: "itne pending task complete karo" (Meta's Conversions API token comes lat
   documents set none): `officialBondCheck` now takes the page's order — the college's own official row, else a state
   government college's state rule, else the listing labelled "as listed for the counselling". A year the search names is
   the year answered ("karwar … cut off 2025"); cut-off answers lead with the newest year, then a clinical branch; a state's
-  round rules in bond answers end on a whole sentence (`clip`), never "…the R".
+  round rules in bond answers end on a whole sentence (`clip`), never "…the R".
+  **Fourth audit, 2026-12-03** (the 36 answers of 30 Nov – 3 Dec read in full, then all 343 rebuilt with the new code
+  beside the live text): "seth gs" read as MS General Surgery (`(?<!seth )gs`); the college lookup now tries the
+  longest name first ("seth gs medical college" had matched GS Medical College, Hapur; "ashwini rural medical college"
+  had been answered with Rural Medical College, Loni — row 501 moved to Ashwini's page); Bhopal Memorial Hospital (ICMR)
+  had MP's state rate and bond (`CENTRAL` gained bhopal memorial / ICMR / national institute of TB); an NBEMS entry (name
+  ends in a PIN) says "DNB resident" when the figure is the listing's; a round named in a process question (registration,
+  dates, documents, upgrade…) gets no rank answer; "seats increased / added" gets no national-total answer; the official
+  answer for "neet pg cutoff" quoting 2025's reduced marks on /neet-pg-cutoff was switched off (row 512).
   **Does it help? Measured 2026-11-24** (`scripts/tmp/faq_effect.mjs`: the 114 searches answered 11–16 Nov that sat at
   #3–20 before, Search Console 1–10 Nov against 17–23 Nov, beside 5,868 unanswered searches of the same band, word count
   and page families): answered searches moved #6.8 → #6.0 (median −1.0; 62 better, 19 worse), kept their impressions

@@ -4291,8 +4291,9 @@ export const PAGE_COPY = {
       subtitle_wait: {
         label: "Hero line, no reduction notice listed — {year}, {gen}, {gen_pct}, {pwd}, {res}, {out_of}, {prev_year}, {prev_date}",
         value:
-          "No notice lowering the NEET PG {year} qualifying percentile is listed here yet. The cut off declared with the result stands: {gen} marks for General/EWS ({gen_pct} percentile), {pwd} for General PwBD and {res} for SC/ST/OBC, out of {out_of}. In {prev_year}, NBEMS lowered it on {prev_date}, for round 3 of the counselling — that change is below.",
+          "No NEET PG {year} percentile reduction or revised cut off is listed here yet. The cut off declared with the result stands: {gen} marks for General/EWS ({gen_pct} percentile), {pwd} for General PwBD and {res} for SC/ST/OBC, out of {out_of}. In {prev_year}, NBEMS lowered it on {prev_date}, for round 3 of the counselling — that change is below.",
         long: true,
+        was: ["No notice lowering the NEET PG {year} qualifying percentile is listed here yet. The cut off declared with the result stands: {gen} marks for General/EWS ({gen_pct} percentile), {pwd} for General PwBD and {res} for SC/ST/OBC, out of {out_of}. In {prev_year}, NBEMS lowered it on {prev_date}, for round 3 of the counselling — that change is below."],
       },
       subtitle_out: {
         label: "Hero line, a reduction notice is listed — {notice_by}, {notice_title}, {notice_date}",
@@ -4332,7 +4333,11 @@ export const PAGE_COPY = {
         long: true,
       },
       states_title: { label: "Heading over the states' notices", value: "What the counselling authorities posted after it" },
-      cur_title: { label: "This year's cut off heading — {year}", value: "NEET PG {year} qualifying cut off, as declared with the result" },
+      cur_title: {
+        label: "This year's cut off heading — {year}",
+        value: "NEET PG {year} qualifying cut off: as declared, and revised if NBEMS lowers it",
+        was: ["NEET PG {year} qualifying cut off, as declared with the result"],
+      },
       cur_intro: {
         label: "…line — {date}, {year}",
         value:
@@ -4340,7 +4345,11 @@ export const PAGE_COPY = {
         long: true,
       },
       cur_note: { label: "Under this year's table", value: "The percentiles are the minimum qualifying criteria in NBEMS's information bulletin.", long: true },
-      prev_title: { label: "Last year heading — {prev_year}", value: "NEET PG {prev_year}: how the cut off was lowered" },
+      prev_title: {
+        label: "Last year heading — {prev_year}",
+        value: "NEET PG {prev_year} percentile reduction: how the cut off was lowered",
+        was: ["NEET PG {prev_year}: how the cut off was lowered"],
+      },
       prev_intro: {
         label: "…line — {prev_year}, {prev_date}",
         value:
@@ -4638,6 +4647,14 @@ export const PAGE_COPY = {
         long: true,
         value:
           "In {prev_year}, {after_colleges} colleges admitted candidates who were eligible only after the reduction: {after_govt} seats at government colleges (mostly All India Quota) and {after_deemed} at deemed universities (paid and NRI seats). Which of them fit your rank, budget and bond is what a counsellor works out with you.",
+      },
+      // As searched ("mcc neet pg cut off reduction", 449 impressions at #9.3 in the week to 2 Dec 2026).
+      faq_mcc_q: { label: "FAQ: MCC and the reduction", value: "Does MCC reduce the NEET PG cut off?" },
+      faq_mcc_a: {
+        label: "…answer — {prev_year}, {prev_date}",
+        long: true,
+        value:
+          "No. The Health Ministry decides a reduction and NBEMS notifies the revised cut off; MCC then applies it in the All India counselling, and each state in its own. After {prev_year}'s reduction (NBEMS's notice of {prev_date}), newly eligible candidates took part from round 3, on MCC's and each state's own dates.",
       },
       faq_court_q: { label: "FAQ: court case", value: "Is the NEET PG cut off reduction case in the Supreme Court?" },
       faq_court_a: {
