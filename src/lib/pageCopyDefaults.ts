@@ -581,16 +581,39 @@ export const PAGE_COPY = {
   "page.counsel_pg": {
     group: "Page: NEET PG counselling by state (service pages)",
     fields: {
-      seo_title: { label: "Search title — {state}, {year}", value: "NEET PG Counselling in {state} {year}: Expert Counsellors" },
-      seo_title_short: { label: "Search title, shorter (used when the first is over 65 characters)", value: "NEET PG Counselling in {state} {year}" },
+      seo_title: {
+        label: "Search title, when a round's result is out and the authority is known — {state}, {year}, {round_label} (\"Round 2 Result\")",
+        value: "{state} NEET PG Counselling {year}: {round_label} & Official Site",
+        was: ["NEET PG Counselling in {state} {year}: Expert Counsellors"],
+      },
+      seo_title_mid: { label: "Search title, shorter, with the round — {state}, {year}, {round_label}", value: "{state} NEET PG Counselling {year}: {round_label} & Notices" },
+      seo_title_plain: { label: "Search title, before any round's result — {state}, {year}", value: "{state} NEET PG Counselling {year}: Rounds, Notices & Official Site" },
+      seo_title_short: {
+        label: "Search title, shortest (used when the others are over 65 characters)",
+        value: "{state} NEET PG Counselling {year}",
+        was: ["NEET PG Counselling in {state} {year}"],
+      },
       seo_description: {
-        label: "Search description — {state}, {year}, {authority}, {mdms}, {nmc_seats}, {years}, {students}",
-        value: "NEET PG counselling guidance for {state} {year}: {authority} and MCC rounds planned with you, {mdms} MD/MS colleges, {nmc_seats} PG seats, fees, stipend and bond — by counsellors with {years} years and {students} students guided.",
+        label: "Search description — {state}, {year}, {round_line} (\"Round 2 result out, \" or empty), {authority}, {mdms}, {money_part} (\", fees and stipend\" as the page shows them, or empty)",
+        value: "{state} NEET PG counselling {year}: {round_line}notices and official site of {authority}, {mdms} MD/MS colleges{money_part} — plus expert help.",
+        long: true,
+        was: [
+          "NEET PG counselling guidance for {state} {year}: {authority} and MCC rounds planned with you, {mdms} MD/MS colleges, {nmc_seats} PG seats, fees, stipend and bond — by counsellors with {years} years and {students} students guided.",
+        ],
+      },
+      seo_description_short: {
+        label: "Search description, shorter (used when the first is over 160 characters) — {state}, {year}, {round_line}, {mdms}, {money_part}",
+        value: "{state} NEET PG counselling {year}: {round_line}latest notices, official site, {mdms} MD/MS colleges{money_part} — plus expert help.",
+        long: true,
+      },
+      seo_description_noauth: {
+        label: "Search description where no state authority is listed (no official site on the page) — {state}, {year}, {round_line}, {mdms}, {money_part}",
+        value: "{state} NEET PG counselling {year}: {round_line}latest notices, who fills its seats, {mdms} MD/MS colleges{money_part} — plus expert help.",
         long: true,
       },
       eyebrow: { label: "Hero eyebrow — {state}", value: "NEET PG counselling · {state}" },
-      title: { label: "Hero title — {state}", value: "NEET PG counselling in {state}," },
-      accent: { label: "Hero title, coloured part — {year}", value: "planned with an expert in {year}" },
+      title: { label: "Hero title — {state}, {year}", value: "{state} NEET PG counselling {year}:", was: ["NEET PG counselling in {state},"] },
+      accent: { label: "Hero title, coloured part — {year}", value: "rounds, notices and expert help", was: ["planned with an expert in {year}"] },
       subtitle: {
         label: "Hero line — {state}, {authority}, {years}, {students}",
         value: "{state}'s MD/MS seats are filled two ways: {authority} runs the state quota, and MCC fills the All India Quota and the deemed universities. Our counsellors plan both with you, round by round — {years} years, {students} students guided.",

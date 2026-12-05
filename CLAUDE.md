@@ -386,6 +386,9 @@ is `HeroBars` (ranked bars) or `HeroFacts` (a fact grid), built from the page's 
   changing a default does nothing until it reaches the row: put the old text in the field's `was: [...]` and
   re-run `node --env-file=.env.local scripts/seed_page_copy.mjs` — it replaces only a row that still holds an
   old default word for word, never an admin's edit. Run the seed after every deploy that adds groups.
+  **Since 2026-12-05 a row still holding a `was` value is read as stale** (`pageCopy` uses the code default at once),
+  so a changed default is live with the deploy itself; the seed still tidies the rows. Never seed before the deploy:
+  a new default that names a new `{token}` would meet the old code, which does not fill it.
 - **Photos come from Admin → Media**: `pageHeroImage("page.<x>.<slug>.hero", "page.<x>.hero")` takes the first
   active row. The seed copies licensed photographs we already hold into those keys (a state page gets a
   college *in that state*, credited). No stock or AI picture is ever presented as a named college.
@@ -3118,6 +3121,22 @@ branches, in the order they filled"** on `/md-ms-india/branches` (`#top-branches
 order they filled"): the running round's MD/MS AIQ open last rank per branch (`getLatestLiveRound().byCourse`, 3+ colleges, as the
 round page prints it) with the score, top 10, plus an FAQ "Which are the top branches in NEET PG?". It follows the round by itself.
 `scripts/tmp/gsc_decision.mjs` and `gsc_striking.mjs` re-run both studies. (3) The "top 10 SEO tools" reel: nothing new for us.
+
+## The counselling-by-state pages answer the state's counselling (2026-12-05, owner: "SEO check karo aur better karo")
+
+Search Console, 7 Nov – 3 Dec: `/counselling/neet-pg/<state>` drew 7,583 impressions and 10 clicks (0.13%), nearly all on
+"<state> neet pg counselling (2026)" at #8–9 (Haryana alone 3,403, 5 clicks) — searchers who want the state's counselling
+(who runs it, its site, the round, the result), shown a title that said "Expert Counsellors". The title and description now
+lead with what the page holds: "Haryana NEET PG Counselling 2026: Round 2 Result & Official Site" (the latest round whose
+result is out on its round page, `getStateRoundLinks`; "Official Site" and the authority's name only where the authority card
+shows a site; fees / stipend only where the money section shows them), and the expert help closes the description. H1
+"<State> NEET PG counselling 2026: rounds, notices and expert help". Copy: "Page: NEET PG counselling by state" (`seo_title`,
+`seo_title_mid`, `seo_title_plain`, `seo_title_short`, `seo_description`, `seo_description_short`, `seo_description_noauth`).
+The held round page (`/neet-pg-counselling/<year>/<round>` with `hold`) leads with "NEET PG Round 3 Counselling 2026 On
+Hold: Result, Cut Off & Dates" ("3rd round counselling 2026" was its biggest search) and its description takes MCC's reason
+to the first clause. Judge both on Search Console around 20 Dec (the December core update is rolling out — compare with the
+site, not the raw average). MBBS counselling pages were left as they are (season over; "tripura mcc" is ~200 a month).
+`scripts/tmp/harness/counsel_meta.ts [slugs]` prints every state's title and description from the code.
 
 ## Keyword cannibalisation check (2026-11-28, owner: "yes cannibalisation check", from a reel)
 

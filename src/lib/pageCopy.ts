@@ -36,13 +36,19 @@ const fill = (text: string, tokens: CopyTokens) =>
     .replace(/[^\S\n]{2,}/g, " ")
     .trim();
 
+const squash = (t: string) => t.replace(/\s+/g, " ").trim();
+
 export async function pageCopy<K extends CopyKey>(key: K, tokens: CopyTokens = {}): Promise<CopyFields<K>> {
   const s = await settingsForRequest();
-  const fields = PAGE_COPY[key].fields as Record<string, { value: string }>;
+  const fields = PAGE_COPY[key].fields as Record<string, { value: string; was?: string[] }>;
   const out: Record<string, string> = {};
   for (const [field, def] of Object.entries(fields)) {
     const fromAdmin = (s[`${key}.${field}`] ?? "").trim();
-    out[field] = fill(fromAdmin || def.value, tokens);
+    // A row still holding an earlier default word for word (the field's `was`) is the old default, not an admin's edit:
+    // the code's current default wins at once, before seed_page_copy.mjs rewrites the row (2026-12-05) — so a deploy
+    // that changes a default never serves the old wording until the seed runs.
+    const stale = !!fromAdmin && !!def.was?.some((w) => squash(w) === squash(fromAdmin));
+    out[field] = fill(fromAdmin && !stale ? fromAdmin : def.value, tokens);
   }
   return out as CopyFields<K>;
 }

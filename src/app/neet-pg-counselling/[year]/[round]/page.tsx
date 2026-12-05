@@ -174,10 +174,20 @@ export async function generateMetadata(props: { params: Promise<Params> }): Prom
     // MCC has put the round on hold (2026-11-17, Round 2: the Madras High Court's interim stay) — said in the title, as it
     // is searched ("neet pg round 2 result on hold"), with MCC's reason in the description.
     meta = await resolveMetadata(path, {
-      title: fitTitle(`NEET PG ${T} Result ${year} On Hold: MCC's Latest Notice`, `NEET PG ${T} Result ${year} On Hold`, `NEET PG ${year} ${T} Result On Hold`),
+      // "neet pg 3rd round counselling 2026" was the round's biggest search on hold (Search Console, Dec 2026), "result" next.
+      title: fitTitle(
+        `NEET PG ${T} Counselling ${year} On Hold: Result, Cut Off & Dates`,
+        `NEET PG ${T} Counselling ${year} On Hold: Result & Dates`,
+        `NEET PG ${T} Result ${year} On Hold: MCC's Latest Notice`,
+        `NEET PG ${T} Result ${year} On Hold`,
+        `NEET PG ${year} ${T} Result On Hold`,
+      ),
       description: fitDescription(
         `NEET PG ${year} ${lc} result is on hold: ${hold.text.replace(/\.$/, "")}. MCC's notice is linked here; the result, seat allotment and branch-wise last rank are here the moment MCC declares it.`,
         `NEET PG ${year} ${lc} result is on hold: ${hold.text.replace(/\.$/, "")}. MCC's notice is linked here.`,
+        // MCC's reason to its first clause, said as a reason ("every candidate step is paused while MCC reopens …").
+        `NEET PG ${year} ${lc} result is on hold: ${hold.text.split(/\s\(|,|;/)[0].trim()}. MCC's notice, dates and rules here.`,
+        `NEET PG ${year} ${lc} result is on hold: ${hold.text.split(/\s\(|,|;/)[0].trim()}. MCC's notice here.`,
         // The reason's first clause ("the Madras High Court's interim stay of 17 Nov 2026"), for a snippet that fits.
         `NEET PG ${year} ${lc} result is on hold after ${hold.text.split(/\s\(|,|;/)[0].trim()}. MCC's notice and the latest update here.`,
         `NEET PG ${year} ${lc} result is on hold — MCC's notice and the latest update here.`,
