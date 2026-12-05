@@ -78,7 +78,42 @@ async function load() {
     red.current[0] ??
     (typed && typed.notice.year === year ? { title: typed.title, url: typed.notice.source, on: typed.on, by: "NBEMS", brief: null, points: [] as string[] } : null);
   const after = await getAfterReduction(prevYear).catch(() => null);
-  return { red, year, cur, prevYear, prev, tCur, tPrev, notice, after };
+  // MCC's or NBEMS's word that no reduction has been decided ("Advisory for Fake Notice regarding Percentile Reduction",
+  // MCC Notice No. 15 of 03.12.2026): the year's answer while nothing has been lowered.
+  const adv = notice ? null : red.advisories[0] ?? null;
+  return { red, year, cur, prevYear, prev, tCur, tPrev, notice, after, adv };
+}
+
+/** The source a link comes from, for the badge on a typed update line. */
+function sourceOf(url: string): string {
+  try {
+    const h = new URL(url).hostname.replace(/^www\./, "");
+    if (/s3waas\.gov\.in$|mcc\.nic\.in$/.test(h)) return "MCC";
+    if (/natboard\.edu\.in$|nbe\.edu\.in$/.test(h)) return "NBEMS";
+    if (/medicaldialogues\.in$/.test(h)) return "Medical Dialogues";
+    if (/newsonair|akashvani/.test(h)) return "Akashvani";
+    return h;
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * The latest updates: MCC's and NBEMS's own notices of the last three weeks, plus the admin's lines ("date | what it says |
+ * link"). A line whose link is a listed notice explains that notice; any other line stands as an update of its own. Lines
+ * older than six weeks, or without a date and a link, are dropped.
+ */
+function latestUpdates(listed: CutNotice[], lines: string): CutNotice[] {
+  const cutoff = new Date(Date.now() - 42 * 864e5).toISOString().slice(0, 10);
+  const items = listed.map((x) => ({ ...x }));
+  for (const l of lines.split("\n")) {
+    const [on, text, url] = l.split("|").map((x) => x.trim());
+    if (!/^20\d\d-\d\d-\d\d$/.test(on ?? "") || !text || !/^https:\/\//.test(url ?? "") || on < cutoff) continue;
+    const hit = items.find((x) => x.url === url || x.alt?.includes(url));
+    if (hit) hit.brief = text;
+    else items.push({ title: text, url, on, by: sourceOf(url), brief: null, points: [] });
+  }
+  return items.sort((a, b) => (b.on ?? "").localeCompare(a.on ?? "")).slice(0, 10);
 }
 
 /** "MD General Medicine, MS General Surgery, MS Orthopaedics and MD Radio Diagnosis": the clinical branches with the most seats. */
@@ -128,6 +163,9 @@ function tokensOf(d: Loaded) {
     notice_title: d.notice?.title ?? "",
     notice_date: fmtDay(d.notice?.on ?? null),
     notice_by: d.notice?.by ?? "",
+    adv_title: d.adv?.title ?? "",
+    adv_date: fmtDay(d.adv?.on ?? null),
+    adv_by: d.adv?.by ?? "",
     mds_date: fmtDay(d.red.mds?.on ?? null),
     next_year: d.year + 1,
     after_seats: d.after ? n(d.after.seats) : "",
@@ -153,8 +191,18 @@ export async function generateMetadata(): Promise<Metadata> {
   // As searched ("neet pg cut off reduction 2026"); "Notice Out" only with a notice on the page. While none is listed, the
   // question people type most ("will neet pg 2026 cut off be reduced": ~1,800 impressions a day at the end of Nov 2026,
   // 0.1% clicked) is in the title, and the description answers it first.
+  // While MCC or NBEMS has said no reduction is decided (2026-12-05: MCC's Notice No. 15 of 3 Dec), the title says the
+  // question and the day of the latest word — news searches ("neet pg cut off reduction news / latest") pick the freshest.
+  const denied = !out && !!d.adv;
+  const advShort = d.adv?.on ? new Date(`${d.adv.on}T12:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) : "";
   const title = out
     ? fitTitle(`NEET PG Cut Off Reduction ${d.year}: Revised Percentile, Notice Out`, `NEET PG Cut Off Reduction ${d.year}: Notice Out`, `NEET PG Cut Off Reduction ${d.year}`)
+    : denied
+    ? fitTitle(
+        `NEET PG Cut Off Reduction ${d.year}: Will It Be Reduced? ${d.adv!.by}, ${advShort}`,
+        `NEET PG Cut Off Reduction ${d.year}: Will It Be Reduced? Latest`,
+        `NEET PG Cut Off Reduction ${d.year}: Will It Be Reduced?`,
+      )
     : fitTitle(
         `NEET PG Cut Off Reduction ${d.year}: Will It Be Reduced? Latest`,
         `NEET PG Cut Off Reduction ${d.year}: Will It Be Reduced?`,
@@ -165,6 +213,12 @@ export async function generateMetadata(): Promise<Metadata> {
     ? fitDescription(
         `NEET PG ${d.year} cut off reduction: ${t.notice_by}'s notice “${t.notice_title}” (${t.notice_date}), linked. The cut off declared with the result: ${t.gen}/${t.out_of} for General/EWS.`,
         `NEET PG ${d.year} cut off reduction: ${t.notice_by}'s notice of ${t.notice_date}, linked, beside the cut off declared with the result.`,
+      )
+    : denied
+    ? fitDescription(
+        `Will the NEET PG ${d.year} cut off be reduced? Not yet: on ${t.adv_date} ${t.adv_by} said no decision has been taken and called the reduction news fake. ${d.prevYear}'s came on ${t.prev_date}, for round 3.`,
+        `NEET PG ${d.year} cut off reduction: not yet. ${t.adv_by} (${t.adv_date}) says no decision has been taken and the news is fake. ${d.year}: ${t.gen}/${t.out_of} General/EWS.`,
+        `NEET PG ${d.year} cut off reduction: not yet, ${t.adv_by} said on ${t.adv_date}. The revised cut off appears here the day NBEMS posts it.`,
       )
     : fitDescription(
         `Will the NEET PG ${d.year} cut off be reduced? No NBEMS notice yet. Lowered every year 2021–${d.prevYear}; ${d.prevYear}: to ${t.p_gen_to}/${t.p_out_of} on ${t.prev_date}. ${d.year}: ${t.gen}/${t.out_of} General/EWS.`,
@@ -205,6 +259,7 @@ export default async function NeetPgCutOffReductionPage() {
   const d = await load();
   const t = tokensOf(d);
   const out = !!d.notice;
+  const denied = !out && !!d.adv;
   const [figures, contact, quick, labels] = await Promise.all([
     pageCopy("page.services.figures"),
     getContactInfo().catch(() => null),
@@ -248,9 +303,13 @@ export default async function NeetPgCutOffReductionPage() {
     .map((l) => l.split("|").map((x) => x.trim()))
     .filter((x) => x.length >= 3 && x[0]);
 
+  const latest = latestUpdates(d.red.latest, c.latest_lines);
+
   const faqs = [
-    { question: c.faq_will_q, answer: out ? c.faq_will_out_a : c.faq_will_a },
+    { question: c.faq_will_q, answer: out ? c.faq_will_out_a : denied ? c.faq_will_denied_a : c.faq_will_a },
+    denied ? { question: c.faq_fake_q, answer: c.faq_fake_a } : null,
     !out ? { question: c.faq_when_q, answer: c.faq_when_a } : null,
+    !out ? { question: c.faq_vacant_q, answer: c.faq_vacant_a } : null,
     r ? { question: c.faq_what_q, answer: c.faq_what_a } : null,
     d.prev.lowered && d.prev.result ? { question: c.faq_prev_q, answer: c.faq_prev_a } : null,
     d.prev.lowered ? { question: c.faq_history_q, answer: c.faq_history_a } : null,
@@ -266,7 +325,7 @@ export default async function NeetPgCutOffReductionPage() {
     { question: c.faq_court_q, answer: c.faq_court_a },
     { question: c.faq_next_q, answer: c.faq_next_a },
     d.red.mds ? { question: c.faq_mds_q, answer: c.faq_mds_a } : null,
-    !out ? { question: c.faq_hindi_q, answer: c.faq_hindi_a } : null,
+    !out ? { question: c.faq_hindi_q, answer: denied ? c.faq_hindi_denied_a : c.faq_hindi_a } : null,
     ...(!out && a ? hinglish : []),
   ].filter((f): f is { question: string; answer: string } => !!f && !!f.question && !!f.answer);
 
@@ -341,7 +400,7 @@ export default async function NeetPgCutOffReductionPage() {
             { name: "NEET PG cut off", path: "/neet-pg-cutoff" },
             { name: "Cut off reduction", path: PATH },
           ]),
-          webPage({ name: `NEET PG cut off reduction ${d.year}`, description: out ? c.subtitle_out : c.subtitle_wait, path: PATH }),
+          webPage({ name: `NEET PG cut off reduction ${d.year}`, description: out ? c.subtitle_out : denied ? c.subtitle_denied : c.subtitle_wait, path: PATH }),
           ...(faqs.length ? [faqPage(faqs)] : []),
         ]}
       />
@@ -351,14 +410,19 @@ export default async function NeetPgCutOffReductionPage() {
         eyebrow={c.eyebrow}
         title={c.title}
         accent={out ? c.accent_out : c.accent_wait}
-        subtitle={out ? c.subtitle_out : c.subtitle_wait}
+        subtitle={out ? c.subtitle_out : denied ? c.subtitle_denied : c.subtitle_wait}
         image={heroImage}
         topic="document"
         cta={{ label: c.cta, href: "/neet-college-predictor?course=pg" }}
         telegram="hero_pg_cut_reduction"
         source={c.source}
         insights={[
-          { icon: "spark" as const, label: c.tile_status, value: out ? c.tile_status_out : c.tile_status_wait, note: out ? t.notice_date : "no notice listed yet" },
+          {
+            icon: "spark" as const,
+            label: c.tile_status,
+            value: out ? c.tile_status_out : denied ? c.tile_status_denied : c.tile_status_wait,
+            note: out ? t.notice_date : denied ? `${t.adv_by}, ${t.adv_date}` : "no notice listed yet",
+          },
           ...(r ? [{ icon: "authority" as const, label: c.tile_cur, value: `${r.rows[0].score}/${r.outOf}`, note: `General/EWS, ${r.rows[0].percentile} percentile` }] : []),
           ...(d.prev.lowered ? [{ icon: "down" as const, label: c.tile_prev, value: `${d.prev.lowered.rows[0].score}/${d.prev.lowered.outOf}`, note: `General/EWS, ${d.prev.lowered.rows[0].percentile} percentile` }] : []),
           ...(t.p_more ? [{ icon: "people" as const, label: c.tile_more, value: t.p_more, note: `more candidates at or above, ${d.prevYear}` }] : []),
@@ -367,12 +431,21 @@ export default async function NeetPgCutOffReductionPage() {
 
       {/* ------------------------------------------------------- is it reduced */}
       <section className="container-custom pt-10 md:pt-14" id="status">
-        <SectionHead icon="document" title={out ? c.status_title_out || c.status_title : c.status_title} intro={out ? c.status_out : c.status_wait} />
+        <SectionHead
+          icon="document"
+          title={out ? c.status_title_out || c.status_title : c.status_title}
+          intro={out ? c.status_out : denied ? c.status_denied : c.status_wait}
+        />
         {d.red.current.length > 0 && (
           <ul className="mt-5 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
             {d.red.current.map((x) => (
               <NoticeRow key={`${x.url}-${x.title}`} x={x} />
             ))}
+          </ul>
+        )}
+        {denied && d.adv && (
+          <ul className="mt-5 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+            <NoticeRow x={latest.find((x) => x.url === d.adv!.url) ?? d.adv} />
           </ul>
         )}
         {d.red.states.length > 0 && (
@@ -386,6 +459,20 @@ export default async function NeetPgCutOffReductionPage() {
           </>
         )}
       </section>
+
+      {/* ------------------------------------------------------- latest updates (MCC's and NBEMS's notices, dated) */}
+      {latest.length > 0 && (
+        <section className="container-custom pt-10 md:pt-14" id="latest">
+          <SectionHead icon="route" title={c.latest_title} intro={c.latest_intro} />
+          <ul className="mt-5 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+            {latest
+              .filter((x) => !(denied && x.url === d.adv?.url))
+              .map((x) => (
+                <NoticeRow key={`${x.url}-${x.title}`} x={x} />
+              ))}
+          </ul>
+        </section>
+      )}
 
       {/* ------------------------------------------------------- am I eligible? (score + category, against NBEMS's cut off) */}
       {checkAgainst && (

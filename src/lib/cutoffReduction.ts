@@ -24,6 +24,8 @@ export interface CutNotice {
   by: string;
   brief: string | null;
   points: string[];
+  /** Other files the same notice is listed under (MCC lists some twice). */
+  alt?: string[];
 }
 
 /** Lowering words, and the thing lowered. "Revised cut-off scores …" is how NBEMS titles each one. */
@@ -32,6 +34,13 @@ const CUT = /percentile|cut.?off|qualifying/i;
 /** Not NEET PG medical: dental, super speciality, UG, and the internship "cut-off date" notices. */
 const NOT_PG = /\bmds\b|dental|neet.?ss|super.?special|\bug\b|mbbs|\bbds\b|nursing|ayush|bams|bhms|bums|internship|date for/i;
 const PG = /neet.?\s?pg|pg (medical )?counsel|\bmd\/?ms\b|post.?graduate medical|pg medical/i;
+/**
+ * A notice that warns about, or denies, a reduction — never one that makes it (2026-12-05). MCC's Notice No. 15 of
+ * 03.12.2026, "Advisory for Fake Notice regarding Percentile Reduction", says no decision to reduce the percentile for PG
+ * Counselling 2026 has been taken; read as a lowering notice it turned the page to "Yes, reduced" and set off the team's
+ * alarm for two days.
+ */
+const DENIAL = /\b(fake|fraud\w*|advisory|beware|rumou?rs?|misleading|refut\w*|no (such )?decision|not (been )?(reduced|lowered|taken))\b/i;
 
 /**
  * A title from NBEMS's or MCC's own notice list that lowers this NEET PG year's qualifying cut off — the alert feed's
@@ -39,7 +48,7 @@ const PG = /neet.?\s?pg|pg (medical )?counsel|\bmd\/?ms\b|post.?graduate medical
  * itself), not dental / SS / UG, and no other year named.
  */
 export function isPgCutReduction(title: string, by: "NBEMS" | "MCC", year: number): boolean {
-  if (!(LOWER.test(title) && CUT.test(title)) || NOT_PG.test(title)) return false;
+  if (!(LOWER.test(title) && CUT.test(title)) || NOT_PG.test(title) || DENIAL.test(title)) return false;
   if (!PG.test(title) && by !== "MCC") return false;
   const y = yearOf(title);
   return y == null || y === year;
@@ -47,6 +56,16 @@ export function isPgCutReduction(title: string, by: "NBEMS" | "MCC", year: numbe
 
 const rows = <T,>(r: unknown) => r as unknown as T[];
 const day = (v: unknown) => (typeof v === "string" ? v.slice(0, 10) : v instanceof Date ? v.toISOString().slice(0, 10) : null);
+/**
+ * MCC's list prints no date, so the feed dates its files by the upload month alone (2026-12-01 for every December file).
+ * The file name starts with the upload day ("…/uploads/2026/12/202612031818184912.pdf" = 3 Dec): use it when it agrees
+ * with the month in the path.
+ */
+function fileDay(url: string | null, on: string | null): string | null {
+  const m = url?.match(/\/uploads\/(20\d\d)\/(\d\d)\/(20\d\d)(\d\d)(\d\d)\d{3,}\.pdf$/i);
+  if (!m || m[1] !== m[3] || m[2] !== m[4] || +m[5] < 1 || +m[5] > 31) return on;
+  return `${m[3]}-${m[4]}-${m[5]}`;
+}
 
 /** The NEET PG year a notice is about: the year it names after NEET-PG, else its session ("2026-27"), else null. */
 function yearOf(title: string): number | null {
@@ -62,6 +81,10 @@ export interface CutReduction {
   states: CutNotice[];
   /** NBEMS's notices lowering an earlier NEET PG year's cut off, one per year, newest first. */
   earlier: (CutNotice & { year: number })[];
+  /** NBEMS's or MCC's notices this year that deny or warn about a reduction ("Advisory for Fake Notice …"), newest first. */
+  advisories: CutNotice[];
+  /** NBEMS's and MCC's latest NEET PG counselling notices (last three weeks), newest first: the page's "latest updates". */
+  latest: CutNotice[];
   /** NBEMS's notice lowering NEET MDS's cut off this year, if there is one (dental PG — a different exam). */
   mds: CutNotice | null;
   /** The newest of all of them (YYYY-MM-DD), for the page's date. */
@@ -76,7 +99,8 @@ export const getCutReduction = unstable_cache(
         db.execute(sql`
           SELECT source, title, url, COALESCE(published_on, first_seen::date)::text AS on
             FROM alert_feed_seen
-           WHERE source IN ('nbems', 'mcc-pg') AND title ~* 'percentil|cut.?off|qualif'`),
+           WHERE source IN ('nbems', 'mcc-pg')
+             AND (title ~* 'percentil|cut.?off|qualif' OR first_seen > now() - interval '21 days')`),
         db.execute(sql`
           SELECT title, url, authority, COALESCE(payload->>'published_on', COALESCE(approved_at, received_at)::date::text) AS on,
                  payload->>'public_brief' AS brief, payload->'public_points' AS points
@@ -86,7 +110,7 @@ export const getCutReduction = unstable_cache(
       const fromFeed = rows<{ source: string; title: string; url: string | null; on: string | null }>(feed).map((r) => ({
         title: r.title.replace(/\s+/g, " ").trim(),
         url: r.url,
-        on: day(r.on),
+        on: fileDay(r.url, day(r.on)),
         by: r.source === "nbems" ? "NBEMS" : "MCC",
         brief: null,
         points: [] as string[],
@@ -102,7 +126,7 @@ export const getCutReduction = unstable_cache(
           points: Array.isArray(raw) ? raw.filter((p): p is string => typeof p === "string" && !!p.trim()).slice(0, 6) : [],
         };
       });
-      const lowering = (n: CutNotice) => LOWER.test(n.title) && CUT.test(n.title);
+      const lowering = (n: CutNotice) => LOWER.test(n.title) && CUT.test(n.title) && !DENIAL.test(n.title);
       const central = (n: CutNotice) => /^(NBEMS|MCC)$/i.test(n.by) || /\b(nbems|national board|mcc|medical counselling committee)\b/i.test(n.by);
       // This year's: a NEET PG notice that names the year, or — naming none — one published after the year's result.
       const isThisYear = (n: CutNotice) => {
@@ -134,13 +158,38 @@ export const getCutReduction = unstable_cache(
         fromFeed
           .filter((n) => n.by === "NBEMS" && /neet.?\s?mds\s*[-–]?\s*\d{4}/i.test(n.title) && lowering(n) && (n.title.match(/mds\s*[-–]?\s*(20\d\d)/i)?.[1] ?? "") === String(year))
           .sort(byDate)[0] ?? null;
-      const newest = [...current, ...states, ...(mds ? [mds] : [])].map((n) => n.on ?? "").sort().pop() || null;
-      return { year, current, states, earlier, mds, newest };
+      const advisories = [...fromFeed, ...fromZyn]
+        .filter((n) => DENIAL.test(n.title) && CUT.test(n.title) && !NOT_PG.test(n.title) && central(n) && (PG.test(n.title) || n.by === "MCC") && isThisYear(n))
+        .sort(byDate)
+        .filter(once);
+      // The counselling's own latest word, MCC's and NBEMS's: rounds, seats and vacancies, resignation, schedules. Two
+      // listings of one notice (MCC lists some twice, once with its date in the title) are one.
+      const recent = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10);
+      const RELEVANT = /round|vacan|seat|resign|schedule|percentil|cut.?off|result|registration|counsell?ing|hold/i;
+      const TRIVIA = /pwd portal|is available now|will remain available|now available|extended upto|list of eligible candidates/i;
+      const latestKeys = new Map<string, CutNotice>();
+      const latest = fromFeed
+        .filter((n) => n.on && n.on >= recent && n.on >= `${year}-08-01` && RELEVANT.test(n.title) && !TRIVIA.test(n.title) && !NOT_PG.test(n.title))
+        .sort(byDate)
+        .map((n) => ({ ...n }))
+        .filter((n) => {
+          const k = n.title.toLowerCase().replace(/\s+dated\s+[\d.]+$/, "").replace(/[^a-z0-9]+/g, " ").trim().slice(0, 60);
+          const first = latestKeys.get(k);
+          if (first) {
+            if (n.url) first.alt = [...(first.alt ?? []), n.url];
+            return false;
+          }
+          latestKeys.set(k, n);
+          return true;
+        })
+        .slice(0, 12);
+      const newest = [...current, ...states, ...advisories, ...(mds ? [mds] : [])].map((n) => n.on ?? "").sort().pop() || null;
+      return { year, current, states, advisories, latest, earlier, mds, newest };
     } catch (error) {
       logError(error, { route: "cutoffReduction" });
-      return { year, current: [], states: [], earlier: [], mds: null, newest: null };
+      return { year, current: [], states: [], advisories: [], latest: [], earlier: [], mds: null, newest: null };
     }
   },
-  ["cut-reduction-v1"],
+  ["cut-reduction-v2"],
   { revalidate: 900, tags: ["alerts"] },
 );

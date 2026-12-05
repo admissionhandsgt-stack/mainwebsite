@@ -4286,7 +4286,11 @@ export const PAGE_COPY = {
     fields: {
       eyebrow: { label: "Hero eyebrow — {session}", value: "NBEMS · {session} session" },
       title: { label: "Hero title", value: "NEET PG cut off reduction" },
-      accent_wait: { label: "Hero title, coloured part, no reduction notice listed — {year}, {session}", value: "{year}: qualifying percentile, {session} session" },
+      accent_wait: {
+        label: "Hero title, coloured part, no reduction notice listed — {year}, {session}",
+        value: "{year}: will it be reduced? Latest on the revised cut off and percentile",
+        was: ["{year}: qualifying percentile, {session} session"],
+      },
       accent_out: { label: "Hero title, coloured part, a reduction notice is listed — {year}, {session}", value: "{year}: revised qualifying percentile, {session} session" },
       subtitle_wait: {
         label: "Hero line, no reduction notice listed — {year}, {gen}, {gen_pct}, {pwd}, {res}, {out_of}, {prev_year}, {prev_date}",
@@ -4294,6 +4298,39 @@ export const PAGE_COPY = {
           "No NEET PG {year} percentile reduction or revised cut off is listed here yet. The cut off declared with the result stands: {gen} marks for General/EWS ({gen_pct} percentile), {pwd} for General PwBD and {res} for SC/ST/OBC, out of {out_of}. In {prev_year}, NBEMS lowered it on {prev_date}, for round 3 of the counselling — that change is below.",
         long: true,
         was: ["No notice lowering the NEET PG {year} qualifying percentile is listed here yet. The cut off declared with the result stands: {gen} marks for General/EWS ({gen_pct} percentile), {pwd} for General PwBD and {res} for SC/ST/OBC, out of {out_of}. In {prev_year}, NBEMS lowered it on {prev_date}, for round 3 of the counselling — that change is below."],
+      },
+      // 2026-12-05: MCC's Notice No. 15 (03.12.2026) said no decision to reduce the percentile had been taken and called the
+      // reduction news fake. While such an advisory is the year's latest word and NBEMS has lowered nothing, the page says so.
+      subtitle_denied: {
+        label: "Hero line, MCC/NBEMS has denied a reduction — {year}, {adv_by}, {adv_date}, {gen}, {gen_pct}, {pwd}, {res}, {out_of}, {prev_year}, {prev_date}",
+        value:
+          "Not yet. On {adv_date} {adv_by} said no decision to reduce the NEET PG {year} counselling percentile has been taken so far, and called the reduction news going round fake. The cut off declared with the result stands: {gen} marks for General/EWS ({gen_pct} percentile), {pwd} for General PwBD and {res} for SC/ST/OBC, out of {out_of}. In {prev_year}, NBEMS lowered it on {prev_date}, for round 3.",
+        long: true,
+      },
+      tile_status_denied: { label: "Tile: denied for now", value: "Not yet" },
+      status_denied: {
+        label: "Status line, MCC/NBEMS has denied a reduction — {year}, {adv_by}, {adv_date}, {adv_title}, {prev_year}",
+        value:
+          "Not yet. On {adv_date} {adv_by} posted “{adv_title}”: no decision to reduce the percentile for NEET PG {year} counselling has been taken by the competent authority so far, the news going round is fake, and candidates should not decide anything on social media rumours. A reduction is the Health Ministry's decision and NBEMS notifies it. It was lowered for every NEET PG from 2021 to {prev_year}, each time after counselling had begun, so this page shows NBEMS's notice the day it is posted.",
+        long: true,
+      },
+      latest_title: { label: "Latest updates — heading — {year}", value: "NEET PG {year} cut off reduction: latest updates" },
+      latest_intro: {
+        label: "…line — {year}",
+        long: true,
+        value:
+          "MCC's and NBEMS's own notices on the {year} counselling, newest first, each linked to the official file. A {year} reduction, when NBEMS posts one, goes at the top of this list.",
+      },
+      latest_lines: {
+        label:
+          "Latest updates — what a notice says, one per line \"YYYY-MM-DD | what it says | official or news link\". A line whose link is a notice already listed explains that notice; any other line is listed by its date. Lines older than six weeks are not shown.",
+        long: true,
+        value: [
+          "2026-12-04 | Round 3 is on hold while MCC reopens the resignation of Round 1 and Round 2 seats, from 5 PM on 4 Dec to 12 noon on 7 Dec 2026, after the Delhi High Court's order of 3 Dec; the counselling resumes once the resignation window closes (MCC Notice No. 16). | https://cdnbbsr.s3waas.gov.in/s3e0f7a4d0ef9b84b83b693bbf3feb8e6e/uploads/2026/12/20261204391808519.pdf",
+          "2026-12-03 | MCC Notice No. 15: no decision on percentile reduction in PG Counselling 2026 has been taken by the competent authority so far; the reduction news in the public domain is fake. MCC hosts no website other than mcc.nic.in. | https://cdnbbsr.s3waas.gov.in/s3e0f7a4d0ef9b84b83b693bbf3feb8e6e/uploads/2026/12/202612031818184912.pdf",
+          "2026-12-02 | The Supreme Court heard the plea against NEET PG 2025's cut off reduction (Justices P.S. Narasimha and Alok Aradhe) and said it will issue directions to stop recurring litigation rather than deliver a judgment, as Medical Dialogues reported. | https://medicaldialogues.in/news/education/medical-admissions/over-31000-seats-still-vacant-will-cut-off-be-reduced-for-neet-pg-counselling-2026-184431",
+          "2026-11-30 | MCC's Round 3 seat lists: 10,382 seats on the clear vacancy list, and 21,095 on the virtual vacancy list (seats that open only if the candidates holding them upgrade or leave). | https://cdnbbsr.s3waas.gov.in/s3e0f7a4d0ef9b84b83b693bbf3feb8e6e/uploads/2026/11/20261130492821281.pdf",
+        ].join("\n"),
       },
       subtitle_out: {
         label: "Hero line, a reduction notice is listed — {notice_by}, {notice_title}, {notice_date}",
@@ -4392,6 +4429,26 @@ export const PAGE_COPY = {
         was: [
           "No notice lowering it is listed here yet. A reduction is decided by the Health Ministry and notified by NBEMS. In {prev_year} it was lowered after two rounds of counselling, by NBEMS's notice of {prev_date}, for round 3; whether it happens this year is not known until NBEMS posts a notice.",
         ],
+      },
+      faq_will_denied_a: {
+        label: "…answer, MCC/NBEMS has denied it for now — {year}, {adv_by}, {adv_date}, {prev_year}, {prev_date}",
+        long: true,
+        value:
+          "Not so far. On {adv_date} {adv_by} said no decision to reduce the percentile for NEET PG {year} counselling has been taken by the competent authority, and called the reduction news going round fake. A reduction is decided by the Health Ministry and notified by NBEMS. It was lowered for every NEET PG from 2021 to {prev_year}; in {prev_year} after two rounds of counselling, by NBEMS's notice of {prev_date}, for round 3. Whether it happens this year is known only from NBEMS's notice.",
+      },
+      faq_fake_q: { label: "FAQ: is the reduction news true — {year}", value: "Is the NEET PG {year} cut off reduction news true?" },
+      faq_fake_a: {
+        label: "…answer — {year}, {adv_by}, {adv_date}, {adv_title}",
+        long: true,
+        value:
+          "Not as of {adv_date}: {adv_by}'s notice “{adv_title}” says no decision on percentile reduction in NEET PG {year} counselling has been taken so far and calls the news going round fake. Trust only notices on natboard.edu.in (NBEMS) and mcc.nic.in (MCC); a screenshot or a forwarded PDF is not a notice. This page links NBEMS's notice the day it is posted.",
+      },
+      faq_vacant_q: { label: "FAQ: vacant seats — {year} (blank answer hides it)", value: "How many NEET PG {year} seats are vacant before round 3?" },
+      faq_vacant_a: {
+        label: "…answer (MCC's round 3 lists; blank hides the question)",
+        long: true,
+        value:
+          "MCC's Round 3 seat lists of 30 Nov 2026 have 10,382 seats on the clear vacancy list and 21,095 on the virtual vacancy list. Virtual vacancies are seats held by candidates that open only if those candidates upgrade or leave, so the two are not one count of empty seats. Vacant seats were the reason given for earlier reductions, but a reduction comes only by NBEMS's notice.",
       },
       faq_will_out_a: {
         label: "…answer, listed — {notice_by}, {notice_title}, {notice_date}",
@@ -4661,7 +4718,10 @@ export const PAGE_COPY = {
         label: "…answer — {year}",
         long: true,
         value:
+          "Yes, for NEET PG 2025's reduction. The Supreme Court sought the Centre's response in February 2026, as Akashvani reported, and on 2 Dec 2026 a bench of Justices P.S. Narasimha and Alok Aradhe said it would issue directions to stop recurring litigation rather than deliver a judgment, as Medical Dialogues reported. Any change for NEET PG {year} appears on this page only when NBEMS posts a notice.",
+        was: [
           "A plea challenging the reduction for NEET PG 2025-26 is before the Supreme Court, which sought the Centre's response in February 2026, as Akashvani reported. Any change for NEET PG {year} appears on this page only when NBEMS posts a notice.",
+        ],
       },
       faq_next_q: { label: "FAQ: next year — {next_year}", value: "What will the NEET PG {next_year} cut off be?" },
       faq_next_a: {
@@ -4676,6 +4736,12 @@ export const PAGE_COPY = {
         long: true,
         value:
           "अभी तक NBEMS का कट ऑफ घटाने का कोई नोटिस नहीं आया है। कट ऑफ घटाने का फैसला स्वास्थ्य मंत्रालय करता है और NBEMS उसका नोटिस जारी करता है। 2021 से {prev_year} तक हर साल काउंसलिंग शुरू होने के बाद कट ऑफ घटाया गया था; {year} के लिए यह NBEMS के नोटिस से ही पता चलेगा, और नोटिस आते ही इस पेज पर दिखेगा।",
+      },
+      faq_hindi_denied_a: {
+        label: "…answer in Hindi, MCC/NBEMS has denied it for now — {year}, {adv_by}, {adv_date}, {prev_year}",
+        long: true,
+        value:
+          "अभी नहीं। {adv_date} को {adv_by} ने कहा कि नीट पीजी {year} काउंसलिंग के लिए परसेंटाइल घटाने का कोई फैसला अब तक नहीं हुआ है, और कट ऑफ घटने की खबर को फर्जी बताया। कट ऑफ घटाने का फैसला स्वास्थ्य मंत्रालय करता है और NBEMS उसका नोटिस जारी करता है। 2021 से {prev_year} तक हर साल काउंसलिंग शुरू होने के बाद कट ऑफ घटाया गया था; {year} के लिए यह NBEMS के नोटिस से ही पता चलेगा, और नोटिस आते ही इस पेज पर दिखेगा।",
       },
     },
   },
@@ -4782,6 +4848,13 @@ export const PAGE_COPY = {
           "If the qualifying percentile comes down, the candidates who gain most are the ones who are ready. We make sure you are first in line: the right list, the right budget and the right documents, prepared before the notice.",
         was: ["No college can make you eligible, and no one can promise a seat. What we can do is make sure that if the qualifying percentile comes down, you are first in line with the right list, the right budget and the right documents."],
       },
+      below_status: {
+        label: "…the reduction's latest word, while MCC/NBEMS has denied one — {year}, {adv_by}, {adv_date}",
+        long: true,
+        value:
+          "Latest on the reduction: on {adv_date} {adv_by} said no decision to reduce the NEET PG {year} counselling percentile has been taken so far, and called the news going round fake.",
+      },
+      below_status_link: { label: "…link to the reduction page's updates", value: "Every update on the cut off reduction →" },
       below_points: {
         label: "…points, one per line \"title | text\" — {prev_year}, {after_seats}, {after_clinical}",
         long: true,

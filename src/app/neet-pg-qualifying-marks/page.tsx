@@ -56,8 +56,13 @@ async function load() {
   const prevLowered = ofYear(prevYear).find((x) => /lower/i.test(x.label)) ?? null;
   const t = tables.find((x) => x.year === year);
   const after = await getAfterReduction(prevYear).catch(() => null);
-  return { year, result, lowered, prevYear, prevResult, prevLowered, t, after };
+  // MCC's or NBEMS's word that no reduction has been decided yet (MCC's Notice No. 15 of 3 Dec 2026), while none is out.
+  const adv = !lowered && !red.current.length ? red.advisories[0] ?? null : null;
+  return { year, result, lowered, prevYear, prevResult, prevLowered, t, after, adv };
 }
+
+const advDay = (iso: string | null | undefined) =>
+  iso ? new Date(`${iso}T12:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }) : "";
 type Loaded = Awaited<ReturnType<typeof load>>;
 
 function tokensOf(d: Loaded) {
@@ -129,7 +134,7 @@ export default async function NeetPgQualifyingMarksPage() {
   const d = await load();
   const t = tokensOf(d);
   const [c, red, heroImage, contact, quick, hinglish] = await Promise.all([
-    pageCopy("page.pg_qualifying", t),
+    pageCopy("page.pg_qualifying", { ...t, adv_by: d.adv?.by ?? "", adv_date: advDay(d.adv?.on) }),
     pageCopy("page.pg_cut_reduction", t),
     pageHeroImage("page.pg_qualifying.hero", "page.neet_pg_marks_rank.hero"),
     getContactInfo().catch(() => null),
@@ -287,6 +292,14 @@ export default async function NeetPgQualifyingMarksPage() {
             <p className="text-[12px] font-bold uppercase tracking-wide text-primary-strong dark:text-primary">{c.below_eyebrow}</p>
             <h2 className="font-heading mt-2 text-[clamp(1.35rem,2.4vw,1.85rem)] font-extrabold leading-tight text-foreground">{c.below_title}</h2>
             <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{c.below_intro}</p>
+            {d.adv && c.below_status && (
+              <p className="mt-4 rounded-xl border border-border bg-card px-4 py-3 text-[14px] leading-relaxed text-foreground">
+                {c.below_status}{" "}
+                <Link href="/neet-pg-cut-off-reduction#latest" className="font-semibold text-primary-strong hover:underline dark:text-primary">
+                  {c.below_status_link}
+                </Link>
+              </p>
+            )}
             {below.length > 0 && (
               <ul className="mt-5 space-y-3">
                 {below.map((x) => (
