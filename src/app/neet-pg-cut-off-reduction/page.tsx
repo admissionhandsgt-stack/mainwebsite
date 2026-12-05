@@ -21,6 +21,8 @@ import RefundPromise from "@/components/counsel/RefundPromise";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import EligibilityCheck from "@/components/reduction/EligibilityCheck";
 import ReadinessCheck from "@/components/reduction/ReadinessCheck";
+import RoundVacancy, { ROUND_VACANCY, vacancyFigures } from "@/components/reduction/RoundVacancy";
+import { atOrBelowPct, ordinal, percentileRows } from "@/lib/percentileMarks";
 import { getAfterReduction, type AfterReduction } from "@/lib/cutoffReductionSeats";
 import { hinglishFaqs } from "@/lib/hinglishFaq";
 import { toolLabels } from "@/lib/dataToolLabels";
@@ -124,6 +126,38 @@ function topClinical(a: AfterReduction | null, k = 4): string {
 
 type Loaded = Awaited<ReturnType<typeof load>>;
 
+/** The percentile table's figures: the 7th, 5th and 0th percentile in marks, and the share at the General cut off. */
+function pctTokens(d: Loaded) {
+  const rows = d.tCur ? percentileRows(d.tCur.rows, d.tCur.ranked) : [];
+  const at = (p: number) => rows.find((x) => x.percentile === p);
+  const gen = d.cur.result?.rows[0]?.score;
+  const g = gen != null ? d.tCur?.rows.find((x) => x.score === gen) : undefined;
+  return {
+    pct7: at(7)?.score ?? "",
+    pct7_rank: at(7) ? n(at(7)!.lastRank) : "",
+    pct5: at(5)?.score ?? "",
+    pct0: at(0)?.score ?? "",
+    gen_share: g && d.tCur ? atOrBelowPct(g, d.tCur.ranked).toFixed(3) : "",
+  };
+}
+
+/** MCC's Round 3 vacancy lists (src/data/mccVacancy2026Round3.json), for the year they belong to only. */
+function vacTokens(d: Loaded) {
+  if (ROUND_VACANCY.year !== d.year) return { vac_on: "", vac_clear: "", vac_virtual: "", vac_colleges: "", vac_clinical: "", vac_aiq: "", vac_paid: "", vac_dnb: "", vac_top: "" };
+  const f = vacancyFigures();
+  return {
+    vac_on: f.on,
+    vac_clear: n(f.clear),
+    vac_virtual: n(f.virtual),
+    vac_colleges: n(f.colleges),
+    vac_clinical: n(f.clinical),
+    vac_aiq: n(f.aiq),
+    vac_paid: n(f.paid),
+    vac_dnb: n(f.dnb),
+    vac_top: f.top,
+  };
+}
+
 function tokensOf(d: Loaded) {
   const r = d.cur.result;
   const p = d.prev.result;
@@ -181,6 +215,8 @@ function tokensOf(d: Loaded) {
     floor_score: d.after?.floorScore ?? "",
     gen_band: d.after ? n(d.after.genBand) : "",
     before_max: d.after?.beforeMax ? n(d.after.beforeMax) : "",
+    ...pctTokens(d),
+    ...vacTokens(d),
   };
 }
 
@@ -228,7 +264,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return resolveMetadata(PATH, {
     title,
     description,
-    keywords: `NEET PG cut off reduction ${d.year}, NEET PG percentile reduction ${d.year}, NEET PG cut off reduced, NEET PG qualifying percentile ${d.year}, NEET PG cut off ${d.year} lowered, NEET PG ${d.prevYear} cut off reduction`,
+    keywords: `NEET PG cut off reduction ${d.year}, NEET PG percentile reduction ${d.year}, NEET PG cut off reduced, NEET PG qualifying percentile ${d.year}, NEET PG cut off ${d.year} lowered, NEET PG ${d.prevYear} cut off reduction, NEET PG ${d.year} percentile to marks, NEET PG ${d.year} round 3 vacant seats`,
   });
 }
 
@@ -310,6 +346,10 @@ export default async function NeetPgCutOffReductionPage() {
     denied ? { question: c.faq_fake_q, answer: c.faq_fake_a } : null,
     !out ? { question: c.faq_when_q, answer: c.faq_when_a } : null,
     !out ? { question: c.faq_vacant_q, answer: c.faq_vacant_a } : null,
+    t.vac_clear ? { question: c.faq_vac_branch_q, answer: c.faq_vac_branch_a } : null,
+    t.gen_share ? { question: c.faq_pct_how_q, answer: c.faq_pct_how_a } : null,
+    t.pct7 && !out ? { question: c.faq_pct_low_q, answer: c.faq_pct_low_a } : null,
+    { question: c.faq_rankbased_q, answer: c.faq_rankbased_a },
     r ? { question: c.faq_what_q, answer: c.faq_what_a } : null,
     d.prev.lowered && d.prev.result ? { question: c.faq_prev_q, answer: c.faq_prev_a } : null,
     d.prev.lowered ? { question: c.faq_history_q, answer: c.faq_history_a } : null,
@@ -390,6 +430,53 @@ export default async function NeetPgCutOffReductionPage() {
       </table>
     </div>
   );
+
+  const pctCur = d.tCur ? percentileRows(d.tCur.rows, d.tCur.ranked) : [];
+  const pctPrev = d.tPrev && d.prevYear !== d.year ? percentileRows(d.tPrev.rows, d.tPrev.ranked) : [];
+  const plainCat = (s: string) => s.replace(/\s*\(.*\)$/, "");
+  /** One year's percentiles in marks; the rows NBEMS declared (and lowered to) carry their label, matched by percentile. */
+  const pctTable = (rows: typeof pctCur, tb: ScoreTable, declared: QualifyingNotice | null, lowered: QualifyingNotice | null, caption: string) => {
+    const tag = (p: number) => {
+      const out: string[] = [];
+      for (const x of declared?.rows ?? []) if (parseInt(x.percentile, 10) === p) out.push(c.pct_declared.replace("{cat}", plainCat(x.category)));
+      for (const x of lowered?.rows ?? [])
+        if (parseInt(x.percentile, 10) === p) out.push(c.pct_lowered.replace("{cat}", plainCat(x.category)).replace("{when}", lowered!.date));
+      return out;
+    };
+    return (
+      <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+        <table className="w-full min-w-[340px] text-left text-sm">
+          <caption className="px-4 pt-3 text-left text-[13px] font-semibold text-foreground">{caption}</caption>
+          <thead className="border-b border-border bg-surface-1 text-[12px] uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th scope="col" className="px-4 py-3 font-semibold">Percentile</th>
+              <th scope="col" className="px-4 py-3 text-right font-semibold">Marks (of {tb.outOf})</th>
+              <th scope="col" className="px-4 py-3 text-right font-semibold">Last AIR (candidates at or above)</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {rows.map((x) => {
+              const tags = tag(x.percentile);
+              return (
+                <tr key={x.percentile} className={tags.length ? "bg-primary-soft/40" : undefined}>
+                  <th scope="row" className="px-4 py-2.5 font-medium text-foreground">
+                    {ordinal(x.percentile)}
+                    {tags.map((g) => (
+                      <span key={g} className="mt-0.5 block text-[11.5px] font-normal text-primary-strong dark:text-primary">
+                        {g}
+                      </span>
+                    ))}
+                  </th>
+                  <td className="tnum px-4 py-2.5 text-right font-semibold">{x.score}</td>
+                  <td className="tnum px-4 py-2.5 text-right">{n(x.lastRank)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    );
+  };
 
   return (
     <main className="min-h-screen bg-background">
@@ -492,6 +579,8 @@ export default async function NeetPgCutOffReductionPage() {
               eligible: c.check_eligible,
               below: c.check_below,
               rank: c.check_rank,
+              pct: c.check_pct,
+              pct_below: c.check_pct_below,
               cta_eligible: c.check_cta_eligible,
               cta_below: c.check_cta_below,
               wa_eligible: c.check_wa_eligible,
@@ -564,6 +653,18 @@ export default async function NeetPgCutOffReductionPage() {
         </section>
       )}
 
+      {/* ------------------------------------------------------- every percentile in marks and rank */}
+      {pctCur.length > 0 && (
+        <section className="container-custom pt-10 md:pt-14" id="percentile-marks">
+          <SectionHead icon="chart" title={c.pct_title} intro={c.pct_intro} />
+          <div className={`mt-5 grid gap-5 ${pctPrev.length ? "lg:grid-cols-2" : ""}`}>
+            {pctTable(pctCur, d.tCur!, d.cur.result, d.cur.lowered, `NEET PG ${d.year} — NBEMS's result`)}
+            {pctPrev.length > 0 && pctTable(pctPrev, d.tPrev!, d.prev.result, d.prev.lowered, `NEET PG ${d.prevYear} — NBEMS's result`)}
+          </div>
+          <p className="mt-2 text-[12.5px] leading-relaxed text-muted-foreground">{c.pct_note}</p>
+        </section>
+      )}
+
       {/* ------------------------------------------------------- last year's reduction */}
       {d.prev.lowered && d.prev.result && (
         <section className="container-custom pt-10 md:pt-14" id="last-year">
@@ -578,6 +679,28 @@ export default async function NeetPgCutOffReductionPage() {
               NBEMS's notice →
             </a>
           </p>
+        </section>
+      )}
+
+      {/* ------------------------------------------------------- this year's Round 3 vacancies (MCC's lists) */}
+      {t.vac_clear && (
+        <section className="container-custom pt-10 md:pt-14" id="round3-vacancy">
+          <SectionHead icon="college" title={c.vac_title} intro={c.vac_intro} />
+          <RoundVacancy
+            placement="cut_reduction_vacancy"
+            labels={labels}
+            copy={{
+              tile_clear: c.vac_tile_clear,
+              tile_virtual: c.vac_tile_virtual,
+              tile_clinical: c.vac_tile_clinical,
+              tile_colleges: c.vac_tile_colleges,
+              branch_title: c.vac_branch_title,
+              quota_title: c.vac_quota_title,
+              state_title: c.vac_state_title,
+              cat_title: c.vac_cat_title,
+              note: c.vac_note,
+            }}
+          />
         </section>
       )}
 

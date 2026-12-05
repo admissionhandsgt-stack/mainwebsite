@@ -4450,6 +4450,73 @@ export const PAGE_COPY = {
         value:
           "MCC's Round 3 seat lists of 30 Nov 2026 have 10,382 seats on the clear vacancy list and 21,095 on the virtual vacancy list. Virtual vacancies are seats held by candidates that open only if those candidates upgrade or leave, so the two are not one count of empty seats. Vacant seats were the reason given for earlier reductions, but a reduction comes only by NBEMS's notice.",
       },
+      pct_title: {
+        label: "Percentile to marks — heading — {year}",
+        value: "NEET PG {year} percentile to marks: every percentile in marks and All India Rank",
+      },
+      pct_intro: {
+        label: "…line — {year}, {ranked}, {gen}, {pwd}, {res}, {prev_year}, {p_gen_to}, {p_pwd_to}, {p_res_to}",
+        long: true,
+        value:
+          "NBEMS declares the qualifying cut off as a percentile and prints it as marks. Worked out from NBEMS's own {year} result ({ranked} candidates ranked): the lowest score at each percentile, and the last All India Rank at that score — which is also how many candidates scored at or above it. The same arithmetic gives back every cut off NBEMS has printed — {gen}, {pwd} and {res} for {year}, and the lowered {p_gen_to}, {p_pwd_to} and {p_res_to} for {prev_year} — so you can check it. It translates the result; it is not a forecast of any reduction.",
+      },
+      pct_note: {
+        label: "…small print under the tables",
+        long: true,
+        value:
+          "A score's percentile is the share of candidates who scored the same or less; the cut off at a percentile is the lowest score whose share reaches it. Candidates on the same score share a rank range, so the AIR shown is the last rank at that score.",
+      },
+      pct_declared: { label: "…row label: a declared cut off — {cat}", value: "cut off, {cat}" },
+      pct_lowered: { label: "…row label: a lowered cut off — {cat}, {when}", value: "lowered to, {cat} ({when})" },
+      faq_pct_how_q: { label: "FAQ: how is the percentile calculated", value: "How is the NEET PG percentile calculated?" },
+      faq_pct_how_a: {
+        label: "…answer — {year}, {gen}, {gen_share}, {ranked}",
+        long: true,
+        value:
+          "As the share of candidates who scored the same or less. In NBEMS's {year} result, {gen} marks is the 50th percentile because {gen_share}% of the {ranked} ranked candidates scored {gen} or less. NBEMS sets the qualifying cut off at a percentile and prints the lowest score that reaches it; the table on this page gives every percentile from the 50th to the 0th in marks and rank.",
+      },
+      faq_pct_low_q: { label: "FAQ: low percentiles in marks — {year}", value: "What is the 7th, 5th and 0th percentile in NEET PG {year} marks?" },
+      faq_pct_low_a: {
+        label: "…answer — {year}, {pct7}, {pct7_rank}, {pct5}, {pct0}, {out_of}, {prev_year}, {p_gen_pct_to}, {p_gen_to}, {p_out_of}",
+        long: true,
+        value:
+          "In NBEMS's {year} result the 7th percentile is {pct7} marks out of {out_of} (every candidate up to AIR {pct7_rank}), the 5th percentile {pct5} marks, and the 0th percentile the lowest score, {pct0}. {prev_year}'s General/EWS cut off was lowered to the {p_gen_pct_to} percentile ({p_gen_to}/{p_out_of}). This is arithmetic on the result, not a forecast: whether {year}'s cut off is lowered, and how far, is known only from NBEMS's notice.",
+      },
+      faq_rankbased_q: { label: "FAQ: rank-based system (blank answer hides it)", value: "Will NEET PG move from a percentile cut off to a rank-based system?" },
+      faq_rankbased_a: {
+        label: "…answer — {year}",
+        long: true,
+        value:
+          "It has been proposed, not brought in. On 3 November 2026 the Centre told the Supreme Court that a 12-member expert committee recommends a rank-based merit system for NEET PG and NEET SS in place of percentile cut offs, and that the NMC has approved the shift in principle, with the regulations still to be drafted (LiveLaw, Medical Dialogues). The court gave the petitioners time to respond. Until a regulation is notified, {year} counselling runs on the percentile cut off NBEMS declared.",
+      },
+      vac_title: { label: "Round 3 vacant seats — heading — {year}, {vac_clear}", value: "NEET PG {year} Round 3 vacant seats, branch wise: {vac_clear} clear vacancies" },
+      vac_intro: {
+        label: "…line — {vac_on}, {vac_clear}, {vac_colleges}, {vac_virtual}",
+        long: true,
+        value:
+          "From MCC's Round 3 lists of {vac_on}: {vac_clear} clear vacancies — seats nobody holds — at {vac_colleges} colleges, and {vac_virtual} virtual vacancies — seats that open only if the candidate holding them upgrades or leaves. Counted branch by branch, quota by quota and state by state from MCC's own lists, which add up to the totals MCC prints. MCC can revise the lists before the Round 3 allotment.",
+      },
+      vac_tile_clear: { label: "…tile: clear", value: "Clear vacancies" },
+      vac_tile_virtual: { label: "…tile: virtual", value: "Virtual vacancies" },
+      vac_tile_clinical: { label: "…tile: clinical MD/MS", value: "Clinical MD/MS, clear" },
+      vac_tile_colleges: { label: "…tile: colleges", value: "Colleges with a clear vacancy" },
+      vac_branch_title: { label: "…branch table heading", value: "Vacant seats by branch" },
+      vac_quota_title: { label: "…quota table heading", value: "Clear vacancies by seat type" },
+      vac_state_title: { label: "…state table heading", value: "Clear vacancies by state (top 12)" },
+      vac_cat_title: { label: "…category table heading", value: "Clear vacancies by category" },
+      vac_note: {
+        label: "…small print — {vac_on}",
+        long: true,
+        value:
+          "Seat counts only, from MCC's Round 3 clear and virtual vacancy lists of {vac_on}. A vacant seat is open to any eligible candidate in merit order; which seats a given rank can reach, and in what order to fill them, is the counselling work.",
+      },
+      faq_vac_branch_q: { label: "FAQ: which branches are vacant — {year}", value: "Which branches have vacant seats in NEET PG {year} Round 3?" },
+      faq_vac_branch_a: {
+        label: "…answer — {vac_on}, {vac_top}, {vac_clinical}, {vac_clear}, {vac_aiq}, {vac_paid}, {vac_dnb}",
+        long: true,
+        value:
+          "In MCC's Round 3 clear vacancy list of {vac_on}, the most seats are in {vac_top}. {vac_clinical} of the {vac_clear} clear vacancies are clinical MD/MS seats. By seat type: {vac_aiq} All India Quota, {vac_paid} deemed universities' paid seats and {vac_dnb} DNB.",
+      },
       faq_will_out_a: {
         label: "…answer, listed — {notice_by}, {notice_title}, {notice_date}",
         value: "{notice_by} has posted “{notice_title}” ({notice_date}). The notice is linked on this page; it gives the revised scores and the round they apply to.",
@@ -4592,6 +4659,15 @@ export const PAGE_COPY = {
         value: "You're {gap} marks below the {cat} cut off of {cut}. Your way in is a reduction, and if NBEMS posts one, registration and choice filling move fast. Be ready before the notice, not after it.",
       },
       check_rank: { label: "…rank line — {year}, {score}, {rank}", value: "In NBEMS's NEET PG {year} result, a score of {score} held rank {rank}." },
+      check_pct: {
+        label: "…percentile line — {year}, {score}, {pct}, {share}",
+        value: "That is the {pct} percentile: {share}% of candidates in NBEMS's NEET PG {year} result scored {score} or less.",
+      },
+      check_pct_below: {
+        label: "…when below — {need}",
+        long: true,
+        value: "A qualifying cut off set at the {need} percentile or lower would include this score. Whether NBEMS lowers it, and how far, only its notice will say.",
+      },
       check_cta_eligible: { label: "…button when eligible", value: "Get my choice order from a counsellor" },
       check_cta_below: { label: "…button when below", value: "Put me on the reduction plan" },
       check_wa_eligible: { label: "…WhatsApp when eligible — {year}, {score}, {cat}", value: "Hi, my NEET PG {year} score is {score} ({cat}). I am eligible and want help with my choice order." },
@@ -4803,6 +4879,15 @@ export const PAGE_COPY = {
           "You're {gap} marks below the {cat} mark of {cut}. Your way into this year's counselling is a reduction of the qualifying percentile. Get your plan ready now, so you can move the day it is notified.",
       },
       check_rank: { label: "…rank line — {year}, {score}, {rank}", value: "In NBEMS's NEET PG {year} result, a score of {score} held rank {rank}." },
+      check_pct: {
+        label: "…percentile line — {year}, {score}, {pct}, {share}",
+        value: "That is the {pct} percentile: {share}% of candidates in NBEMS's NEET PG {year} result scored {score} or less.",
+      },
+      check_pct_below: {
+        label: "…when below — {need}",
+        long: true,
+        value: "A qualifying cut off set at the {need} percentile or lower would include this score. Whether NBEMS lowers it, and how far, only its notice will say.",
+      },
       check_cta_eligible: { label: "…button when qualified", value: "Get my choice order from a counsellor" },
       check_cta_below: { label: "…button when below", value: "Get my below-cut-off plan" },
       check_wa_eligible: { label: "…WhatsApp when qualified — {year}, {score}, {cat}", value: "Hi, my NEET PG {year} score is {score} ({cat}). I qualified and want help with my choice order." },
@@ -4816,6 +4901,7 @@ export const PAGE_COPY = {
         value: "Qualifying marks as NBEMS declared them with the result. Your score is not stored or sent anywhere unless you message us.",
       },
       marks_title: { label: "Marks table heading — {year}", value: "NEET PG {year} qualifying marks, category wise" },
+      pct_link: { label: "…link to every percentile in marks — {year} (blank hides it)", value: "Every NEET PG {year} percentile in marks and All India Rank, 50th to 0th" },
       marks_intro: {
         label: "…line — {date}",
         long: true,
@@ -5333,6 +5419,10 @@ export const PAGE_COPY = {
       reduction_link: {
         label: "Round 3 and stray pages of the running year — link to the cut off reduction page",
         value: "NEET PG cut off reduction: this year's status, and who got a seat after last year's",
+      },
+      vacancy_link: {
+        label: "Round 3 page of the running year — link to MCC's Round 3 vacant seats, branch wise",
+        value: "MCC's Round 3 vacant seats, branch wise: clear and virtual vacancies by branch, seat type and state",
       },
       // An awaited round's questions, as searched ("neet pg round 3 date", "… rules", "… registration", "… eligibility",
       // "can i resign round 3 seat", "… cut off 2025", "what is mop up round in neet pg"; 2026-11-20).

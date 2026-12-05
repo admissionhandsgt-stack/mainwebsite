@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { CheckCircle2, AlertTriangle } from "lucide-react";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { trackEvent } from "@/lib/analytics";
+import { ordinal } from "@/lib/percentileMarks";
 
 /**
  * "Am I eligible?" on the cut off reduction page (2026-12-02, owner: "marketing magnet … dependency dikhe … expert
@@ -28,6 +29,10 @@ export interface CheckCopy {
   wa_eligible: string;
   wa_below: string;
   note: string;
+  /** The score's percentile in NBEMS's result — {pct}, {share}, {score}, {year}. Optional. */
+  pct?: string;
+  /** Below the cut off: the lowest percentile that would include the score — {need}. Optional. */
+  pct_below?: string;
 }
 
 const fill = (t: string, v: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
@@ -54,6 +59,8 @@ export default function EligibilityCheck({
   const [error, setError] = useState("");
   const byScore = useMemo(() => new Map(rows.map((r) => [r[0], r])), [rows]);
   const min = rows.length ? rows[rows.length - 1][0] : -180;
+  // Every ranked candidate is in the list, so the largest rank is how many were ranked.
+  const ranked = useMemo(() => rows.reduce((m, r) => Math.max(m, r[2]), 0), [rows]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,8 +80,11 @@ export default function EligibilityCheck({
     const rank = r ? (r[1] === r[2] ? n(r[1]) : `${n(r[1])} – ${n(r[2])}`) : "";
     const v = { score: shown.score, cat: c.label, cut: c.score, gap: c.score - shown.score, rank, year };
     const ok = shown.score >= c.score;
+    // Percentile = share who scored the same or less (the rule that gives back NBEMS's own cut offs; lib/percentileMarks.ts).
+    const sharePct = r && ranked ? (100 * (ranked - r[1] + 1)) / ranked : null;
+    const pv = sharePct == null ? null : { pct: ordinal(Math.floor(sharePct)), share: sharePct.toFixed(2), need: ordinal(Math.floor(sharePct)) };
     const wa = `https://wa.me/${waNumber}?text=${encodeURIComponent(fill(ok ? copy.wa_eligible : copy.wa_below, v))}`;
-    return { ok, v, wa, rank };
+    return { ok, v, wa, rank, pv };
   })() : null;
 
   return (
@@ -129,6 +139,10 @@ export default function EligibilityCheck({
             <span>{fill(res.ok ? copy.eligible : copy.below, res.v)}</span>
           </p>
           {res.rank && <p className="mt-2 pl-7 text-[14px] text-muted-foreground">{fill(copy.rank, res.v)}</p>}
+          {res.pv && copy.pct && <p className="mt-1 pl-7 text-[14px] text-muted-foreground">{fill(copy.pct, { ...res.v, ...res.pv })}</p>}
+          {res.pv && !res.ok && copy.pct_below && (
+            <p className="mt-1 pl-7 text-[14px] font-medium text-foreground">{fill(copy.pct_below, { ...res.v, ...res.pv })}</p>
+          )}
           <a
             href={res.wa}
             target="_blank"

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ROUND_VACANCY } from "@/components/reduction/RoundVacancy";
 import { notFound } from "next/navigation";
 import { ExternalLink, FileText } from "lucide-react";
 import Link from "@/components/ui/Link";
@@ -631,6 +632,14 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
             <p className="mt-2 text-[13.5px]">
               <Link href="/neet-pg-cut-off-reduction" data-placement="round_rules_reduction" className="font-semibold text-primary-strong hover:underline dark:text-primary">
                 {body.reduction_link} →
+              </Link>
+            </p>
+          )}
+          {/* MCC's Round 3 vacancy lists, counted branch by branch on the reduction page (src/data/mccVacancy2026Round3.json). */}
+          {/round 3/i.test(spec.round) && year === ROUND_VACANCY.year && body.vacancy_link && (
+            <p className="mt-2 text-[13.5px]">
+              <Link href="/neet-pg-cut-off-reduction#round3-vacancy" data-placement="round_rules_vacancy" className="font-semibold text-primary-strong hover:underline dark:text-primary">
+                {body.vacancy_link} →
               </Link>
             </p>
           )}

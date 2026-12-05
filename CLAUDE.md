@@ -2585,6 +2585,22 @@ PDFs; news sites add them to "31,000+ vacant"). Search Console, 18 Nov – 3 Dec
 #7.5 (it began at #3–4 on 26 Nov), "neet pg cutoff reduction" 9,193 at #8.0, "will neet pg 2026 cut off be reduced"
 7,814 at #8.7, "neet pg revised cut off 2026" variants ~2,500 at #8–9. Before a new reduction-page title, read
 `scripts/tmp/red_study_1205.mjs` (site-wide queries on the theme, by page) and `red_qdaily_1205.mjs` (positions by day).
+**What the competitors do not have (same day, after reading Careers360, Sartha, ProSyllabus, ZyNerd, CaderaEdu and
+ShikshaMed's reduction pages — all print the 262/244/226 table, a 2023–25 history, Round 3 news and the MCC advisory).**
+(1) `#percentile-marks`: every percentile 50th → 0th in marks and last AIR for the running year and the year before,
+from `score_ranks` (`lib/percentileMarks.ts`). The rule — a score's percentile is the share who scored the same or less;
+the cut off at P is the lowest score whose share reaches P — gives back all nine of NBEMS's figures (2026 262/244/226; 2025
+276/255/235 and the lowered 103/90/−40), so the table checks itself. It is arithmetic on the result, never a forecast: never
+label a 2026 row "expected" or "likely". (2) The eligibility checker prints the score's percentile and, below the cut off,
+the lowest percentile that would include it (`check_pct`, `check_pct_below`; both pages). (3) `#round3-vacancy`: MCC's
+Round 3 clear (10,382) and virtual (21,095) vacancy lists of 30 Nov 2026 counted by branch, seat type, state and
+category — `python scripts/mcc/vacancy_summary.py <clear.pdf> <virtual.pdf> src/data/mccVacancy2026Round3.json …` refuses
+to write unless the rows add up to MCC's printed totals; no college is named. **When MCC revises a round's vacancy list,
+re-run it and redeploy**; a new round needs a new JSON and `components/reduction/RoundVacancy.tsx` pointed at it. The Round 3
+page links it (`vacancy_link`). (4) FAQs: how the percentile is calculated, the 7th/5th/0th percentile in marks, which
+branches are vacant, and the rank-based system the expert committee proposed (Centre to the Supreme Court, 3 Nov 2026 —
+LiveLaw, Medical Dialogues; NMC in-principle approval, regulations not drafted). Not used: a "next hearing 19 Jan 2027"
+one site printed and nothing else confirmed.
 
 ## NEET PG qualifying marks — /neet-pg-qualifying-marks (2026-12-02)
 

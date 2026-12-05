@@ -217,6 +217,8 @@ export default async function NeetPgQualifyingMarksPage() {
               eligible: c.check_eligible,
               below: c.check_below,
               rank: c.check_rank,
+              pct: c.check_pct,
+              pct_below: c.check_pct_below,
               cta_eligible: c.check_cta_eligible,
               cta_below: c.check_cta_below,
               wa_eligible: c.check_wa_eligible,
@@ -258,6 +260,13 @@ export default async function NeetPgQualifyingMarksPage() {
               {c.prev_line}{" "}
               <Link href="/neet-pg-cut-off-reduction#history" className="font-semibold text-primary-strong hover:underline dark:text-primary">
                 {c.prev_link} →
+              </Link>
+            </p>
+          )}
+          {c.pct_link && (
+            <p className="mt-2 text-[13.5px] leading-relaxed">
+              <Link href="/neet-pg-cut-off-reduction#percentile-marks" data-placement="qualifying_pct_link" className="font-semibold text-primary-strong hover:underline dark:text-primary">
+                {c.pct_link} →
               </Link>
             </p>
           )}
