@@ -2571,6 +2571,20 @@ the new marks, and /neet-pg-cutoff's table lists it. Later, move the figures int
 line into `hist_rows`. (3) Both pages are in the edge's and the watcher's `LIVE_PAGE` (crawlers get a copy ≤10 minutes old,
 re-read every 10 minutes). (4) A hand-written alerts-bar row (live_alerts 356, `auto = false`, expires mid-January) links
 /neet-pg-cut-off-reduction on every page. `/api/cron/revalidate` accepts the `alerts` tag.
+**A denial is not a reduction (2026-12-05).** MCC's Notice No. 15 of 03.12.2026, "Advisory for Fake Notice regarding
+Percentile Reduction" (no decision taken, the news is fake), matched the lowering words: from 3 Dec 17:37 IST the page said
+"Yes, reduced" with "Notice Out" in its title, and the alarm went to the team. `DENIAL` in lib/cutoffReduction.ts (fake,
+advisory, rumour, refuted, no decision, not reduced…) now keeps such a title out of `isPgCutReduction` and `current`; it is
+kept as `advisories`, and while one is the year's latest word the page says "Not yet" with it (title "… Will It Be
+Reduced? MCC, 3 Dec", status, hero, FAQs "is the news true", "vacant seats", Hindi). MCC's files are dated by the day in
+the file name (`fileDay`: …/uploads/2026/12/20261203….pdf = 3 Dec), not the upload month the feed stores. A "latest
+updates" list (`#latest`) shows MCC's and NBEMS's counselling notices of three weeks plus the admin's lines (`latest_lines`:
+"YYYY-MM-DD | what it says | link" — a line whose link is a listed notice explains it, MCC's double listings matched by
+`alt`). Round 3's lists of 30 Nov 2026: clear vacancy 10,382, virtual 21,095 (the printed totals at the foot of MCC's
+PDFs; news sites add them to "31,000+ vacant"). Search Console, 18 Nov – 3 Dec: the page took 39,545 impressions at
+#7.5 (it began at #3–4 on 26 Nov), "neet pg cutoff reduction" 9,193 at #8.0, "will neet pg 2026 cut off be reduced"
+7,814 at #8.7, "neet pg revised cut off 2026" variants ~2,500 at #8–9. Before a new reduction-page title, read
+`scripts/tmp/red_study_1205.mjs` (site-wide queries on the theme, by page) and `red_qdaily_1205.mjs` (positions by day).
 
 ## NEET PG qualifying marks — /neet-pg-qualifying-marks (2026-12-02)
 
@@ -3734,7 +3748,7 @@ Owner: "itne pending task complete karo" (Meta's Conversions API token comes lat
   documents set none): `officialBondCheck` now takes the page's order — the college's own official row, else a state
   government college's state rule, else the listing labelled "as listed for the counselling". A year the search names is
   the year answered ("karwar … cut off 2025"); cut-off answers lead with the newest year, then a clinical branch; a state's
-  round rules in bond answers end on a whole sentence (`clip`), never "…the R".
+  round rules in bond answers end on a whole sentence (`clip`), never "…the R".
   **Fourth audit, 2026-12-03** (the 36 answers of 30 Nov – 3 Dec read in full, then all 343 rebuilt with the new code
   beside the live text): "seth gs" read as MS General Surgery (`(?<!seth )gs`); the college lookup now tries the
   longest name first ("seth gs medical college" had matched GS Medical College, Hapur; "ashwini rural medical college"
