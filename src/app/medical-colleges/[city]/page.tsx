@@ -7,6 +7,7 @@ import { getOfficialStipend } from "@/lib/officialStipend";
 import { fitDescription, fitTitle } from "@/lib/seoTitle";
 import { resolveMetadata } from "@/lib/content";
 import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
+import { pageModified } from "@/lib/pageChanged";
 import { faqLines } from "@/lib/hinglishFaq";
 import { getCityPage, getCityIndex, type CityCollege } from "@/lib/cityQueries";
 import { getPgAuthority } from "@/lib/pgAuthority";
@@ -136,7 +137,11 @@ export default async function CityPage(props: { params: Promise<{ city: string }
     mbbs_seats: mbbsSeats ? n(mbbsSeats) : undefined,
     aiq_seats: aiqSeats ? n(aiqSeats) : undefined,
   };
-  const [c, heroImage] = await Promise.all([pageCopy("page.city", tokens), pageHeroImage(`page.city.${p.city.slug}.hero`, "page.city.hero")]);
+  const [c, heroImage, modified] = await Promise.all([
+    pageCopy("page.city", tokens),
+    pageHeroImage(`page.city.${p.city.slug}.hero`, "page.city.hero"),
+    pageModified(path, p.updated),
+  ]);
   const faqs = faqLines(c.faq, tokens);
   const stateSlug = p.entry.stateSlug;
 
@@ -150,7 +155,7 @@ export default async function CityPage(props: { params: Promise<{ city: string }
             { name: "Medical colleges by city", path: "/medical-colleges" },
             { name: p.city.name, path },
           ]),
-          webPage({ name: `Medical colleges in ${p.city.name}`, description: c.subtitle, path, dateModified: p.updated ?? undefined }),
+          webPage({ name: `Medical colleges in ${p.city.name}`, description: c.subtitle, path, dateModified: modified }),
           {
             "@context": "https://schema.org",
             "@type": "ItemList",

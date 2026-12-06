@@ -20,6 +20,30 @@ export function laterOf(a: string | null | undefined, b: string | null | undefin
   return Date.parse(b) >= Date.parse(a) ? b : a;
 }
 
+/**
+ * The exact moment, in IST as a W3C datetime ("2026-11-17T19:44:12+05:30"), for pages that follow live events — MCC's
+ * schedule and holds, notices, round results (2026-11-18). A value with no time of day stays a date: midnight is not a time
+ * it changed. Sorts correctly beside plain dates (a later time of the same day sorts after the bare day). A raw database
+ * timestamp ("2026-10-24T13:10:26.020477+00:00") is never handed to a page or the JSON-LD as it is (2026-12-06).
+ */
+export const istStamp = (v: string | Date | null | undefined): string => {
+  if (!v) return "";
+  const s = v instanceof Date ? v.toISOString() : String(v);
+  if (!/\d{2}:\d{2}/.test(s)) return s.slice(0, 10);
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime())) return s.slice(0, 10);
+  return `${new Date(d.getTime() + 330 * 60_000).toISOString().slice(0, 19)}+05:30`;
+};
+
+/**
+ * A page's JSON-LD dateModified: the later of its own data date and the watcher's last recorded change, so it always says
+ * what the sitemap's lastmod and the "Updated … IST" line say (ReviewedBy gives the same @id the watcher's time; two
+ * different dateModified values on one page had disagreed on the round and city pages until 2026-12-06).
+ */
+export async function pageModified(path: string, own?: string | Date | null): Promise<string | undefined> {
+  return laterOf(istStamp(own) || null, await changedAtFor(path)) ?? undefined;
+}
+
 /** This page's last watched change as an IST date and time ("2026-11-18T13:38:02+05:30"), or null. Never throws. */
 export const changedAtFor = cache(async (path: string | null | undefined): Promise<string | null> => {
   if (!path) return null;

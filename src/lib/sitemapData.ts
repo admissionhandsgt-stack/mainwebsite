@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { singleFlight } from "@/lib/singleFlight";
-import { laterOf } from "@/lib/pageChanged";
+import { istStamp, laterOf } from "@/lib/pageChanged";
 import { getBranches } from "@/lib/branchQueries";
 import { getBranchStateCombos } from "@/lib/branchStateQueries";
 import { getPgStates } from "@/lib/pgStateQueries";
@@ -198,21 +198,6 @@ const loadSitemapData = singleFlight(unstable_cache(
 const newest = (dates: string[]) => dates.reduce((a, b) => (b > a ? b : a), "");
 
 /**
- * The exact moment, in IST as a W3C datetime ("2026-11-17T19:44:12+05:30"), for pages that follow live events — MCC's
- * schedule and holds, notices, round results (2026-11-18, owner: "jo bhi page hamara update hota hai page par timestamp &
- * date lagado … google notify hoke recrawl karle"). A value with no time of day stays a date: midnight is not a time it
- * changed. Sorts correctly beside plain dates (a later time of the same day sorts after the bare day).
- */
-const istStamp = (v: string | Date | null | undefined): string => {
-  if (!v) return "";
-  const s = v instanceof Date ? v.toISOString() : String(v);
-  if (!/\d{2}:\d{2}/.test(s)) return s.slice(0, 10);
-  const d = new Date(v);
-  if (Number.isNaN(d.getTime())) return s.slice(0, 10);
-  return `${new Date(d.getTime() + 330 * 60_000).toISOString().slice(0, 19)}+05:30`;
-};
-
-/**
  * The day PG college pages began printing MCC's bands for the counselling year in progress (commit 2372e12,
  * deployed 2026-11-09). Before it their lastmod stayed where the data left it (most at 2026-10-18), so Google
  * had no reason to re-read 1,400 pages that now say "Cut Off 2026".
@@ -342,7 +327,7 @@ async function buildSitemapGroups(): Promise<Record<SitemapGroup, SitemapEntry[]
   /** The newest notice on a state's page — the page lists them, so a new one is a change to it. */
   const noticeDay = async (state: string, level: "pg" | "ug") => (await getStateNotices(state, level, 1).catch(() => []))[0]?.on?.slice(0, 10) ?? "";
   const TERMS_HUBS = new Set(["/md-ms-india/bond", "/md-ms-india/stipend"]);
-  const UG_RANK_HUBS = new Set(["/neet-ug-cutoff", "/bds-india"]);
+  const UG_RANK_HUBS = new Set(["/neet-ug-cutoff", "/bds-india", "/ayush-colleges"]);
   /** Pages built on NMC's register alone: they change when it does. */
   const NMC_HUBS = new Set(["/mbbs-india/new-medical-colleges"]);
   /** The notices hub changes with its newest notice. */

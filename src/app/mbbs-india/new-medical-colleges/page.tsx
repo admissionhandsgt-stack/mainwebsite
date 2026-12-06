@@ -3,6 +3,7 @@ import Link from "@/components/ui/Link";
 import { resolveMetadata } from "@/lib/content";
 import { getNewColleges, type NewCollegesYear } from "@/lib/newColleges";
 import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
+import { pageModified } from "@/lib/pageChanged";
 import { fitTitle, fitDescription } from "@/lib/seoTitle";
 import { readableDate } from "@/lib/pageDates";
 import StructuredData, { breadcrumb, faqPage, webPage } from "@/components/seo/StructuredData";
@@ -156,6 +157,7 @@ export default async function NewMedicalColleges() {
         },
       ]
     : [];
+  const modified = await pageModified(PATH, d.nmcDate?.slice(0, 10));
 
   return (
     <main className="min-h-screen bg-background">
@@ -166,7 +168,7 @@ export default async function NewMedicalColleges() {
             { name: "MBBS in India", path: "/mbbs-india" },
             { name: "New medical colleges", path: PATH },
           ]),
-          webPage({ name: `New medical colleges ${now?.year ?? ""}`, description: copy.subtitle, path: PATH, ...(d.nmcDate ? { dateModified: d.nmcDate.slice(0, 10) } : {}) }),
+          webPage({ name: `New medical colleges ${now?.year ?? ""}`, description: copy.subtitle, path: PATH, ...(modified ? { dateModified: modified } : {}) }),
           ...(faqs.length ? [faqPage(faqs)] : []),
           ...(now
             ? [

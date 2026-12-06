@@ -8,6 +8,7 @@ import { getPgStates } from "@/lib/pgStateQueries";
 import { getMbbsStateSeats } from "@/lib/stateQueries";
 import { counsellingYear } from "@/lib/counselStates";
 import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
+import { pageModified } from "@/lib/pageChanged";
 import { readableDate } from "@/lib/pageDates";
 import { fitTitle } from "@/lib/seoTitle";
 import StructuredData, { breadcrumb, webPage } from "@/components/seo/StructuredData";
@@ -127,7 +128,9 @@ function List({ id, level, items, slugs, base, empty, keyOf }: { id: string; lev
 export default async function CounsellingUpdates() {
   const { pg, ug, pgSlug, ugSlug, key, year, copy } = await load();
   const [image, labels] = await Promise.all([pageHeroImage("page.counselling_updates.hero", "page.pg_counselling.hero"), toolLabels("notices_search")]);
-  const newest = [pg[0]?.on, ug[0]?.on].filter(Boolean).sort().pop()?.slice(0, 10) ?? null;
+  const newestAt = [pg[0]?.on, ug[0]?.on].filter(Boolean).sort().pop() ?? null;
+  const newest = newestAt?.slice(0, 10) ?? null;
+  const modified = await pageModified(PATH, newestAt);
   const lastMonth = (xs: HubNotice[]) => xs.filter((n) => Date.parse(n.on) > Date.now() - 30 * 86_400_000).length;
 
   return (
@@ -138,7 +141,7 @@ export default async function CounsellingUpdates() {
             { name: "Home", path: "/" },
             { name: "NEET counselling updates", path: PATH },
           ]),
-          webPage({ name: `NEET counselling ${year} latest updates`, description: copy.subtitle, path: PATH, ...(newest ? { dateModified: newest } : {}) }),
+          webPage({ name: `NEET counselling ${year} latest updates`, description: copy.subtitle, path: PATH, ...(modified ? { dateModified: modified } : {}) }),
           {
             "@context": "https://schema.org",
             "@type": "ItemList",

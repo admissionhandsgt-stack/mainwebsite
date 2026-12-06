@@ -4263,6 +4263,14 @@ for 8–9 Oct (root-only). Remedy: Request indexing for the affected URLs.
   were dated within three days. The reviewer line shows the date again (it had been taken off an hour earlier).
   Google's view: `node --env-file=.env.local scripts/gsc.mjs sitemaps` (last read per file, spends no inspection
   quota); `gsc.mjs sitemap` resubmits the index after a deploy that moves many dates.
+  **2026-12-06 (owner: "sab pages par latest updated date & time google ko bhejre hai?"):** a page that puts its own
+  `dateModified` on `webPage()` must pass it through `pageModified(path, own)` (lib/pageChanged.ts: the later of its data
+  date and the watcher's `changed_at`, as IST) — ReviewedBy gives the same @id the watcher's time, and the round and city
+  pages had carried two different dateModified values (round 1: a raw `2026-10-24T13:10:26.020477+00:00` beside
+  `2026-12-05T15:02:05+05:30`). `istStamp` lives in lib/pageChanged.ts now. /ayush-colleges takes the UG rank date. Left
+  with no lastmod on purpose (no honest data date; the watcher dates them on their first change): /contact, /team,
+  /videos, /mbbs-india/deemed-universities and the nine /neet-mds/<slug> pages. Check: `$TEMP/dates_sample.cjs` style —
+  sitemap lastmod = JSON-LD dateModified = the visible `<time>`.
 - **The 33 state pages were invisible.** `/mbbs-india/[state]` was a client component fetching from
   `/api/content/*`, which robots.txt blocked — Google saw "Study MBBS in" and nothing else. They were
   also linked from nowhere and any slug rendered 200. Now server-rendered from `lib/stateQueries.ts`

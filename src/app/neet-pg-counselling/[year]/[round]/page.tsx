@@ -6,6 +6,7 @@ import Link from "@/components/ui/Link";
 import { fitDescription, fitTitle } from "@/lib/seoTitle";
 import { resolveMetadata } from "@/lib/content";
 import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
+import { istStamp, pageModified } from "@/lib/pageChanged";
 import { getPgProcessContent } from "@/lib/pgProcessContent";
 import { getBranches } from "@/lib/branchQueries";
 import { getPgStates } from "@/lib/pgStateQueries";
@@ -474,6 +475,7 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
       className={first ? topGap : year === current ? "pt-6" : topGap}
     />
   );
+  const modified = await pageModified(path, state.updatedAt);
 
   return (
     <main className="min-h-screen bg-background">
@@ -488,8 +490,8 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
             name: `NEET PG ${year} ${spec.label} result`,
             description: subtitle,
             path,
-            ...(state.publishedAt ? { datePublished: state.publishedAt } : {}),
-            ...(state.updatedAt ? { dateModified: state.updatedAt } : {}),
+            ...(state.publishedAt ? { datePublished: istStamp(state.publishedAt) } : {}),
+            ...(modified ? { dateModified: modified } : {}),
           }),
           faqPage(faqs),
         ]}
