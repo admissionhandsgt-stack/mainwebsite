@@ -1171,6 +1171,20 @@ printed two ways merges, e.g. Maharashtra's "OPEN (EMD)" into OPEN, CG's "Mgmt (
   `ug_mcc_decisions.json` has "government medical college karauli": null but our 3674 ("Karuali") is it.
 - Pending at source on 14-11 (re-import when zyn sends a newer stamp): AP Special Stray 2, Maharashtra SS3, Punjab
   special stray, Tripura extended special stray; MP's special stray has no list (admission by attendance).
+- **Re-imported 2026-12-08 (owner's OK) from zyn's rebuild of the same day** (zyn-f3, after NEET Dost's category
+  audit): special and women-only seats had sat on their category's plain line, so a plain seat read open to 7–11 lakh
+  (SN Medical College Jodhpur, Government "OBC - GL" R1 11,51,994 — really 5,564; "ST - GL" R1 2,71,896 — 38,377).
+  Now their own lines: Rajasthan EXS-I..V → "<cat> (WDP)", WPP1-3 → "<cat> (WPP)"; Bihar "<cat> (FEMALE SEAT)"; AP's
+  NCC / CAP / SG / BSG / PMC and women's seats (AP never reaches closing_ranks: its rank type is "NEET RANK"). Our label
+  rules already skip any suffixed code, so they went to state_round_cuts only: closing_ranks 24,826 → 24,803,
+  state_round_cuts 8,866 → 10,267, no new quota or category. Backup
+  `D:/Admisson Hands/ug_data/backups/state_ug_2026_before_special_seats_2026_12_08.json`. **Still merged at source:** SN
+  Jodhpur Government URB R3 (far 3,13,215; R1 5,139, R2 5,806, Stray 15,697) — reported to zyn-f3; re-import when the
+  file's `built` moves. Check after any re-import: `scripts/tmp/chk_ug_jump_1208.mjs` lists every state government line
+  whose one round is over 10× the seat's lowest (only that line and Haryana's own "EWS ESM FF P-IV" code on 8 Dec).
+  If a page ever rolls the printed codes up into GEN/OBC/SC/ST/EWS: FF / EX / NC, region / medium / rural, NCC / CAP /
+  sports, ex-servicemen and government-school seats are special seats, never a plain category seat (NEET Dost's
+  `norm_cat` / `women_only` / `is_pwd` in c:\Users\91971\Neet Dost\data\pipeline\compile_ug.py).
 
 **Parse the saved HTML, never the CSV or JSON the scraper also wrote.** Those were keyed from the
 header row, but the body rows carry two extra cells of HTML-comment debris, so every column after the
