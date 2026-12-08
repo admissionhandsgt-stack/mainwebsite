@@ -3792,6 +3792,27 @@ Owner: "itne pending task complete karo" (Meta's Conversions API token comes lat
   ends in a PIN) says "DNB resident" when the figure is the listing's; a round named in a process question (registration,
   dates, documents, upgrade…) gets no rank answer; "seats increased / added" gets no national-total answer; the official
   answer for "neet pg cutoff" quoting 2025's reduced marks on /neet-pg-cutoff was switched off (row 512).
+  **Fifth audit, 2026-12-08** (owner: "bot ka research sahi nhi lagra … uska kam b audit kardo"; all 390 live read off the
+  pages, the 45 since 3 Dec in full; `scripts/tmp/research_1208.mjs [days]` prints what research studied). Answers: patients'
+  hospital / scan fee searches had DNB seat fees ("geri care hospital fees structure", "choithram netralaya fees", "mri
+  fees in india") — `notOurs` now refuses a care place + a cost word with no course word; "gmc mumbai cut off" answered for
+  GMC G.T. Hospital (the CET Cell's "GMC Mumbai" is Grant); "neet pg total marks cut off" carried 2025's marks out of 800 —
+  `wrongYear` now wants the counselling year in progress for a yearless search (July–Dec this year, Jan–Jun last), not last
+  calendar year; AFMC Pune's "≈ 75K–1L" bands were MCC's "Armed Forces Medical" / the source's "AFMS" seats, which go to
+  in-service AFMS officers — `isMeritQuota` drops them, on the college pages too; round-3 answers said only "not out yet"
+  while MCC held the round — they lead with the hold now (`notOutNote` in lib/huntBranch.ts). Research (the owner's
+  Telegram review): a state's counselling search landed on the state's bond page (the shortest address naming the state)
+  — `intentFit` weighs what is asked against the page kind; "no page of ours answers" was said of "mcc neet pg counselling
+  2026", "medical pg fees in india", "how to register for neet pg counselling" (process words are generic now, an empty
+  query still reaches the hubs, a counselling search reaches that year's hub, register/process → /neet-pg-process); last
+  year's counselling searches ("kerala pg medical counselling 2025", seen 105×) led the review — `staleYear` in
+  lib/serpSuggest.ts keeps last year only for cut off / fees / stipend / bond; AIIMS / JIPMER / PGIMER (INI-CET) searches
+  rest while the focus is NEET PG; the "Not in the web's top 10" line came from Tavily's order and contradicted Google's
+  own position — gone for Search Console searches, reworded for the rest, tavily.com never a competitor; title advice
+  stopped asking a state page to carry a college's name and reads "Mallareddy" as containing "malla reddy"; figures are
+  kept only when they are of the kind asked (a stipend ₹20,000–₹2.5 lakh, a bond in years or ₹10,000+…). Same day: MCC
+  extended the reopened resignation to 6 PM of 7 Dec — the round rules (`resign7Dec`) and Round 3's hold
+  (`scripts/sql/pg_schedule_round3_hold_extended_2026_12_08.mjs`) say so.
   **Does it help? Measured 2026-11-24** (`scripts/tmp/faq_effect.mjs`: the 114 searches answered 11–16 Nov that sat at
   #3–20 before, Search Console 1–10 Nov against 17–23 Nov, beside 5,868 unanswered searches of the same band, word count
   and page families): answered searches moved #6.8 → #6.0 (median −1.0; 62 better, 19 worse), kept their impressions

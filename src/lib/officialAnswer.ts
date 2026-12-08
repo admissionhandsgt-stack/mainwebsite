@@ -64,15 +64,18 @@ function yearsNamed(s: string): number[] {
  * An official answer about another year than the search asks (2026-12-02): "neet pg reduced cut off 2026" was answered
  * with NBEMS's reduction for NEET PG 2025, which reads as if 2026's had been cut, and "neet pg cutoff reduction" with
  * 2023's zero percentile. A search naming a year needs that year in the answer; a search naming none takes no answer
- * whose newest year is older than last year.
+ * whose newest year is older than the counselling in progress (July–December: this year's; January–June: last year's,
+ * whose counselling is still running). Until 2026-12-08 it allowed last calendar year, so in December 2026 "neet pg total
+ * marks cut off" carried NEET PG 2025's marks out of 800 — 2026's paper is out of 720.
  */
 export function wrongYear(question: string, answer: string, now = new Date()): boolean {
   const asked = yearsNamed(question);
   const said = yearsNamed(answer);
   if (asked.length) return !said.includes(Math.max(...asked));
   if (!said.length) return false;
-  const thisYear = Number(now.toLocaleString("en-CA", { timeZone: "Asia/Kolkata", year: "numeric" }));
-  return Math.max(...said) < thisYear - 1;
+  const [y, m] = now.toLocaleString("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "numeric" }).split(/\D+/).map(Number);
+  const counselling = m >= 7 ? y : y - 1;
+  return Math.max(...said) < counselling;
 }
 
 const SCHEMA = {

@@ -88,14 +88,32 @@ const RELEVANT =
 const OTHER =
   /\b(nursing|pharm\w*|b\.?\s?sc|m\.?\s?sc|bams|bhms|bums|ayush|physio\w*|paramedical|engineering|b\.?\s?tech|polytechnic|iti|b\.?\s?ed|d\.?\s?el\.?\s?ed|llb|law|mba|bca|ug cet|kcet|jee|cuet|cu pg|ignou|matric|intermediate|1[0-2]th|class ?1[0-2]|recruitment|vacancy for|job|jobs)\b/i;
 /**
- * A season that is over (2026-11-12): "pg medical counselling 2024" led the hourly review. Searches naming 2024 or an
- * earlier year are not ours to study now; last year's (2025) still are — families compare against it.
+ * A season that is over (2026-11-12): "pg medical counselling 2024" led the hourly review. The counselling in progress is
+ * this year's from July and last year's until June (NEET PG's counselling runs into the new year). Two years back is never
+ * ours; last year's cut off, fees, stipend or bond still are — families compare against them — but last year's rounds,
+ * results, merit lists, registration and schedule are not (2026-12-08: "kerala pg medical counselling 2025", seen 105×,
+ * led the review in December 2026 with "no page of ours answers it").
  */
-const OLD_YEAR = /\b20(0\d|1\d|2[0-4])\b/;
+const PROCESS = /\b(counsell?ing|round|result|merit list|registration|register|schedule|dates?|allotment|stray|mop ?up|choice filling|seat matrix|notice|admission process|vacancy)\b/i;
+const KEEP_LAST_YEAR = /\b(cut ?off|closing rank|fees?|stipend|bond|seats?|marks|rank)\b/i;
+function yearOf(q: string): number | null {
+  const full = q.match(/\b(20[0-3]\d)\b/);
+  if (full) return Number(full[1]);
+  const short = q.match(/\bneet(?: ?-?pg| ?-?ug)? '?(2\d)\b/i); // "neet pg 25 counselling"
+  return short ? 2000 + Number(short[1]) : null;
+}
+export function staleYear(q: string, now = new Date()): boolean {
+  const y = yearOf(q);
+  if (y == null) return false;
+  const [cy, m] = now.toLocaleString("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "numeric" }).split(/\D+/).map(Number);
+  const counselling = m >= 7 ? cy : cy - 1;
+  if (y < counselling - 1) return true;
+  return y < counselling && PROCESS.test(q) && !KEEP_LAST_YEAR.test(q);
+}
 
 /** Worth a research slot: about medical admission, not another course or exam, not an old season. */
 export function worthStudying(q: string): boolean {
-  return RELEVANT.test(q) && !OTHER.test(q) && !OLD_YEAR.test(q) && !notOurs(q);
+  return RELEVANT.test(q) && !OTHER.test(q) && !staleYear(q) && !notOurs(q);
 }
 
 export async function buildSeeds(): Promise<string[]> {

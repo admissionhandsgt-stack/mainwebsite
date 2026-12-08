@@ -166,6 +166,59 @@ function gatherFacts(answer: string, results: WebResult[], pageText: string | nu
     .slice(0, 20);
 }
 
+/**
+ * A figure worth telling the owner about is one of the kind the search asks for (2026-12-08): "md stipend in west
+ * bengal" had listed "Rs.12000", "Started in 2022" and "50%" off NMC's old college-wise sheets; "assam neet pg bond"
+ * listed "Rs. 5". A stipend is a monthly sum between ₹20,000 and ₹2.5 lakh; a fee or bond sum is ₹10,000 or more; a bond
+ * is also counted in years (1–10); a cut off is a rank; seats and colleges are counts. A search that asks none of these
+ * keeps every figure.
+ */
+function rupees(f: string): number | null {
+  const m = f.match(/([\d,]+(?:\.\d+)?)\s?(lakh|lakhs|l|crore|cr)?\b/i);
+  if (!m) return null;
+  const v = Number(m[1].replace(/,/g, ""));
+  const unit = (m[2] ?? "").toLowerCase();
+  return unit.startsWith("cr") ? v * 1e7 : unit.startsWith("l") ? v * 1e5 : v;
+}
+export function factFits(query: string, fact: string): boolean {
+  const money = /₹|\brs\.?|\binr\b|lakh|crore/i.test(fact);
+  const years = /\d[- ]years?$/i.test(fact);
+  const kinds: boolean[] = [];
+  if (/\bstipend|salary\b/i.test(query)) {
+    const v = money ? rupees(fact) : null;
+    kinds.push(v != null && v >= 20_000 && v <= 250_000);
+  }
+  if (/\bfees?\b/i.test(query)) kinds.push(money && (rupees(fact) ?? 0) >= 10_000);
+  if (/\bbond|penalty|seat leaving\b/i.test(query)) {
+    const y = Number(fact.match(/^(\d+(?:\.\d+)?)/)?.[1]);
+    kinds.push((money && (rupees(fact) ?? 0) >= 10_000) || (years && y >= 1 && y <= 10));
+  }
+  if (/\b(cut ?off|closing rank|rank|marks|score)\b/i.test(query)) kinds.push(/\b(air|rank)\b/i.test(fact) || /^\d[\d,]{2,}$/.test(fact));
+  if (/\bseats?|colleges?\b/i.test(query)) kinds.push(/seats|colleges/i.test(fact));
+  return !kinds.length || kinds.some(Boolean);
+}
+
+/**
+ * The searched words a page's title lacks — only words that would belong in that title (2026-12-08): a state's stipend
+ * page was told to put "gmc", "surat" in its title for "gmc surat pg stipend" (a college's name on a state's page), and
+ * Malla Reddy's page "lacked" "malla", "reddy" because its title spells "Mallareddy".
+ */
+const COLLEGE_WORD = /\b(college|gmc|gmers|aiims|kmc|cmc|institute|hospital|university|medical college|kem|jnmc|bmcri|sms|grmc|lhmc|mamc|ucms)\b/i;
+export function titleGapOf(query: string, title: string, landing: string): string[] {
+  const isCollegePage = /\/colleges\//.test(landing);
+  if (!isCollegePage && COLLEGE_WORD.test(query)) return [];
+  const titleWords = new Set(words(title));
+  const letters = title.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const initials = title
+    .split(/[^A-Za-z]+/)
+    .filter((w) => w && !/^(of|and|the|for|in|at)$/i.test(w))
+    .map((w) => w[0].toLowerCase())
+    .join("");
+  return [...new Set(words(query))].filter(
+    (w) => !titleWords.has(w) && w.length > 2 && !/^(medical|college|government|govt|private|institute|hospital)$/.test(w) && !/^\d+$/.test(w) && !letters.includes(w) && !(w.length <= 5 && initials.includes(w)),
+  );
+}
+
 /* ------------------------------------------------------------------ our side */
 
 async function ourPage(path: string): Promise<{ text: string; title: string } | null> {
@@ -238,8 +291,29 @@ function spellOut(query: string): string {
     .join(" ");
 }
 
+/**
+ * How well a page's address fits what the search asks: a page of the kind asked for gains, a money page (bond, stipend,
+ * fees) the search does not ask about loses — so a state's counselling search lands on its counselling page, not on the
+ * state's bond page, which has the shortest address.
+ */
+const ASKS_FOR: [RegExp, RegExp][] = [
+  [/\b(bond|seat leaving|penalty|leaving the seat)\b/i, /\/bond(\/|$)/],
+  [/\b(stipend|salary)\b/i, /\/stipend(\/|$)/],
+  [/\bfees?\b/i, /\/fees(\/|$)|\/colleges\/|private-college-fees|deemed-universities/],
+  [/\b(counsell?ing|website|portal|registration|authority|choice filling)\b/i, /^\/counselling\//],
+  [/\b(round|result|merit list|allotment)\b/i, /^\/neet-pg-counselling\//],
+  [/\b(cut ?off|closing rank|seats?|colleges?)\b/i, /^\/md-ms-india\/(states|branches|colleges)\/|^\/mbbs-india\//],
+];
+const MONEY: [RegExp, RegExp][] = ASKS_FOR.slice(0, 3);
+export function intentFit(query: string, path: string): number {
+  let fit = 0;
+  for (const [asks, page] of ASKS_FOR) if (asks.test(query) && page.test(path)) fit = Math.max(fit, 0.3);
+  for (const [asks, page] of MONEY) if (page.test(path) && !asks.test(query) && !/\/colleges\//.test(path)) fit -= 0.5;
+  return fit;
+}
+
 /** The closest page in our sitemap for a search we are not shown for — a guess, labelled as one. */
-async function closestPage(query: string, paths: string[]): Promise<string | null> {
+export async function closestPage(query: string, paths: string[]): Promise<string | null> {
   // A PG search lands only on a PG page, an MBBS search only on an MBBS page.
   // A search that names neither level is a NEET PG one while that is the season (lib/researchFocus.ts) — "fees of
   // private medical colleges in india" had landed on an MBBS college whose name says "Private Limited".
@@ -249,27 +323,40 @@ async function closestPage(query: string, paths: string[]): Promise<string | nul
   const UG_PATH = /^\/(mbbs-india|neet-ug|bds-india|counselling\/mbbs|ayush)/;
   paths = paths.filter((p) => (pg && !ug ? !UG_PATH.test(p) : ug && !pg ? !PG_PATH.test(p) : true));
   // Words that say what is asked or what kind of college, never which page: a college's slug can hold any of them.
+  // The process words (registration, schedule, website…) joined them on 2026-12-08: "uttarakhand neet pg counselling
+  // registration" matched no page on "registration" and fell through to the updates hub.
   const GENERIC = ["cut", "fees", "seats", "rank", "marks", "pg", "md", "ms", "mbbs", "college", "private", "government", "govt",
-    "deemed", "medical", "institute", "hospital", "sciences", "university", "admission", "counselling", "counseling", "quota"];
+    "deemed", "medical", "institute", "hospital", "sciences", "university", "admission", "counselling", "counseling", "quota",
+    "registration", "register", "schedule", "date", "dates", "notice", "website", "portal", "official", "login", "process",
+    "apply", "result", "results", "merit", "allotment", "matrix", "pdf"];
   // A search about the journey (documents, a counsellor, open states, a refund…) that no page names goes to the page for
   // that stage, not to whichever college or state shares one word with it.
   const stage = JOURNEY_HUBS.find(([re]) => re.test(query));
   const q = words(spellOut(query)).filter((w) => !GENERIC.includes(w));
-  if (!q.length) return stage && (pg || !ug) ? stage[1] : null;
+  const hubs = paths.filter((p) => /^\/neet-pg-counselling\/\d{4}$/.test(p)).sort();
+  const latestHub = hubs[hubs.length - 1];
+  const namedYear = query.match(/\b(20[23]\d)\b/)?.[1];
   let best: { path: string; score: number } | null = null;
-  for (const p of paths) {
+  for (const p of q.length ? paths : []) {
     const pw = words(p.replace(/-/g, " "));
     const hit = q.filter((w) => pw.some((x) => x === w || (w.length >= 5 && x.startsWith(w.slice(0, 5))))).length;
-    const score = hit / q.length - p.length / 10_000;
-    if (hit && (!best || score > best.score)) best = { path: p, score };
+    if (!hit || hit / q.length < 0.6) continue;
+    // What the search asks picks between pages that share its place (2026-12-08): "neet pg counselling mp" and "kerala pg
+    // medical counselling" had landed on the state's bond page — the shortest address naming the state.
+    const score = hit / q.length + intentFit(query, p) - p.length / 10_000;
+    if (!best || score > best.score) best = { path: p, score };
   }
-  if (best && best.score >= 0.6) return best.path;
+  // A round's page from an earlier year for a search that names no year: the running year's hub, which links every round
+  // ("neet pg stray round" had landed on 2025's stray result in December 2026).
+  const old = best?.path.match(/^\/neet-pg-counselling\/(\d{4})\//);
+  if (best && old && !namedYear && latestHub && Number(old[1]) < Number(latestHub.slice(-4))) return latestHub;
+  if (best) return best.path;
   if (stage && (pg || !ug)) return stage[1];
-  // "neet pg 3rd round": the running year's counselling hub, which links every round (later rounds are not in the
-  // sitemap until they are the next one awaited).
-  if (/\b(round|r[1-4]|mop ?up|stray)\b/i.test(query) && (pg || !ug)) {
-    const yearHub = paths.filter((p) => /^\/neet-pg-counselling\/\d{4}$/.test(p)).sort().pop();
-    if (yearHub) return yearHub;
+  // "neet pg 3rd round", "mcc neet pg counselling 2026": that year's counselling hub (or the running year's), which links
+  // every round (later rounds are not in the sitemap until they are the next one awaited).
+  if (/\b(round|r[1-4]|mop ?up|stray|counsell?ing)\b/i.test(query) && (pg || !ug) && !/\b(fees?|stipend|bond)\b/i.test(query)) {
+    const hub = namedYear && hubs.includes(`/neet-pg-counselling/${namedYear}`) ? `/neet-pg-counselling/${namedYear}` : latestHub;
+    if (hub) return hub;
   }
   // No page names the search's own words: the hub that answers its kind of question, if one does.
   const hub = HUBS.find(([re, level]) => re.test(query) && (level === "any" || (level === "pg" ? pg || !ug : ug)));
@@ -290,7 +377,8 @@ const JOURNEY_HUBS: [RegExp, string][] = [
   [/\b(in ?service|service quota|sponsored seats?|govt doctors?)\b/i, "/neet-pg-in-service-quota"],
   [/\b(open states?|domicile|other state|outside state|non.?domicile)\b/i, "/neet-pg-open-states"],
   [/\b(state quota|aiq vs|all india quota|eligibility|eligible|fmge?|foreign medical)\b/i, "/neet-pg-counselling-kaise-hoti-hai"],
-  [/\b(security deposit|refund|registration fee)/i, "/neet-pg-choice-filling"],
+  [/\b(security deposit|refund|registration fee|counsell?ing fees?)/i, "/neet-pg-choice-filling"],
+  [/\b(how to (register|apply)|registration process|counsell?ing process|process of counsell?ing|steps? (of|for) counsell?ing|kaise apply)\b/i, "/neet-pg-process"],
   [/\b(equivalent|equal to md|dnb kya|what is dnb|dnb degree|difference between dnb|dnb vs|vs dnb|dnb or md|md or dnb|dnb quota)\b/i, "/md-vs-dnb"],
   [/\b(seat increase|seats increase|increase in (pg|neet pg)? ?seats|new pg seats|nmc (approved|recogni[sz]ed)|newly added|added seats)\b/i, "/neet-pg-seat-increase"],
   [/\b(predictor|predict)\b/i, "/neet-college-predictor"],
@@ -316,6 +404,8 @@ const HUBS: [RegExp, "pg" | "ug" | "any", string][] = [
   [/\bseat matrix|seats\b/i, "pg", "/neet-pg-seat-matrix"],
   [/\bdnb\b/i, "pg", "/md-vs-dnb"],
 ];
+
+const INI_CET = /\b(aiims|jipmer|pgimer|nimhans|sctimst|ini ?-?cet)\b/i;
 
 /** A search that is only a name ("malabar institute of medical sciences kannur") — no question to answer in an H2. */
 const ASKS = /\b(fees?|stipend|cut ?off|seats?|rank|marks?|score|bond|admission|counsell?ing|round|result|quota|salary|hostel|ranking|review|how|what|which|why|when|kya|kaise|kitn[aie]|list|vs|best|top|website|portal)\b/i;
@@ -357,8 +447,11 @@ export async function runResearch(limit?: number): Promise<{ researched: number;
   const focus = await pgFocus();
   // Search Console's searches go through the same filters as suggestions (2026-11-28: hospital names, a BAMS stipend and a
   // 2024 stray-round list had been studied), must ask something, and are ranked by what they are worth, not impressions alone.
+  // AIIMS, JIPMER, PGIMER, NIMHANS and SCTIMST fill their PG seats through INI-CET, not NEET PG, and we hold no data on
+  // them: while the season is NEET PG's, a search about them is not ours to study ("aiims delhi admission fees" was, 8 Dec).
+  const iniCet = (q: string) => focus && INI_CET.test(q) && !/\b(dnb|drnb)\b/i.test(q);
   const opps = [...gsc.values()]
-    .filter((r) => isOpportunity(r) && worthStudying(r.query) && ASKS.test(r.query) && !recent.has(r.query.toLowerCase()) && !(focus && ugOnly(r.query)))
+    .filter((r) => isOpportunity(r) && worthStudying(r.query) && ASKS.test(r.query) && !recent.has(r.query.toLowerCase()) && !(focus && ugOnly(r.query)) && !iniCet(r.query))
     .sort((a, b) => worth(b) - worth(a));
   // Real searches we are not shown for, or only past page 2: the season's first, then the most recurring.
   const sugRows = (await db.execute(sql`
@@ -366,7 +459,7 @@ export async function runResearch(limit?: number): Promise<{ researched: number;
      WHERE researched_on IS NULL OR researched_on < current_date - 21
      ORDER BY times_seen DESC, last_seen DESC LIMIT 300`)) as unknown as { query: string; times_seen: number }[];
   const gaps = sugRows
-    .filter((s) => worthStudying(s.query) && !recent.has(s.query) && !((gsc.get(s.query)?.position ?? 99) <= 20) && !(focus && ugOnly(s.query)))
+    .filter((s) => worthStudying(s.query) && !recent.has(s.query) && !((gsc.get(s.query)?.position ?? 99) <= 20) && !(focus && ugOnly(s.query)) && !iniCet(s.query))
     .sort((a, b) => Number(SEASON.test(b.query)) - Number(SEASON.test(a.query)) || Number(INTENT.test(b.query)) - Number(INTENT.test(a.query)) || b.times_seen - a.times_seen);
 
   // Half each; an odd slot alternates by the hour, so a one-search hour still studies a suggestion every other hour.
@@ -396,16 +489,18 @@ export async function runResearch(limit?: number): Promise<{ researched: number;
       spent = true; // the month's searches ran out mid-run: the free answering below still runs
       break;
     }
-    const results = found.results.map((x, i) => ({ rank: i + 1, url: x.url, domain: host(x.url), title: x.title, snippet: x.content.slice(0, 300) }));
+    // Tavily lists its own pages among the results now and then: never a site we compete with.
+    const results = found.results
+      .filter((x) => !/(^|\.)tavily\.com$/i.test(host(x.url)))
+      .map((x, i) => ({ rank: i + 1, url: x.url, domain: host(x.url), title: x.title, snippet: x.content.slice(0, 300) }));
     const mine = results.find((x) => OURS.test(x.domain));
     if (mine) ours++;
     const competitors = [...new Set(results.filter((x) => !OURS.test(x.domain)).map((x) => x.domain))].slice(0, 8);
 
     const landing = item.gsc?.page ?? (await closestPage(item.query, paths));
     const page = landing ? await ourPage(landing) : null;
-    const facts = gatherFacts(found.answer, found.results, page?.text ?? null);
-    const titleWords = new Set(words(page?.title ?? ""));
-    const titleGap = page ? [...new Set(words(item.query))].filter((w) => !titleWords.has(w) && w.length > 2 && !/^\d+$/.test(w)) : [];
+    const facts = gatherFacts(found.answer, found.results, page?.text ?? null).filter((f) => factFits(item.query, f.fact));
+    const titleGap = page ? titleGapOf(item.query, page.title, landing!) : [];
 
     const advice: Advice[] = [];
     if (!landing)
@@ -433,7 +528,11 @@ export async function runResearch(limit?: number): Promise<{ researched: number;
     const long = item.query.trim().split(/\s+/).length >= 5;
     if (item.gsc && long && ASKS.test(item.query) && landing && page && item.gsc.position >= 3 && !page.text.includes(item.query.toLowerCase()))
       advice.push({ kind: "section", text: `${landing}: add an H2 "${item.query}" with the answer in its first sentence (a long search, #${item.gsc.position.toFixed(1)}).` });
-    if (!mine && competitors.length) advice.push({ kind: "rank", text: `Not in the web's top 10; first: ${competitors.slice(0, 3).join(", ")}.` });
+    // Tavily's order is not Google's: a search Search Console shows us for already has Google's own position, and the
+    // line "Not in the web's top 10" beside "#5.8" read as a contradiction (2026-12-08). Only for a search we are not
+    // shown for, and worded as what it is.
+    if (!item.gsc && !mine && competitors.length)
+      advice.push({ kind: "rank", text: `Our web search (not Google's ranking) did not list us; it listed first: ${competitors.slice(0, 3).join(", ")}.` });
 
     // Implementation, not only advice (owner, same day): when a data builder answers the search, the landing page carries
     // it as a heading with the answer under it (lib/searchFaq.ts) — the H2 advice done by the site itself.

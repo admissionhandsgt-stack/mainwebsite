@@ -34,11 +34,18 @@ export const SOURCES = {
   // 4 Dec 2026: after the Delhi High Court's order of 3 Dec (W.P.(C) 17874/2026), MCC reopened resignation of Round 1 and
   // Round 2 seats, 5 PM of 4 Dec to 12 noon of 7 Dec, with the deposit forfeited, and put every other candidate activity on
   // hold until it closes (Notice No. 16, Ref. U-12021/09/2026-MEC). If MCC extends it, change the two `leaving` lines below.
+  // 7 Dec 2026: MCC extended it to 6 PM of 7 Dec (resign7Dec) — the two lines now say so.
   resign4Dec: {
     title: "Notice No. 16: resignation of Round 1 and Round 2 seats reopened",
     by: "MCC, DGHS",
     date: "4 Dec 2026",
     url: `${B}/2026/12/20261204391808519.pdf`,
+  },
+  resign7Dec: {
+    title: "Notice: resignation for Round 1 and Round 2 of PG 2026 further extended till 6:00 PM, 07.12.2026",
+    by: "MCC, DGHS",
+    date: "7 Dec 2026",
+    url: "https://mcc.nic.in/the-resignation-for-round-1-and-round-2-of-pg-2026-further-extended-till-600-pm-07-12-2026/",
   },
   userGuide: {
     title: "Candidate User Guide: NEET PG Counselling 2026",
@@ -95,17 +102,17 @@ export const ROUND_RULES: RoundRule[] = [
     round: "Round 1",
     choices: "Fill and lock your choices. You can add, delete and reorder them until you lock; whatever is saved is locked automatically at the time MCC notifies.",
     upgrade: "After the result you choose Freeze (join the seat in person, no upgrade) or Float (documents verified online, and you say yes to an upgrade in round 2 — no visit needed).",
-    leaving: "Free exit: a round 1 seat can be left without losing the security deposit, and you can take part in round 2 without registering again. In 2026 MCC allowed resignation of a round 1 seat without forfeiture up to 6:00 PM on 9 Nov 2026. A round 1 seat kept through round 2 without an upgrade can be resigned from 2:00 PM on 23 Nov to 6:00 PM on 25 Nov 2026, with the security deposit forfeited. After the Delhi High Court's order of 3 Dec, MCC reopened that resignation from 5:00 PM on 4 Dec to 12:00 noon on 7 Dec 2026, again with the security deposit forfeited; resigning in this window takes you out of round 3, and any round 3 choices you filled become void.",
+    leaving: "Free exit: a round 1 seat can be left without losing the security deposit, and you can take part in round 2 without registering again. In 2026 MCC allowed resignation of a round 1 seat without forfeiture up to 6:00 PM on 9 Nov 2026. A round 1 seat kept through round 2 without an upgrade can be resigned from 2:00 PM on 23 Nov to 6:00 PM on 25 Nov 2026, with the security deposit forfeited. After the Delhi High Court's order of 3 Dec, MCC reopened that resignation from 5:00 PM on 4 Dec to 6:00 PM on 7 Dec 2026 (it had been due to close at 12 noon; MCC extended it), again with the security deposit forfeited; resigning in this window takes you out of round 3, and any round 3 choices you filled become void.",
     exit: "Free exit",
-    sources: ["bulletin", "notice5", "resign23Nov", "resign4Dec"],
+    sources: ["bulletin", "notice5", "resign23Nov", "resign4Dec", "resign7Dec"],
   },
   {
     round: "Round 2",
     choices: "Fresh choices: round 1's choices do not carry over. Seats allotted in round 1 appear as virtual vacancies you can choose. Holding a round 1 seat without saying yes to an upgrade, you keep it and are not considered in round 2.",
     upgrade: "If you are upgraded, your round 1 seat is cancelled at once and goes to the next candidate; you take relieving online and join the round 2 seat, with no claim on the old one.",
-    leaving: "No free exit. A round 2 seat you do not join, or surrender, costs the security deposit. You can still take part in round 3, paying the fee again. In 2026 MCC opened a resignation window for a joined round 2 seat, fresh or upgraded, from 2:00 PM on 23 Nov to 6:00 PM on 25 Nov, with the security deposit forfeited: a Freeze candidate resigns at the allotted college, a Float candidate online on MCC's portal, and the resignation letter must be generated online by the college, or the resignation is void. After the Delhi High Court's order of 3 Dec, MCC reopened it from 5:00 PM on 4 Dec to 12:00 noon on 7 Dec 2026, on the same terms; resigning in this window takes you out of round 3, and any round 3 choices you filled become void.",
+    leaving: "No free exit. A round 2 seat you do not join, or surrender, costs the security deposit. You can still take part in round 3, paying the fee again. In 2026 MCC opened a resignation window for a joined round 2 seat, fresh or upgraded, from 2:00 PM on 23 Nov to 6:00 PM on 25 Nov, with the security deposit forfeited: a Freeze candidate resigns at the allotted college, a Float candidate online on MCC's portal, and the resignation letter must be generated online by the college, or the resignation is void. After the Delhi High Court's order of 3 Dec, MCC reopened it from 5:00 PM on 4 Dec to 6:00 PM on 7 Dec 2026 (it had been due to close at 12 noon; MCC extended it), on the same terms; resigning in this window takes you out of round 3, and any round 3 choices you filled become void.",
     exit: "Deposit forfeited",
-    sources: ["bulletin", "resign23Nov", "resign4Dec"],
+    sources: ["bulletin", "resign23Nov", "resign4Dec", "resign7Dec"],
   },
   {
     round: "Round 3",

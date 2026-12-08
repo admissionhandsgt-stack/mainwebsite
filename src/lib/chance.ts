@@ -243,5 +243,8 @@ export function isMeritQuota(quota: string): boolean {
   // MCC's "Open Seat Quota" is merit: it is how MCC allots every AIIMS and JIPMER MBBS seat, and the open seats at BHU,
   // AMU and Jamia (AIIMS New Delhi's general seat closed at AIR 48 in 2025). It was excluded until 2026-11-09, which
   // left every AIIMS and JIPMER MBBS page without a cut off ("aiims bilaspur cutoff" landed on "Fees & Seats").
-  return !/NRI|manag|MNG|Mgmt|Mgt\b|minority|sponsor|paid|deemed|institut|Others|ESI|\bSF-|NQ|MQ|Widow|IRTWard/i.test(quota);
+  // MCC's "Armed Forces Medical" seats (and the PG source's "AFMS" / "AFMS-DNB") go to in-service Armed Forces Medical
+  // Services officers by their NEET PG rank — median AIR ~70,000 at AFMC Pune and the Command Hospitals — so they are not
+  // a cut off any other candidate can use (2026-12-08: AFMC's MD Radio Diagnosis read "≈ 75K–1L").
+  return !/NRI|manag|MNG|Mgmt|Mgt\b|minority|sponsor|paid|deemed|institut|Others|ESI|\bSF-|NQ|MQ|Widow|IRTWard|armed forces|AFMS/i.test(quota);
 }

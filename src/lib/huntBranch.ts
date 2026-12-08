@@ -26,6 +26,20 @@ import { db } from "@/db/client";
 import { getNmcBranchSeats } from "@/lib/nmcData";
 import { getBranchSeatMatrix } from "@/lib/pgSeatData";
 import { branchSlug } from "@/lib/branchSlug";
+import { getPgProcessContent } from "@/lib/pgProcessContent";
+
+/**
+ * "Round 3 result is not out yet" was all a round-3 search was told while MCC held the round (2026-12-08 audit): the hold
+ * set in Admin → Content → "NEET PG · MCC schedule" is the fact the searcher needs, so it leads.
+ */
+async function notOutNote(asked: RoundSpec | null, spec: RoundSpec, year: number, running: number): Promise<string> {
+  if (!asked || asked.round === spec.round) return "";
+  if (year === running && asked.schedule) {
+    const row = (await getPgProcessContent().catch(() => null))?.schedule.find((r) => r.round.trim().toLowerCase() === asked.schedule);
+    if (row?.hold) return `${asked.label} of NEET PG ${year} is on hold: ${row.hold.text.replace(/\.$/, "")}. The latest result is ${spec.label}. `;
+  }
+  return `${asked.label} result of NEET PG ${year} is not out yet; the latest is ${spec.label}. `;
+}
 
 const n = (v: number | null | undefined) => (v == null ? "—" : Math.round(v).toLocaleString("en-IN"));
 
@@ -194,7 +208,7 @@ export async function branchRound(q: string): Promise<Draft | null> {
   const mainRank = cut.last[main];
   if (mainRank == null) return null;
   const name = /^(MD|MS|DNB|DrNB|Diploma)/.test(cut.course) ? cut.course : b.name;
-  const notOut = asked && asked.round !== spec.round ? `${asked.label} result of NEET PG ${year} is not out yet; the latest is ${spec.label}. ` : "";
+  const notOut = await notOutNote(asked, spec, year, running);
   const others = (["Open", "EWS", "OBC", "SC", "ST"] as CutCat[]).filter((c) => c !== main && cut.last[c] != null).map((c) => `${c === "Open" ? "Open" : c} ${n(cut.last[c])}`);
   const lead =
     `${notOut}NEET PG ${year} ${spec.label}, ${name}, ${FAMILY[fam]}: the last seat in the ${CAT_LABEL[main]} went to AIR ${n(mainRank)}` +
@@ -381,7 +395,7 @@ export async function roundOverall(q: string): Promise<Draft | null> {
     if (c?.last[cat] != null) lines.push({ course: c.course, rank: c.last[cat]! });
   }
   if (lines.length < 3) return null;
-  const notOut = asked.round !== spec.round ? `${asked.label} result of NEET PG ${year} is not out yet; the latest is ${spec.label}. ` : "";
+  const notOut = await notOutNote(asked, spec, year, running);
   return {
     page: roundPath(year, spec.slug),
     kind: `round:${year}:${spec.order}${cat !== "Open" ? `:${cat}` : ""}`,
