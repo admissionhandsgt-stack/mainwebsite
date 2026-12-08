@@ -66,6 +66,8 @@ const STATIC: { path: string; priority: number; freq: SitemapEntry["changeFreque
   { path: "/neet-pg-cut-off-reduction", priority: 0.8, freq: "daily" },
   // NEET PG qualifying marks (2026-12-02): category wise, and the plan for a candidate below them.
   { path: "/neet-pg-qualifying-marks", priority: 0.8, freq: "weekly" },
+  // NEET PG counsellor in Noida & Delhi NCR (2026-12-08): the one local page, on the real office.
+  { path: "/neet-pg-counsellor-noida-delhi", priority: 0.7, freq: "monthly" },
   { path: "/md-ms-india/stipend", priority: 0.8, freq: "monthly" },
   { path: "/bds-india", priority: 0.8, freq: "weekly" },
   { path: "/ayush-colleges", priority: 0.6, freq: "monthly" },

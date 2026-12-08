@@ -785,17 +785,24 @@ export const PAGE_COPY = {
   "page.counsel_hub": {
     group: "Page: counselling by state (the index)",
     fields: {
+      // 2026-12-08: "best neet pg counsellor", "best counsellor for neet pg", "best neet pg counselling services in india" are
+      // what Google's autocomplete offers; the title asks the question and the page answers it with what a family can
+      // check (the "how to choose" checklist), never a self-awarded "best".
       seo_title: {
         label: "Search title — {year}",
-        value: "NEET PG Counsellor {year}: Expert Counselling Guidance, All India",
-        was: ["NEET Counselling by State {year}: MBBS & NEET PG Counsellors"],
+        value: "Best NEET PG Counsellor {year}? How to Choose | Expert Counselling",
+        was: ["NEET Counselling by State {year}: MBBS & NEET PG Counsellors", "NEET PG Counsellor {year}: Expert Counselling Guidance, All India"],
       },
       seo_description: {
         label: "Search description — {year}, {years}, {students}",
-        value: "Independent NEET PG and MBBS counsellors, {years} years, {students} students guided: MCC and every state's counselling, government, private and deemed seats. Not agents, no seat booking — how to choose a counsellor and spot fraud.",
-        was: ["Expert MBBS and NEET PG counselling for every state in {year}: each state's counselling authority, seats, fees and how we plan the rounds with you — {years} years, {students} students guided."],
+        value: "Best NEET PG counsellor? Check any counsellor, us included: a walk-in office, named counsellors, fee told upfront, refund in writing. {years} years.",
+        was: [
+          "Expert MBBS and NEET PG counselling for every state in {year}: each state's counselling authority, seats, fees and how we plan the rounds with you — {years} years, {students} students guided.",
+          "Independent NEET PG and MBBS counsellors, {years} years, {students} students guided: MCC and every state's counselling, government, private and deemed seats. Not agents, no seat booking — how to choose a counsellor and spot fraud.",
+        ],
         long: true,
       },
+      ncr_link: { label: "Link to the Noida & Delhi NCR office page (blank hides it)", value: "Meet your counsellor at our office in Noida (Delhi NCR) →" },
       eyebrow: { label: "Hero eyebrow", value: "Counselling by state" },
       title: { label: "Hero title", value: "NEET counselling guidance," },
       accent: { label: "Hero title, coloured part — {year}", value: "state by state, {year}" },
@@ -806,6 +813,83 @@ export const PAGE_COPY = {
       },
       pg_title: { label: "NEET PG list heading", value: "NEET PG (MD/MS) counselling" },
       ug_title: { label: "MBBS list heading", value: "MBBS (NEET UG) counselling" },
+    },
+  },
+  // 2026-12-08 (owner: "noida ka best counsellor, delhi ka best counsellor … target karke upar lao, google + ai"): the
+  // one local page, built on the real office (the Google Business Profile's place). Never a page per city: one office.
+  "page.counsel_ncr": {
+    group: "Page: NEET PG counsellor in Noida & Delhi NCR (/neet-pg-counsellor-noida-delhi)",
+    fields: {
+      seo_title: { label: "Search title — {year}", value: "NEET PG Counsellor in Noida & Delhi NCR {year}: Walk-in Office" },
+      seo_description: {
+        label: "Search description — {years}, {students}",
+        value:
+          "Walk-in NEET PG counselling office in Sector 32, Noida, open daily 10 AM to 10 PM: named counsellors for MCC, Delhi, UP and Haryana rounds. {years} years.",
+        long: true,
+      },
+      eyebrow: { label: "Hero eyebrow", value: "Our office · Sector 32, Noida" },
+      title: { label: "Hero title", value: "NEET PG counsellor in Noida," },
+      accent: { label: "Hero title, coloured part — {year}", value: "for Delhi NCR, {year}" },
+      subtitle: {
+        label: "Hero line — {years}, {students}",
+        value:
+          "Meet your counsellor at our office in Bhutani City Centre, Sector 32, Noida — or on WhatsApp and video from anywhere. One counsellor plans MCC's rounds and your state's with you, from choice filling to reporting. {years} years, {students} students guided.",
+        long: true,
+      },
+      visit_title: { label: "Office section heading", value: "Visit our office in Noida" },
+      visit_note: {
+        label: "Line under the address — {hours}",
+        value: "Open {hours}. Call or WhatsApp before you come, so your counsellor has your rank, category and state ready.",
+        long: true,
+      },
+      directions: { label: "Directions button", value: "Directions on Google Maps" },
+      reviews: { label: "Reviews link", value: "Our reviews on Google" },
+      team_title: { label: "Team heading", value: "The counsellors you will meet" },
+      team_intro: {
+        label: "Line under the team heading",
+        value: "Named counsellors with their own numbers — the same people from your first call to the day you report.",
+        long: true,
+      },
+      where_title: { label: "Counsellings heading", value: "Which counselling an NCR student registers for" },
+      where_intro: {
+        label: "Line under the counsellings heading",
+        value:
+          "Your rank counts in MCC's All India rounds wherever you live. Which state counselling you can also join depends on your domicile and where you did your MBBS — your counsellor checks yours before registration closes.",
+        long: true,
+      },
+      where_items: {
+        label: "One card per line: who | what applies | link words | link (a page of this site) — {year}",
+        value: [
+          "Everyone | MCC's All India Quota of government colleges, the deemed universities and the central institutions — open to every NEET PG rank in India. | NEET PG counselling {year} | /neet-pg-counselling/{year}",
+          "Delhi | Delhi's university quotas are filled in MCC's counselling; who is eligible depends on where you did your MBBS. | Delhi NEET PG counselling | /counselling/neet-pg/delhi",
+          "Noida, Greater Noida, Ghaziabad | Uttar Pradesh runs its own state counselling for government and private colleges; your domicile decides which seats you can take. | Uttar Pradesh NEET PG counselling | /counselling/neet-pg/uttar-pradesh",
+          "Gurugram, Faridabad | Haryana runs its own MD/MS counselling for the state's seats. | Haryana NEET PG counselling | /counselling/neet-pg/haryana",
+          "From another state | Private seats some states open to other states' candidates, beside MCC's rounds. | Open states | /neet-pg-open-states",
+        ].join("\n"),
+        long: true,
+      },
+      colleges_title: { label: "City links heading", value: "MD/MS colleges in Delhi NCR, city by city" },
+      faq_title: { label: "FAQ heading", value: "Questions Delhi NCR families ask" },
+      faqs: {
+        label: "FAQs, one per line: question | answer — {years}, {students}, {address}, {hours}",
+        value: [
+          "Who is the best NEET PG counsellor in Delhi? | Judge any counsellor in Delhi NCR, us included, by what you can check: an office you can walk into, counsellors with names, the fee told before anything starts, refund terms in writing, and the official notice behind every rule. Ours is at {address}, open {hours}.",
+          "Who is the best NEET PG counsellor in Noida? | No list can tell you that; the same checks can. Meet the counsellor who will handle your case, ask for the fee and the refund terms in writing, and ask which official notice a rule comes from. Our office is in Noida itself, at {address}, and our counsellors' names and numbers are on our team page: check us on each point.",
+          "Is there a NEET PG counsellor near me in Noida or Delhi? | Yes: our office is in Bhutani City Centre, Sector 32, Noida, open {hours}. Families from Delhi, Ghaziabad and Greater Noida usually visit once and do the rest on WhatsApp and calls.",
+          "Do I have to visit the office? | No. The choice lists, round decisions and document checks happen on WhatsApp and calls, so students anywhere in India work with us. A visit is for those who want to meet their counsellor.",
+          "How much does NEET PG counselling cost? | Your counsellor tells you the fee for your course and counselling before anything starts. The rank check and the first call are free.",
+          "Is the counselling fee refundable? | Yes. If no seat is allotted to you in the counsellings we handle, our counselling service charges are refunded in full. Fees paid to MCC, a state authority or a college follow their own rules. The terms are in our payment and refund policy.",
+          "Can a counsellor in Delhi or Noida get me direct admission? | Nobody can. Every MD/MS seat, management and NRI seats included, is allotted through counselling (NMC's PG Medical Education Regulations 2023, regulation 4.3). If someone offers you a seat, send us the offer and we check it free.",
+          "Noida ya Delhi mein NEET PG counsellor kahan milega? | Hamara office Bhutani City Centre, Sector 32, Noida mein hai, roz {hours}. Aane se pehle call ya WhatsApp kar dijiye, taaki counsellor aapka rank aur category dekh kar baithe.",
+        ].join("\n"),
+        long: true,
+      },
+      lead_title: { label: "Enquiry band heading", value: "Book a call or an office visit" },
+      lead_body: {
+        label: "Enquiry band line",
+        value: "Leave your number and a counsellor calls you back to set a time, at the office or on video.",
+        long: true,
+      },
     },
   },
   "page.counsel_where": {

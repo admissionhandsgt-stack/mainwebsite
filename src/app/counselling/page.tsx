@@ -72,6 +72,13 @@ export default async function CounsellingHub() {
       />
 
       <WhereNow level="pg" placement="counsel_hub" ugLink="#states" />
+      {c.ncr_link && (
+        <p className="container-custom -mt-4 pb-6 text-[15px]">
+          <Link href="/neet-pg-counsellor-noida-delhi" className="font-semibold text-primary-strong hover:underline dark:text-primary">
+            {c.ncr_link}
+          </Link>
+        </p>
+      )}
       <ExpertPromise placement="counsel_hub" />
 
       <section className="container-custom py-10 md:py-14" id="states">

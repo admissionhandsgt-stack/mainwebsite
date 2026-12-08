@@ -249,6 +249,14 @@ export default async function CounselPgStatePage(props: Props) {
       )}
 
       <WhereNow level="pg" placement="counsel_pg_state" stateName={p.name} feesHref={fee ? `/md-ms-india/fees/${p.slug}` : undefined} />
+      {/* Delhi NCR's states: the office is in Noida (2026-12-08). */}
+      {["delhi", "uttar-pradesh", "haryana"].includes(p.slug) && (
+        <p className="container-custom -mt-4 pb-6 text-[15px]">
+          <Link href="/neet-pg-counsellor-noida-delhi" className="font-semibold text-primary-strong hover:underline dark:text-primary">
+            In Delhi NCR? Meet your counsellor at our office in Sector 32, Noida →
+          </Link>
+        </p>
+      )}
 
       <StateNotices state={p.name} level="pg" />
       {/* The state's own rounds, each a page: its notices, result and last year's same round (2026-11-24). */}

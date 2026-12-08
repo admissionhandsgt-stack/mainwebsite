@@ -1178,9 +1178,11 @@ printed two ways merges, e.g. Maharashtra's "OPEN (EMD)" into OPEN, CG's "Mgmt (
   NCC / CAP / SG / BSG / PMC and women's seats (AP never reaches closing_ranks: its rank type is "NEET RANK"). Our label
   rules already skip any suffixed code, so they went to state_round_cuts only: closing_ranks 24,826 → 24,803,
   state_round_cuts 8,866 → 10,267, no new quota or category. Backup
-  `D:/Admisson Hands/ug_data/backups/state_ug_2026_before_special_seats_2026_12_08.json`. **Still merged at source:** SN
-  Jodhpur Government URB R3 (far 3,13,215; R1 5,139, R2 5,806, Stray 15,697) — reported to zyn-f3; re-import when the
-  file's `built` moves. Check after any re-import: `scripts/tmp/chk_ug_jump_1208.mjs` lists every state government line
+  `D:/Admisson Hands/ug_data/backups/state_ug_2026_before_special_seats_2026_12_08.json`. The same evening zyn-f3 fixed
+  the one line left (SN Jodhpur Government URB R3 3,13,215: the official RUHS R3 list prints that row as a J&K-domicile
+  candidate on a Rajasthan state-quota seat under HC Jodhpur S.B. CWP 24139/2026, no horizontal category — merge.py now
+  counts it "unranked", R3 = 5,480); file sha256 55e4e0a8f5ec8abe… (`built` stayed 2026-12-08 — tell rebuilds apart by
+  the hash), re-imported, backup `…/state_ug_2026_before_snj_fix_2026_12_08.json`. Check after any re-import: `scripts/tmp/chk_ug_jump_1208.mjs` lists every state government line
   whose one round is over 10× the seat's lowest (only that line and Haryana's own "EWS ESM FF P-IV" code on 8 Dec).
   If a page ever rolls the printed codes up into GEN/OBC/SC/ST/EWS: FF / EX / NC, region / medium / rural, NCC / CAP /
   sports, ex-servicemen and government-school seats are special seats, never a plain category seat (NEET Dost's
@@ -3151,6 +3153,28 @@ Hold: Result, Cut Off & Dates" ("3rd round counselling 2026" was its biggest sea
 to the first clause. Judge both on Search Console around 20 Dec (the December core update is rolling out — compare with the
 site, not the raw average). MBBS counselling pages were left as they are (season over; "tripura mcc" is ~200 a month).
 `scripts/tmp/harness/counsel_meta.ts [slugs]` prints every state's title and description from the code.
+
+## "Best NEET PG counsellor" searches, and the Noida / Delhi NCR page (2026-12-08)
+
+Owner: *"best counsellor for neet pg, branch wise best counsellor, trustable counsellor, noida ka best counsellor, top
+counsellor, delhi ka best counsellor … google + ai dono"*. Measured first (`scripts/tmp/red_counsel_1208.mjs`,
+`suggest_counsellor_1208.mjs`): the counsellor searches that exist are "best / top / trusted NEET PG counsellor", "+ in
+Delhi / Noida / near me", and they landed on /counselling under a title naming no one's question; **branch-wise counsellor
+searches have no demand** (autocomplete offers only "neet pg counselling branches"), so no page for them.
+- **/counselling** leads with the search as typed: "Best NEET PG Counsellor {year}? How to Choose | Expert Counselling",
+  description "Best NEET PG counsellor? Check any counsellor, us included: …" (old values in `was`).
+- **`/neet-pg-counsellor-noida-delhi`** (copy "Page: NEET PG counsellor in Noida & Delhi NCR", `page.counsel_ncr`): the
+  office (address, hours, WhatsApp, call, directions, the Google Business Profile's map and reviews), the counsellors from
+  `src/data/counsellors.json`, which counselling an NCR student registers for (MCC, Delhi, UP, Haryana, open states), the
+  Delhi city page, `ExpertPromise variant="state"`, `RefundPromise full`, FAQs (best in Delhi / Noida answered with the
+  checks, never a self-awarded "best"; near me; visit; cost; refund; direct admission; Hinglish) and the enquiry band.
+  JSON-LD: the Organization/ProfessionalService node with geo, hasMap, hours and areaServed (Delhi, Noida, Greater Noida,
+  Ghaziabad, Gurugram, Faridabad). Hubs sitemap; llms.txt; linked from /counselling and from the Delhi, UP and Haryana
+  counselling pages. Only Delhi has a city page with 3+ MD/MS colleges, so the other NCR cities are named, not linked.
+- What code cannot do: Google's and the assistants' "best counsellor" answers lean on reviews and mentions elsewhere — the
+  Google Business Profile had **0 reviews** on 2026-12-08 against competitors' hundreds to thousands. Reviews from real
+  students (asked by the team, never written or paid for) and third-party mentions are the lever. Judge the two pages on
+  Search Console around 5 Jan.
 
 ## Keyword cannibalisation check (2026-11-28, owner: "yes cannibalisation check", from a reel)
 

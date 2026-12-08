@@ -166,6 +166,8 @@ export async function llmsText(full: boolean): Promise<string> {
       "/neet-pg-statistics",
       "candidates ranked and the score at each rank (NBEMS), MD/MS/diploma/DM/M.Ch. seats on NMC's register, MCC's seat matrix with every seat it added after round 1, allotments by round — each figure with its source; free to quote with a link",
     ),
+    link("NEET PG counsellor in Noida & Delhi NCR", "/neet-pg-counsellor-noida-delhi", "the walk-in office in Sector 32, Noida (open every day, 10 AM to 10 PM), the named counsellors, the counsellings a Delhi, UP or Haryana student registers for, and how to check any counsellor before paying"),
+    link("Choosing a NEET PG counsellor", "/counselling", "what to check before trusting any counsellor (office, named counsellors, fee told upfront, refund terms in writing, official notices), why no one can sell a PG seat outside counselling, and every state's counselling"),
     link("Clinical branch at a low NEET PG rank", "/neet-pg-low-score-clinical-branches", "the last rank and score admitted in each clinical branch (government AIQ, DNB, deemed paid seats), rank by rank and by category"),
     ...(full ? [] : [link("Everything, college by college", "/llms-full.txt", "this file plus every MBBS and MD/MS college page")]),
     "",
