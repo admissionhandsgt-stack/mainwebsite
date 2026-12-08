@@ -27,7 +27,7 @@ import { getCollegeCutoffs } from "@/lib/collegeQueries";
 import { generalBands } from "@/lib/cutoffBands";
 import { ssSeats } from "@/lib/huntSs";
 import { getCounsellingYear } from "@/lib/mccResults";
-import { bindsAiq, clean, getOfficialBond, getOfficialCollegeBond, getOfficialStateByName, govtBond, hasOwnBond, isCentralInstitution, money, noOwnBond, OWN_BOND_TEXT, publicTerms, rangeText, yearsText, serviceYears } from "@/lib/officialBond";
+import { bindsAiq, clean, getOfficialBond, getOfficialCollegeBond, getOfficialStateByName, govtBond, hasOwnBond, isCentralInstitution, money, noOwnBond, OWN_BOND_TEXT, publicTerms, rangeText, yearsText, serviceYears, zeroException } from "@/lib/officialBond";
 import { getOfficialCollegeStipend, getOfficialStipend, getOfficialStipendState, hasOwnStipend, type GovtStipend } from "@/lib/officialStipend";
 
 /** A bare quota code as words: "MNG" → "management" ("costs ₹36.1 lakh a year on a MNG seat", 2026-11-28). */
@@ -537,7 +537,7 @@ async function officialBondLine(state: string): Promise<string | null> {
   if (g.flag === "not_notified") return `${state} has not notified a government service bond for the 2026-27 batch yet.`;
   if (g.flag === "lead") return null;
   const parts = [serviceYears(g), rangeText(g.min, g.max) ? `${rangeText(g.min, g.max)} if not served` : null].filter(Boolean);
-  if (g.zero) return `Government colleges here carry no service bond (0 years): none is stated in the state's own 2026-27 documents.`;
+  if (g.zero) return `Government colleges here carry no service bond (0 years): none is stated in the state's own 2026-27 documents.${zeroException(off) ? ` ${zeroException(off)}` : ""}`;
   return parts.length ? `Government colleges here bind you to ${parts.join(", ")}${bindsAiq(off) ? ", All India Quota seats included" : ""} (the state's own 2026-27 rules).` : null;
 }
 
@@ -665,6 +665,8 @@ async function bond(st: PgState | null): Promise<Draft | null> {
                 : `In ${os.state}, government colleges bind MD/MS graduates to ${parts.join(", ")}, under the state's own 2026-27 rules.`
               : `${os.state}'s own 2026-27 rules set the government-college bond as printed on its bond page.`,
       points: [
+        // Who the "no bond" leaves out, in the state's words (J&K: Ladakh candidates sign one).
+        ...(zeroException(os) ? [zeroException(os)!] : []),
         ...(bindsAiq(os) ? ["The bond binds All India Quota seats in the state's government colleges too."] : []),
         ...rows
           .slice(0, 2)
@@ -1240,7 +1242,9 @@ async function pickDraft(q: string, all: string, hasText: boolean, states: PgSta
   }
   // India's seat totals — never for a search that names a branch or a super-speciality ("dnb dermatology seats").
   // Not a question about the increase ("how many seats increased in neet pg 2026"): the totals do not answer it (2026-12-03).
-  if (SEATS.test(q) && !bw && !SUPER_SPECIALTY.test(q) && !/\b(increas\w*|added|addition\w*|new seats|extra|hike\w*|more seats)\b/i.test(q) && !/\b(dnb|drnb|m\.?\s?ch|dm|diploma)\s+(in\s+)?[a-z]{3,}/i.test(q)) {
+  // Nor for a DM / MCh / DrNB search at all, however short its course word: "dm ir seats in india" (interventional
+  // radiology) would have had India's MD/MS total (2026-12-08 dry run).
+  if (SEATS.test(q) && !bw && !SUPER_SPECIALTY.test(q) && !/\b(increas\w*|added|addition\w*|new seats|extra|hike\w*|more seats)\b/i.test(q) && !/\b(dm|drnb|m\.?\s?ch)\b/i.test(q) && !/\b(dnb|diploma)\s+(in\s+)?[a-z]{3,}/i.test(q)) {
     const d = await seats();
     if (d) return d;
   }

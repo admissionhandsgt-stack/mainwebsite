@@ -44,9 +44,11 @@ export async function PATCH(
     const row = (updated as unknown as Record<string, unknown>[])[0];
     if (!row) return NextResponse.json({ error: "Not found." }, { status: 404 });
     // An edit to MCC's schedule (dates, a hold, a "dates may change" line) changes every page that prints it: tell
-    // search engines at once (lib/notifyChange.ts, 2026-11-18). Not awaited — the save answers straight away.
+    // search engines at once (lib/notifyChange.ts, 2026-11-18). Awaited so its check is registered before this route
+    // returns — it runs once the response has gone out, when the cleared caches are really cleared (2026-12-08); the
+    // save still answers at once.
     if (params.resource === "blocks" && row.collection === "pg_schedule") {
-      void import("@/lib/notifyChange")
+      await import("@/lib/notifyChange")
         .then(async (m) => m.notifyChange(await m.schedulePaths(), `MCC schedule edited in the admin (${String(row.title ?? row.id)})`))
         .catch(() => undefined);
     }

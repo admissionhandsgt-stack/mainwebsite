@@ -20,6 +20,7 @@ import { db } from "@/db/client";
 import { googleToken } from "@/lib/google";
 import { pingIndexNow } from "@/lib/indexNow";
 import { ROUNDS, getCounsellingYear, roundPath } from "@/lib/mccResults";
+import { afterResponse } from "@/lib/afterResponse";
 
 const PROPERTY = "sc-domain:admissionhands.com";
 const SITEMAP = "https://www.admissionhands.com/sitemap.xml";
@@ -141,7 +142,11 @@ export async function resubmitPending(): Promise<string | null> {
  * search engines about a change they cannot see teaches them to ignore us). A page that could not be rendered is still
  * sent to IndexNow — when in doubt, tell. `reason` goes to the server log and the change log. Never throws.
  */
-export async function notifyChange(paths: string[], reason: string): Promise<{ pages: number; changed: string[]; indexnow: string; google: string }> {
+export async function notifyChange(
+  paths: string[],
+  reason: string,
+  opts: { wait?: boolean } = {},
+): Promise<{ pages: number; changed: string[]; indexnow: string; google: string }> {
   const list = [...new Set(paths.filter((p) => typeof p === "string" && p.startsWith("/")))];
   for (const tag of ["alerts", "mcc-results"]) {
     try {
@@ -150,14 +155,21 @@ export async function notifyChange(paths: string[], reason: string): Promise<{ p
       // Outside a request (a script) there is no cache to drop.
     }
   }
-  const { checkPaths } = await import("@/lib/pageWatch");
-  const r = await checkPaths(list, reason.slice(0, 120));
-  let indexnow = r.indexnow;
-  if (r.failed.length) {
-    const ping = await pingIndexNow(r.failed).catch(() => ({ ok: false, status: undefined }));
-    indexnow += ` · ${r.failed.length} not rendered, sent anyway: ${ping.ok ? `accepted (${ping.status})` : "not sent"}`;
-  }
-  const out = { pages: list.length, changed: r.changed, indexnow, google: r.google };
-  console.log(`[notify] ${reason}: ${list.length} pages, ${r.changed.length} changed, IndexNow ${indexnow}, Google sitemap ${r.google}`);
-  return out;
+  const run = async () => {
+    const { checkPaths } = await import("@/lib/pageWatch");
+    const r = await checkPaths(list, reason.slice(0, 120));
+    let indexnow = r.indexnow;
+    if (r.failed.length) {
+      const ping = await pingIndexNow(r.failed).catch(() => ({ ok: false, status: undefined }));
+      indexnow += ` · ${r.failed.length} not rendered, sent anyway: ${ping.ok ? `accepted (${ping.status})` : "not sent"}`;
+    }
+    console.log(`[notify] ${reason}: ${list.length} pages, ${r.changed.length} changed, IndexNow ${indexnow}, Google sitemap ${r.google}`);
+    return { pages: list.length, changed: r.changed, indexnow, google: r.google };
+  };
+  // The caller has just changed what these pages say and cleared its cache tags in this request — Next applies those
+  // only when the route returns, so a page re-read now still shows the old words and reads as unchanged (2026-12-08).
+  // The check runs once the response has gone out (lib/afterResponse.ts); its outcome goes to the log and the change
+  // log. `wait` checks now and reports — for /api/cron/notify, whose caller cleared the caches in an earlier request.
+  if (!opts.wait && afterResponse(run)) return { pages: list.length, changed: [], indexnow: "after the response", google: "after the response" };
+  return run();
 }

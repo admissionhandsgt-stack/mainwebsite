@@ -7,7 +7,7 @@ import { logError } from "@/lib/logger";
 import { beat } from "@/lib/heartbeat";
 import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { checkPaths } from "@/lib/pageWatch";
+import { checkSoon } from "@/lib/pageWatch";
 
 /**
  * Hourly (server crontab, minute 50): lib/serpResearch.ts collects real searches from autocomplete and studies what the
@@ -32,12 +32,14 @@ export async function POST(request: Request) {
   try {
     const started = new Date();
     const r = await runResearch();
-    // The answers this run put on (or took off) our pages: re-read those pages now, so each one's lastmod and "Updated"
-    // time move the minute its words do, and Google and Bing hear of it (lib/pageWatch.ts, 2026-11-18).
+    // The answers this run put on (or took off) our pages: re-read those pages, so each one's lastmod and "Updated" time
+    // move the minute its words do, and Google and Bing hear of it (lib/pageWatch.ts, 2026-11-18). Once this response
+    // has gone out, not inside it: the run cleared the "search-faqs" cache, and Next applies that only when the route
+    // returns — read here, the page still showed its old answers and the change waited for the next sweep (2026-12-08).
     const touched = (await db
       .execute(sql`SELECT DISTINCT page FROM search_faqs WHERE updated_at >= ${started.toISOString()} OR created_at >= ${started.toISOString()}`)
       .catch(() => [])) as unknown as { page: string }[];
-    if (touched.length) await checkPaths(touched.map((t) => t.page), "research bot answers").catch(() => undefined);
+    if (touched.length) await checkSoon(touched.map((t) => t.page.split("#")[0]), "research bot answers");
     const ist = new Date(Date.now() + 5.5 * 3600_000);
     const hour = ist.getUTCHours();
     const mode = (await getIntegration("serp.digest").catch(() => null)) ?? "hourly";

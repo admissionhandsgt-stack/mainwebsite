@@ -3785,7 +3785,7 @@ Owner: "itne pending task complete karo" (Meta's Conversions API token comes lat
   the year answered ("karwar … cut off 2025"); cut-off answers lead with the newest year, then a clinical branch; a state's
   round rules in bond answers end on a whole sentence (`clip`), never "…the R".
   **Fourth audit, 2026-12-03** (the 36 answers of 30 Nov – 3 Dec read in full, then all 343 rebuilt with the new code
-  beside the live text): "seth gs" read as MS General Surgery (`(?<!seth )gs`); the college lookup now tries the
+  beside the live text): "seth gs" read as MS General Surgery (`(?<!seth )\bgs\b`); the college lookup now tries the
   longest name first ("seth gs medical college" had matched GS Medical College, Hapur; "ashwini rural medical college"
   had been answered with Rural Medical College, Loni — row 501 moved to Ashwini's page); Bhopal Memorial Hospital (ICMR)
   had MP's state rate and bond (`CENTRAL` gained bhopal memorial / ICMR / national institute of TB); an NBEMS entry (name
@@ -3813,6 +3813,32 @@ Owner: "itne pending task complete karo" (Meta's Conversions API token comes lat
   kept only when they are of the kind asked (a stipend ₹20,000–₹2.5 lakh, a bond in years or ₹10,000+…). Same day: MCC
   extended the reopened resignation to 6 PM of 7 Dec — the round rules (`resign7Dec`) and Round 3's hold
   (`scripts/sql/pg_schedule_round3_hold_extended_2026_12_08.mjs`) say so.
+  **Every answer moves its page's date within minutes, and the pool is worked through (same day, owner: "website mai
+  add hota rahe auto verify hone ke bad and keywords target hote rahe plus date and time update hota rahe … google
+  recrawls every page").** Two faults found. (1) **A re-check inside the request that changed the page read the old
+  page.** Next 15 applies a route's `revalidateTag` only when the route returns (it is queued; `executeRevalidates` runs
+  while the response closes — next/dist/server/revalidation-utils.js, awaited by pipeToNodeResponse before `res.end()`),
+  so the hourly route's `await checkPaths(...)` rendered pages from the "search-faqs" cache it had just cleared: 52 of
+  the 83 answers placed 28 Nov – 8 Dec moved their page's "Updated" time, lastmod and IndexNow only at the next routine
+  sweep (college pages: the next night). Same pattern in `notifyChange` (Zyn notices, MCC results, added seats, the cut
+  off alarm, admin schedule saves) and answer Remove / Put back / moves. Now `lib/afterResponse.ts` runs the re-check
+  with Next's `after()` — once the response has closed, after the queued clears; outside a request (a script) the caller
+  runs it at once. `checkSoon` (pageWatch) for the research route; `notifyChange` defers by default and returns
+  "after the response" (its outcome goes to the log and page_change_log), `{ wait: true }` only for /api/cron/notify, whose
+  caller cleared the caches in an earlier request. **Rule: never re-read a page in the request that changed it — use
+  `checkSoon` / `afterResponse`, and register it before the route returns** (an `after()` registered once the response
+  has closed may never run; the admin schedule save now awaits `notifyChange` for that reason). (2) **The free answer
+  pass tried the same top 300 every hour.** The 8 Dec pool held 822 Search Console searches (pages 1–2, 3+ words, 20+
+  impressions, asks something); the 30 our data could answer all ranked past 400, so none went up. Now searches already
+  answered or removed are skipped, the best 60 go first, then a window that moves 200 on each hour. And "one answer per
+  builder per page" is "never the same answer twice on a page" (`sameAnswerOn`: each live answer rebuilt and compared):
+  of the 232 refused by the old rule, 195 were true repeats and 37 different answers (a college's stipend where its fees
+  were answered). The dry run (`offerSearchFaq(…, { dryRun: true, explain })`, `scripts/tmp/harness/faq_guards_1208.ts`
+  then `faq_wouldplace_1208.ts` to read every answer) went from 30 to 62 placeable; reading all 62 caught three wrong
+  ones, fixed before release: "gs medical college hapur" read as MS General Surgery (`gs` is no branch before "medical
+  college"), "dm ir seats in india" given India's MD/MS total (no national total for any DM / MCh / DrNB search), and
+  J&K's "no service bond" leaving out Ladakh candidates' bond (`zeroException` in lib/officialBond.ts adds the state's
+  own exception to every no-bond answer). Re-run the dry run before widening a guard; read every "would place" line.
   **Does it help? Measured 2026-11-24** (`scripts/tmp/faq_effect.mjs`: the 114 searches answered 11–16 Nov that sat at
   #3–20 before, Search Console 1–10 Nov against 17–23 Nov, beside 5,868 unanswered searches of the same band, word count
   and page families): answered searches moved #6.8 → #6.0 (median −1.0; 62 better, 19 worse), kept their impressions

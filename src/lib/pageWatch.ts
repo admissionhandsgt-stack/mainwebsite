@@ -28,6 +28,7 @@ import { fingerprint } from "@/lib/pageFingerprint";
 import { pingIndexNow } from "@/lib/indexNow";
 import { beat } from "@/lib/heartbeat";
 import { logError } from "@/lib/logger";
+import { afterResponse } from "@/lib/afterResponse";
 
 const BASE = `http://127.0.0.1:${process.env.PORT ?? 8150}`;
 const ORIGIN = "https://www.admissionhands.com";
@@ -371,6 +372,20 @@ export async function checkPaths(paths: string[], source: string): Promise<Check
     logError(error, { route: "pageWatch.checkPaths" });
     return { ...out, failed: list, indexnow: "error", google: "error" };
   }
+}
+
+/**
+ * `checkPaths` for a caller that has just changed what these pages say and cleared a cache tag in this same request:
+ * the check runs once the response has gone out, when the tag is really cleared (lib/afterResponse.ts) — checked inside
+ * the request, the page renders from the old cache and reads as unchanged. Outside a request (a script) it runs now.
+ * Register it before the route returns. Never throws.
+ */
+export async function checkSoon(paths: string[], source: string): Promise<void> {
+  const task = async () => {
+    const r = await checkPaths(paths, source);
+    if (r.changed.length) console.log(`[watch] ${source}: ${r.changed.length} of ${paths.length} changed, IndexNow ${r.indexnow}, Google ${r.google}`);
+  };
+  if (!afterResponse(task)) await task().catch(() => undefined);
 }
 
 /** Put these pages at the front of the next sweep (within ten minutes). Never throws. */

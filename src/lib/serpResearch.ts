@@ -574,10 +574,22 @@ export async function runResearch(limit?: number): Promise<{ researched: number;
   }
   // Searches not studied this hour can still be answered where Google already shows us — Search Console names the page,
   // and our data answers it; no web search needed, so this costs no Tavily credit.
-  // Up to 300 searches, 25 answers, and two minutes — the cron call waits at most five (2026-11-11: 12,983 searches of
-  // four words or more in 28 days; five answers an hour had covered 9).
+  // Up to 25 answers and two minutes — the cron call waits at most five (2026-11-11: 12,983 searches of four words or
+  // more in 28 days; five answers an hour had covered 9). A search already answered, or removed by a person, is not
+  // tried again. The best 60 go first every hour, then a window that moves on each hour, so within a few hours every
+  // search in the pool has been tried: until 2026-12-08 the same top 300 were tried every hour — on 8 Dec the pool held
+  // 822, and the 30 our data could answer all ranked past 400, so none of them ever went up.
   const deadline = Date.now() + 120_000;
-  for (const o of opps.slice(0, 300)) {
+  const done = new Set(
+    ((await db
+      .execute(sql`SELECT DISTINCT lower(question) AS q FROM search_faqs WHERE status IN ('live', 'removed')`)
+      .catch(() => [])) as unknown as { q: string }[]).map((r) => r.q),
+  );
+  const todo = opps.filter((o) => !done.has(o.query.toLowerCase()));
+  const head = todo.slice(0, 60);
+  const rest = todo.slice(60);
+  const at = rest.length ? (Math.floor(Date.now() / 3_600_000) * 200) % rest.length : 0;
+  for (const o of [...head, ...rest.slice(at), ...rest.slice(0, at)]) {
     if (published >= FAQ_PER_RUN || Date.now() > deadline) break;
     if (await offerSearchFaq({ query: o.query, page: o.page, impressions: o.impressions, position: o.position }).catch(() => false)) published++;
   }

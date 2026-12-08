@@ -33,7 +33,8 @@ export async function POST(request: Request) {
     const reason = typeof body.reason === "string" ? body.reason.slice(0, 120) : "manual change";
     // Forced: resubmit first, and report that result (notifyChange's own resubmit then sees the fresh stamp and skips).
     const forced = body.force === true ? await resubmitSitemap(true) : null;
-    const out = await notifyChange(paths, reason);
+    // The caller (scripts/notify_change.sh) cleared the caches in an earlier request, so check now and report.
+    const out = await notifyChange(paths, reason, { wait: true });
     return NextResponse.json({ ...out, google: forced ?? out.google, paths }, { headers: { "cache-control": "no-store" } });
   } catch (error) {
     logError(error, { route: "cron/notify" });

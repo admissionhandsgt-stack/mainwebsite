@@ -81,7 +81,7 @@ export const BRANCH_WORDS: { q: RegExp; course: RegExp; name: string }[] = [
   { q: /forensic|\bfmt\b/i, course: /forensic/i, name: "MD Forensic Medicine" },
   { q: /\bhospital admin\w*/i, course: /hospital administration/i, name: "MD Hospital Administration" },
   // General surgery and medicine last: every named surgery and medicine above has had its turn.
-  { q: /general surgery|\bgen surgery\b|\bsurgery\b|(?<!seth )\bgs\b/i, course: /general surgery/i, name: "MS General Surgery" },
+  { q: /general surgery|\bgen surgery\b|\bsurgery\b|(?<!seth )\bgs\b(?!\s+(medical|hospital|institute|college))/i, course: /general surgery/i, name: "MS General Surgery" },
   { q: /general medicine|\bgen med\b|\bmedicine\b|\bgm\b/i, course: /general medicine/i, name: "MD General Medicine" },
 ];
 

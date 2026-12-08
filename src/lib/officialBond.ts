@@ -209,6 +209,20 @@ export function govtBond(s: OfficialState): GovtBondSummary {
   return out;
 }
 
+/**
+ * Who a state's "no service bond" leaves out, in the state's own words (2026-12-08): J&K's 2026 documents set no bond
+ * for its own domicile candidates, but "Only candidates of the UT of Ladakh (J&K State Pool Ladakh Merit seats) must
+ * sign a compulsory service bond" — an answer that said only "no service bond" misled a Ladakh candidate. Null when the
+ * state's text names no such group, or when its government bond is not a "no bond" one.
+ */
+export function zeroException(s: OfficialState): string | null {
+  if (!govtBond(s).zero) return null;
+  const g = isObj(s.data.government_service_bond) ? s.data.government_service_bond : {};
+  const sentences = clean(str(g.what) ?? "").split(/(?<=\.)\s+/);
+  const hit = sentences.find((x) => !/\bno (pg |state )?service bond\b/i.test(x) && /\b(must sign|compulsory service bond|only candidates)\b/i.test(x));
+  return hit ? hit.trim().replace(/\.?$/, ".") : null;
+}
+
 /** The highest rupee figure among a state's deposits (one level deep), for the hub table. */
 export function maxDeposit(s: OfficialState): number | null {
   const n = numbersIn(s.data.security_deposit_inr as Json);

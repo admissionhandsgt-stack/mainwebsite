@@ -13,6 +13,7 @@
  * member removes one from Admin → Search research. Server only.
  */
 import { unstable_cache, revalidateTag } from "next/cache";
+import { afterResponse } from "@/lib/afterResponse";
 import { notOurs } from "@/lib/searchIntent";
 import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
@@ -81,6 +82,18 @@ async function roomOn(page: string, q: string) {
       FROM search_faqs WHERE page = ${page}`)) as unknown as { live: number; same: number; kinds: string[] | null }[];
   return { live: r[0]?.live ?? 0, same: r[0]?.same ?? 0, kinds: r[0]?.kinds ?? [] };
 }
+/** Whether `page` already shows an answer with this lead (each live answer rebuilt from live data, as the page does). */
+async function sameAnswerOn(page: string, lead: string): Promise<boolean> {
+  const rows = (await db.execute(sql`
+    SELECT question, kind, answer FROM search_faqs WHERE status = 'live' AND page = ${page}`)) as unknown as { question: string; kind: string | null; answer: unknown }[];
+  const want = lead.trim();
+  for (const r of rows) {
+    if (r.kind === "official") continue;
+    const d = await draftFor(r.question).catch(() => null);
+    if (d && d.lead.trim() === want) return true;
+  }
+  return false;
+}
 const lastPart = (p: string) => p.split("/").filter(Boolean).pop() ?? "";
 /** Pages about one branch, state or college: an answer about another one moves to its own page. NEET SS and MDS pages
  *  are their own courses: an MD answer there ("md radiology fees" on DM Neuro Radiology) moves too (2026-11-13 audit). */
@@ -119,16 +132,23 @@ function pageFits(page: string, d: Draft, q: string): boolean {
  */
 export async function offerSearchFaq(
   item: { query: string; page: string | null; impressions?: number | null; position?: number | null },
-  opts: { official?: boolean } = {},
+  opts: { official?: boolean; dryRun?: boolean; explain?: (why: string) => void } = {},
 ): Promise<false | "data" | "official"> {
+  // `dryRun` places nothing and `explain` hears why a search was refused (scripts/tmp/harness: what each guard costs).
+  const no = (why: string): false => {
+    opts.explain?.(why);
+    return false;
+  };
   const q = item.query.trim().toLowerCase();
-  if (!item.page || q.split(/\s+/).length < 3 || notOurs(q)) return false;
+  if (!item.page || q.split(/\s+/).length < 3) return no("short");
+  if (notOurs(q)) return no("not ours");
   // A page is stored without its "#section": the page renders its answers by path, so "/md-ms-india/bond#karnataka"
   // never showed (four bond answers sat unseen, 2026-11-15 audit).
   const bare = (p: string) => p.split("#")[0];
   let page = bare(item.page);
   let room = await roomOn(page, q);
-  if (room.same > 0 || room.live >= PER_PAGE) return false;
+  if (room.same > 0) return no("already there");
+  if (room.live >= PER_PAGE) return no("page full");
   const d = ASKS.test(q) ? await draftFor(q) : null;
   // "jk neet pg website" belongs on that state's own page: kept where Google shows it when that page is the state's
   // (any of its pages ends in the state's slug), else moved to the answer's page — the state's counselling page.
@@ -147,12 +167,13 @@ export async function offerSearchFaq(
   ) {
     page = bare(d.page);
     room = await roomOn(page, q);
-    if (room.same > 0 || room.live >= PER_PAGE) return false;
+    if (room.same > 0) return no("already there (moved)");
+    if (room.live >= PER_PAGE) return no("page full (moved)");
   }
   if (!d) {
     // Our data has no answer: an official page may (lib/officialAnswer.ts) — found, copied by Gemini, every figure
     // checked against that page's text. Only for a search that asks something, never a bare name.
-    if (!opts.official || !(ASKS.test(q) || QUESTION.test(q))) return false;
+    if (!opts.official || opts.dryRun || !(ASKS.test(q) || QUESTION.test(q))) return no(ASKS.test(q) ? "no data answer" : "asks nothing a builder knows");
     const o = await officialAnswer(q).catch(() => null);
     if (!o) {
       // Remember the miss, so the same search is not paid for again every hour.
@@ -174,28 +195,33 @@ export async function offerSearchFaq(
     revalidateTag("search-faqs");
     return "official";
   }
-  // One answer per builder on a page: three searches answered by the same national stipend figures would print the
-  // same text three times.
-  // "college" and "college-fee-listed" are one builder (a college without a 2026-27 notice falls back to its listing),
-  // so two searches about one college's fees printed the same answer twice (Rama Kanpur, 2026-11-12 audit).
+  // Never the same answer twice on a page: three searches answered by the same national stipend figures would print the
+  // same text three times, and two searches about one college's fees did (Rama Kanpur, 2026-11-12 audit — "college"
+  // and "college-fee-listed" are one builder). Until 2026-12-08 that meant one answer per builder per page, which also
+  // refused a different answer from the same builder: a college page answering "pg fees" could not answer "pg
+  // stipend" (37 such searches in the 8 Dec pool; 195 refused were true repeats). Now only an identical answer is.
   const family = (k: string) => (k === "college-fee-listed" ? "college" : k);
-  if (room.kinds.some((k) => family(k) === family(d.kind))) return false;
+  if (room.kinds.some((k) => family(k) === family(d.kind)) && (await sameAnswerOn(page, d.lead))) return no("same answer on page");
   // A search that names a state is answered only by a builder that reads that state: the national figures under
   // "md radiology cutoff rajasthan" would answer a different question.
   const base = d.kind.split(":")[0];
-  if (!STATE_AWARE.has(base) && (await namesState(q))) return false;
+  if (!STATE_AWARE.has(base) && (await namesState(q))) return no("names a state");
   // A DNB search is answered only by a DNB figure or the hospital's own page ("dnb stipend in west bengal" had the
   // state's MD/MS stipend), and a college named is not answered by its city's spread ("madras medical college pg
   // stipend" had Chennai's) — the 2026-11-13 audit.
-  if (/\bdnb\b/.test(q) && !d.kind.includes("dnb") && !base.startsWith("college")) return false;
-  if (base.startsWith("city-") && /\b(medical college|institute|university)\b/.test(q)) return false;
+  if (/\bdnb\b/.test(q) && !d.kind.includes("dnb") && !base.startsWith("college")) return no("dnb without dnb figure");
+  if (base.startsWith("city-") && /\b(medical college|institute|university)\b/.test(q)) return no("city answer for a college");
   // Likewise a branch: "md nuclear medicine seats in india" is not answered by India's total PG seats.
   const branchy = base.startsWith("branch") || base.startsWith("college");
-  if (!branchy && BRANCH_NAMED.test(q)) return false;
+  if (!branchy && BRANCH_NAMED.test(q)) return no("names a branch");
   // …also when it names the speciality without the degree ("nuclear medicine pg seats in india"), or the page is a
   // branch page: only the branch builder answers there. A college's own name may hold such a word ("Institute of
   // Aerospace Medicine"), so the college builder is let through.
-  if (!branchy && (SPECIALTY.test(q) || /^\/md-ms-india\/branches\//.test(page))) return false;
+  if (!branchy && (SPECIALTY.test(q) || /^\/md-ms-india\/branches\//.test(page))) return no("names a speciality");
+  if (opts.dryRun) {
+    opts.explain?.(`would place: ${d.kind.split(":")[0]} on ${page}`);
+    return "data";
+  }
   await db.execute(sql`
     INSERT INTO search_faqs (page, question, kind, impressions, position)
     VALUES (${page}, ${q}, ${d.kind}, ${item.impressions ?? null}, ${item.position ?? null})
@@ -341,7 +367,9 @@ export async function rehomeSearchFaqs(): Promise<{ moved: number; dropped: numb
   }
   if (moved || dropped) {
     revalidateTag("search-faqs");
-    void import("@/lib/pageWatch").then((m) => m.checkPaths([...touched], "search answers moved to their own page")).catch(() => undefined);
+    // Re-read once the response has gone out, when the cleared tag is really cleared (lib/afterResponse.ts).
+    const recheck = () => import("@/lib/pageWatch").then((m) => m.checkPaths([...touched], "search answers moved to their own page"));
+    if (!afterResponse(recheck)) void recheck().catch(() => undefined);
   }
   return { moved, dropped };
 }
@@ -349,7 +377,11 @@ export async function rehomeSearchFaqs(): Promise<{ moved: number; dropped: numb
 export async function setSearchFaqStatus(id: number, status: "live" | "removed") {
   const rows = (await db.execute(sql`UPDATE search_faqs SET status = ${status}, updated_at = now() WHERE id = ${id} RETURNING page`)) as unknown as { page: string }[];
   revalidateTag("search-faqs");
-  // The page's words changed: re-read it now (lib/pageWatch.ts), not on its tier's next sweep. Not awaited.
-  if (rows[0]?.page)
-    void import("@/lib/pageWatch").then((m) => m.checkPaths([rows[0].page], "search answer " + status)).catch(() => undefined);
+  // The page's words changed: re-read it (lib/pageWatch.ts) once this response has gone out — the cleared tag takes
+  // effect only then (lib/afterResponse.ts) — not on its tier's next sweep. Registered now, run after.
+  const page = rows[0]?.page?.split("#")[0];
+  if (page) {
+    const recheck = () => import("@/lib/pageWatch").then((m) => m.checkPaths([page], "search answer " + status));
+    if (!afterResponse(recheck)) void recheck().catch(() => undefined);
+  }
 }
