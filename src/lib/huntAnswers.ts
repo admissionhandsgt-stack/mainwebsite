@@ -447,18 +447,33 @@ async function college(c: College, q: string): Promise<Draft | null> {
       SELECT f.stipend_y1_inr AS y1, f.stipend_y2_inr AS y2, f.stipend_y3_inr AS y3, f.year
         FROM fees f WHERE f.institute_id = ${c.id} AND f.level = 'pg' AND f.stipend_y1_inr > 0 AND f.stipend_periodicity = 'per_month'
        ORDER BY f.year DESC NULLS LAST, f.stipend_y1_inr DESC LIMIT 1`),
+    // Each end of a range names its branch (one row is one seat — 2026-12-10: "JSS Mysore's PG fee starts at ₹10,000"
+    // was its pre-clinical management seats, while its clinical seats cost lakhs).
     db.execute(sql`
-      SELECT q.label AS quota, MIN(f.fee_inr)::int AS lo, MAX(f.fee_inr)::int AS hi, MAX(f.fee_label) AS label, f.fee_periodicity AS period
-        FROM fees f LEFT JOIN quotas q ON q.id = f.quota_id
-       WHERE f.institute_id = ${c.id} AND f.level = 'pg' AND f.fee_source IS NOT NULL AND f.fee_inr > 0
-         AND f.fee_periodicity IN ('per year', 'first year')
-       GROUP BY q.label, f.fee_periodicity ORDER BY MIN(f.fee_inr) LIMIT 4`),
+      WITH x AS (
+        SELECT q.label AS quota, co.name AS course, f.fee_inr AS fee, f.fee_label AS label, f.fee_periodicity AS period
+          FROM fees f LEFT JOIN quotas q ON q.id = f.quota_id LEFT JOIN courses co ON co.id = f.course_id
+         WHERE f.institute_id = ${c.id} AND f.level = 'pg' AND f.fee_source IS NOT NULL AND f.fee_inr > 0
+           AND f.fee_periodicity IN ('per year', 'first year')),
+      g AS (SELECT quota, period, MIN(fee)::int AS lo, MAX(fee)::int AS hi, MAX(label) AS label FROM x GROUP BY quota, period)
+      SELECT g.*,
+             (SELECT array_agg(DISTINCT x.course) FROM x WHERE x.quota IS NOT DISTINCT FROM g.quota AND x.period = g.period AND x.fee = g.lo) AS lo_courses,
+             (SELECT array_agg(DISTINCT x.course) FROM x WHERE x.quota IS NOT DISTINCT FROM g.quota AND x.period = g.period AND x.fee = g.hi) AS hi_courses
+        FROM g ORDER BY g.lo, (g.quota ILIKE '%service%'), g.quota LIMIT 4`),
     getCollegeSeatTerms(c.slug).catch(() => [] as SeatTerms[]),
     getOfficialCollegeStipend(c.slug).catch(() => null),
     c.state ? getOfficialStipendState(c.state).catch(() => null) : Promise.resolve(null),
   ]);
   const listedRow = (stipend as unknown as { y1: number; y2: number | null; y3: number | null }[])[0];
-  const f = fees as unknown as { quota: string | null; lo: number; hi: number; label: string | null; period: string }[];
+  const f = fees as unknown as {
+    quota: string | null; lo: number; hi: number; label: string | null; period: string;
+    lo_courses: string[] | null; hi_courses: string[] | null;
+  }[];
+  const branches = (list: string[] | null) => {
+    const l = (list ?? []).filter(Boolean).sort();
+    if (!l.length) return "";
+    return l.length <= 2 ? l.join(" and ") : `${l.slice(0, 2).join(", ")} and ${l.length - 2} more`;
+  };
   const per = (period: string) => (period === "first year" ? "in year 1" : "a year");
   const main = terms.find((t) => t.family === "state") ?? terms.find((t) => t.family === "aiq") ?? terms[0];
   const tStipend = main?.stipend?.[0] ? main.stipend : null;
@@ -500,12 +515,39 @@ async function college(c: College, q: string): Promise<Draft | null> {
     const [, y2, y3] = sy;
     points.push(`Stipend, year 1: ${inr(y1)} a month${y2 ? `; year 2: ${inr(y2)}` : ""}${y3 ? `; year 3: ${inr(y3)}` : ""} — ${stipendFrom}.`);
   }
-  for (const r of f) points.push(`${r.quota ?? "Fee"}: ${inr(r.lo)}${r.hi !== r.lo ? ` – ${inr(r.hi)} (by branch)` : ""} ${per(r.period)}${/tuition/i.test(r.label ?? "") ? ", tuition alone" : ""} — the college's 2026-27 notice.`);
+  for (const r of f) {
+    const lb = branches(r.lo_courses);
+    const hb = branches(r.hi_courses);
+    const range =
+      r.hi !== r.lo
+        ? `${inr(r.lo)}${lb ? ` (${lb})` : ""} to ${inr(r.hi)}${hb ? ` (${hb})` : ""}`
+        : `${inr(r.lo)}${lb && (r.lo_courses?.length ?? 0) <= 2 ? ` (${lb})` : ""}`;
+    points.push(`${r.quota ?? "Fee"}: ${range} ${per(r.period)}${/tuition/i.test(r.label ?? "") ? ", tuition alone" : ""} — the college's 2026-27 notice.`);
+  }
+  // The whole range, each end with its branch and seat: the cheapest seat and the dearest one.
+  const service = (r: { quota: string | null }) => /service/i.test(r.quota ?? "");
+  const top = f.reduce<(typeof f)[number] | null>(
+    (a, r) => (!a || r.hi > a.hi || (r.hi === a.hi && service(a) && !service(r)) ? r : a),
+    null,
+  );
+  const seat = (quota: string | null) => {
+    const w = quotaWords(quota ?? "state");
+    return `${/^[aeiou]|^nri\b/i.test(w) ? "an" : "a"} ${w} seat`;
+  };
+  const more = (list: string[] | null) => branches(list).replace(/and (\d+) more$/, (_, n) => `and ${n} more branch${n === "1" ? "" : "es"}`);
+  const lowEnd = f[0]
+    ? `${inr(f[0].lo)} ${per(f[0].period)}${branches(f[0].lo_courses) ? ` for ${more(f[0].lo_courses)}` : ""} on ${seat(f[0].quota)}`
+    : "";
+  const highEnd =
+    top && (top.hi !== f[0].lo || top !== f[0])
+      ? `${inr(top.hi)} ${per(top.period)}${branches(top.hi_courses) ? ` for ${more(top.hi_courses)}` : ""} on ${seat(top.quota)}`
+      : "";
+  const feeRange = highEnd ? `runs from ${lowEnd} to ${highEnd}` : `is ${lowEnd}`;
 
   const lead =
     (asksFee || !y1) && f.length
-      ? `At ${label}${c.state ? ` (${c.state})` : ""}, the 2026-27 PG fee starts at ${inr(f[0].lo)} ${per(f[0].period)} on a ${quotaWords(f[0].quota ?? "state")} seat${f.length > 1 ? `, and other quotas cost more` : ""}${y1 ? `; the stipend is ${inr(y1)} a month in the first year` : ""}.`
-      : `At ${label}${c.state ? ` (${c.state})` : ""}, a first-year ${nationalBoard && !own && !useState ? "DNB" : "MD/MS"} resident's stipend is ${inr(y1)} a month (${stipendFrom})${f.length ? `, and the 2026-27 fee starts at ${inr(f[0].lo)} ${per(f[0].period)}` : ""}.`;
+      ? `At ${label}${c.state ? ` (${c.state})` : ""}, the 2026-27 PG fee ${feeRange}${y1 ? `; the stipend is ${inr(y1)} a month in the first year` : ""}.`
+      : `At ${label}${c.state ? ` (${c.state})` : ""}, a first-year ${nationalBoard && !own && !useState ? "DNB" : "MD/MS"} resident's stipend is ${inr(y1)} a month (${stipendFrom})${f.length ? `, and the 2026-27 fee ${feeRange}` : ""}.`;
   const [compareState, officialBond] = await Promise.all([c.state ? getStateStipend(c.state).catch(() => null) : Promise.resolve(null), officialBondCheck(c)]);
   const listedBond = false; // the listing's bond is never quoted (2026-11-28)
   return {
