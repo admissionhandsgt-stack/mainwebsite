@@ -165,9 +165,9 @@ export default function DataHero({
               {cta && (
                 <Link
                   href={cta.href}
-                  className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary-strong px-6 py-3 text-[15px] font-bold text-primary-foreground shadow-glow transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary-strong px-6 py-3 text-center text-[15px] font-bold text-primary-foreground shadow-glow [text-wrap:balance] sm:w-auto sm:rounded-full transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                 >
-                  <Search className="h-4 w-4" aria-hidden="true" /> {cta.label}
+                  <Search className="h-4 w-4 shrink-0" aria-hidden="true" /> {cta.label}
                 </Link>
               )}
               {telegram && (

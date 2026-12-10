@@ -340,7 +340,7 @@ export default async function StateFeesPage(props: { params: Promise<{ state: st
             <div className="mt-6 lg:columns-2 [&>div]:break-inside-avoid">
               {m.cities.map((city) => (
                 <div key={city.city} className="mb-4 rounded-2xl border border-border bg-card px-5 py-4">
-                  <h3 className="font-heading font-bold text-foreground">
+                  <h3 className="text-base leading-snug font-heading font-bold text-foreground">
                     {cityLink(city.city) ? (
                       <Link href={cityLink(city.city)!} className="hover:text-primary hover:underline">
                         PG fees in {city.city}

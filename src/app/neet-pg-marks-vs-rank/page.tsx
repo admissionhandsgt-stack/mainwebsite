@@ -301,7 +301,7 @@ export default async function NeetPgMarksVsRankPage() {
           <div className="mt-5 gap-6 lg:columns-2 [&>div]:mb-6 [&>div]:break-inside-avoid">
             {[cur, prev].filter((t): t is ScoreTable => t != null).map((t) => (
               <div key={t.year} className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-                <h3 className="border-b border-border bg-surface-1 px-4 py-3 font-semibold text-foreground">
+                <h3 className="text-base leading-snug border-b border-border bg-surface-1 px-4 py-3 font-semibold text-foreground">
                   NEET PG {t.year} · out of {t.outOf}
                 </h3>
                 <table className="dt w-full text-left text-sm">

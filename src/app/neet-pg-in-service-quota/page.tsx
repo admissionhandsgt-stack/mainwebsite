@@ -14,6 +14,7 @@ import SectionHead from "@/components/ui/SectionHead";
 import OpenOnHash from "@/components/ui/OpenOnHash";
 import DataPageCounsel from "@/components/lead/DataPageCounsel";
 import { FaqList } from "@/components/counsel/CounselBlocks";
+import { displayName } from "@/lib/collegeName";
 
 /**
  * "In service quota in NEET PG <state>" (2026-11-12, the journey study — ten states searched by name): every state whose
@@ -158,10 +159,10 @@ export default async function InServicePage() {
                           <li key={x.name}>
                             {x.slug ? (
                               <Link href={`/md-ms-india/colleges/${x.slug}`} className="text-foreground hover:text-primary hover:underline">
-                                {x.name}
+                                {displayName(x.name)}
                               </Link>
                             ) : (
-                              x.name
+                              displayName(x.name)
                             )}
                           </li>
                         ))}

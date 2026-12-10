@@ -115,10 +115,10 @@ export default async function PgStatesIndex() {
           {[...states]
             .sort((a, b) => b.mdms - a.mdms || b.colleges - a.colleges)
             .map((s) => (
-              <li key={s.slug}>
+              <li key={s.slug} className="flex">
                 <Link
                   href={`${PATH}/${s.slug}`}
-                  className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-[0_12px_28px_-16px_rgb(8_145_178/0.55)]"
+                  className="group flex w-full items-center gap-4 rounded-2xl border border-border bg-card p-4 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-[0_12px_28px_-16px_rgb(8_145_178/0.55)]"
                 >
                   <span
                     className="font-heading inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-500 to-teal-500 text-[13px] font-extrabold text-white"
@@ -137,9 +137,14 @@ export default async function PgStatesIndex() {
                       PG in {s.name}
                     </span>
                     <span className="tnum mt-0.5 block text-[12.5px] text-muted-foreground">
-                      {s.mdms} MD/MS colleges{s.dnb ? ` · ${s.dnb} DNB hospitals` : ""}
-                      {stipendOf.get(s.name) ? ` · ₹${stipendOf.get(s.name)!.toLocaleString("en-IN")}/month stipend` : ""}
+                      {s.mdms} MD/MS college{s.mdms === 1 ? "" : "s"}
+                      {s.dnb ? ` · ${s.dnb} DNB hospital${s.dnb === 1 ? "" : "s"}` : ""}
                     </span>
+                    {stipendOf.get(s.name) ? (
+                      <span className="tnum block text-[12.5px] text-muted-foreground">
+                        ₹{stipendOf.get(s.name)!.toLocaleString("en-IN")}/month stipend
+                      </span>
+                    ) : null}
                   </span>
                   <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
                 </Link>

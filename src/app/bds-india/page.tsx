@@ -16,6 +16,7 @@ import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
 import SectionHead from "@/components/ui/SectionHead";
 import OpenOnHash from "@/components/ui/OpenOnHash";
 import { ChevronDown, MapPin } from "lucide-react";
+import { displayName } from "@/lib/collegeName";
 
 const stateSlug = (s: string) => s.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 /**
@@ -206,7 +207,7 @@ export default async function BdsPage() {
                         href={`/mbbs-india/colleges/${c.slug}`}
                         className="flex h-full flex-col rounded-xl border border-border bg-card px-3 py-2 text-sm transition-colors hover:border-primary"
                       >
-                        <span className="font-medium text-foreground">{c.name}</span>
+                        <span className="font-medium text-foreground">{displayName(c.name)}</span>
                         {c.established && <span className="text-[12px] text-muted-foreground">Est. {c.established}</span>}
                       </Link>
                     </li>

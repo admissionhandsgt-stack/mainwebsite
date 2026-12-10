@@ -216,11 +216,11 @@ export default async function NeetPgKaisePage() {
         </div>
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-border bg-card p-5">
-            <h3 className="font-heading font-bold text-foreground">Freeze</h3>
+            <h3 className="text-base leading-snug font-heading font-bold text-foreground">Freeze</h3>
             <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">{c.freeze}</p>
           </div>
           <div className="rounded-2xl border border-border bg-card p-5">
-            <h3 className="font-heading font-bold text-foreground">Float</h3>
+            <h3 className="text-base leading-snug font-heading font-bold text-foreground">Float</h3>
             <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">{c.float}</p>
           </div>
         </div>

@@ -292,7 +292,7 @@ export default async function NeetPgCutoffPage(props: Props) {
         <div className="mt-5 grid gap-5 lg:grid-cols-3">
           {quals.map((n) => (
             <div key={n.label} className="rounded-2xl border border-border bg-card p-5">
-              <h3 className="font-semibold text-foreground">{n.label}</h3>
+              <h3 className="text-base leading-snug font-semibold text-foreground">{n.label}</h3>
               <p className="text-[12px] text-muted-foreground">
                 Notified {n.date} · score out of {n.outOf}
               </p>

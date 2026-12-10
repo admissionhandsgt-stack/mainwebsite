@@ -7,6 +7,7 @@
 import { unstable_cache } from "next/cache";
 import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
+import { displayName } from "@/lib/collegeName";
 
 export interface SeatIncrease {
   year: number;
@@ -73,8 +74,12 @@ export const getSeatIncrease = unstable_cache(
         total: base + added,
         byMatrix: m,
         byBranch: branch as unknown as SeatIncrease["byBranch"],
-        byState: state as unknown as SeatIncrease["byState"],
-        byCollege: college as unknown as SeatIncrease["byCollege"],
+        byState: (state as unknown as SeatIncrease["byState"]).map((x) => ({ ...x, state: displayName(x.state) })),
+        byCollege: (college as unknown as SeatIncrease["byCollege"]).map((x) => ({
+          ...x,
+          name: displayName(x.name),
+          state: x.state ? displayName(x.state) : x.state,
+        })),
         notices: (notices as unknown as { title: string; url: string; on: string }[]).map((x) => ({
           ...x,
           title: x.title.replace(/^MCC PG Medical \d{4} - /, ""),
@@ -86,6 +91,6 @@ export const getSeatIncrease = unstable_cache(
       return null;
     }
   },
-  ["seat-increase-v1"],
+  ["seat-increase-v2"],
   { revalidate: 3600, tags: ["mcc", "nmc"] },
 );

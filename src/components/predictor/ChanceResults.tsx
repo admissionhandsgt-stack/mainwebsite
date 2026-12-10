@@ -45,20 +45,17 @@ function CollegeCard({ c, base }: { c: CollegeOptionView; base: string }) {
         </Link>
         <Badge band={c.best} />
       </div>
-      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-muted-foreground">
+      {/* One fixed layout for every card: place and type on one line, the fee in the footer — a fee that sat
+          inline wrapped onto its own line in some cards and not others, so the chips sat at different heights. */}
+      <p className="mt-1.5 flex items-center gap-x-3 text-[12.5px] text-muted-foreground">
         {c.state && (
-          <span className="inline-flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> {c.state}
+          <span className="inline-flex min-w-0 items-center gap-1">
+            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> <span className="truncate">{c.state}</span>
           </span>
         )}
         {c.ownership && OWNERSHIP[c.ownership] && (
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex shrink-0 items-center gap-1">
             <Building2 className="h-3.5 w-3.5" aria-hidden="true" /> {OWNERSHIP[c.ownership]}
-          </span>
-        )}
-        {c.fee && (
-          <span className="tnum inline-flex items-center gap-1">
-            <Wallet className="h-3.5 w-3.5" aria-hidden="true" /> {c.fee}
           </span>
         )}
       </p>
@@ -79,9 +76,18 @@ function CollegeCard({ c, base }: { c: CollegeOptionView; base: string }) {
           )}
         </ul>
       )}
-      <p className="mt-auto pt-3 text-[12px] text-muted-foreground">
-        {inr(c.options)} seat option{c.options === 1 ? "" : "s"} for you here
-      </p>
+      <div className="mt-auto pt-3">
+      <div className="flex items-center justify-between gap-3 border-t border-border/70 pt-3 text-[12px] text-muted-foreground">
+        <span>
+          {inr(c.options)} seat option{c.options === 1 ? "" : "s"} for you here
+        </span>
+        {c.fee && (
+          <span className="tnum inline-flex shrink-0 items-center gap-1 font-semibold text-foreground">
+            <Wallet className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" /> {c.fee}
+          </span>
+        )}
+      </div>
+      </div>
     </li>
   );
 }

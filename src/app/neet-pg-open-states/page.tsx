@@ -14,6 +14,7 @@ import SectionHead from "@/components/ui/SectionHead";
 import OpenOnHash from "@/components/ui/OpenOnHash";
 import DataPageEnd from "@/components/lead/DataPageEnd";
 import { FaqList } from "@/components/counsel/CounselBlocks";
+import { displayName } from "@/lib/collegeName";
 
 /**
  * "Open states for NEET PG counselling" (2026-11-12, the journey study): the states whose own counselling opened some of
@@ -170,10 +171,10 @@ export default async function OpenStatesPage() {
                         <li key={x.name}>
                           {x.slug ? (
                             <Link href={`/md-ms-india/colleges/${x.slug}`} className="text-foreground underline-offset-2 hover:text-primary hover:underline">
-                              {x.name}
+                              {displayName(x.name)}
                             </Link>
                           ) : (
-                            x.name
+                            displayName(x.name)
                           )}
                         </li>
                       ))}

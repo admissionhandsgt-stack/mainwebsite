@@ -122,7 +122,7 @@ export default async function NeetSsCutoffPage() {
         <div className="space-y-10">
           {[...groups.entries()].map(([grp, list]) => (
             <div key={grp}>
-              <h2 className="font-heading text-xl font-bold tracking-tight text-foreground md:text-2xl">{grp}</h2>
+              <h2 className="font-heading text-xl font-bold tracking-tight text-foreground md:text-2xl">{grp.replace(/ (And|Of) /g, (m) => m.toLowerCase())}</h2>
               <div className="mt-3 overflow-x-auto rounded-2xl border border-border bg-card">
                 <table className="w-full min-w-[620px] text-left text-sm">
                   <thead className="border-b border-border bg-surface-1 text-[12px] uppercase tracking-wide text-muted-foreground">

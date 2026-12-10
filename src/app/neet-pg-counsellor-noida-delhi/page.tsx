@@ -213,7 +213,11 @@ export default async function NcrCounsellor() {
               {p.photo ? (
                 // eslint-disable-next-line @next/next/no-img-element -- a static file in public/card, already sized
                 <img src={`/card/${p.photo}`} alt={p.name} width={64} height={64} loading="lazy" className="h-16 w-16 shrink-0 rounded-full object-cover" />
-              ) : null}
+              ) : (
+                <span aria-hidden="true" className="font-heading inline-flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gradient-brand text-[18px] font-extrabold text-white">
+                  {p.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase()}
+                </span>
+              )}
               <div className="min-w-0">
                 <p className="font-heading font-bold text-foreground">{p.name}</p>
                 <p className="text-[13.5px] text-muted-foreground">{p.title}</p>

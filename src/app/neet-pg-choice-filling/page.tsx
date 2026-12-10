@@ -240,13 +240,13 @@ export default async function ChoiceFillingPage() {
             <SectionHead icon="route" eyebrow="New in 2026" title="Freeze or Float" />
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl border border-border bg-card p-5">
-                <h3 className="font-heading font-bold text-foreground">Freeze</h3>
+                <h3 className="text-base leading-snug font-heading font-bold text-foreground">Freeze</h3>
                 <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">
                   You keep the seat and want no upgrade. You join it in person at the allotted college, and to leave it you resign there.
                 </p>
               </div>
               <div className="rounded-2xl border border-border bg-card p-5">
-                <h3 className="font-heading font-bold text-foreground">Float</h3>
+                <h3 className="text-base leading-snug font-heading font-bold text-foreground">Float</h3>
                 <p className="mt-2 text-[14.5px] leading-relaxed text-muted-foreground">
                   You want a better seat. The college verifies your documents online and you say yes to an upgrade online — no visit. The
                   willingness can be given only once. You resign online too.

@@ -1220,7 +1220,7 @@ export default function CollegesPageClient({
               <div className="flex flex-row sm:flex-col lg:flex-row gap-3 shrink-0 w-full sm:w-auto">
                 <button
                   onClick={CTA.call}
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs rounded-xl shadow-lg shadow-cyan-900/20 active:scale-95 transition-all"
+                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 whitespace-nowrap px-4 py-3.5 bg-primary-strong hover:bg-primary-strong/90 text-primary-foreground font-bold text-xs rounded-xl shadow-lg shadow-cyan-900/20 active:scale-95 transition-all"
                 >
                   <Phone className="w-4 h-4" /> Book Free Call
                 </button>

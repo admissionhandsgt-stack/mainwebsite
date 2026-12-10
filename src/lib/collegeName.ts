@@ -173,3 +173,16 @@ export function collegeName(raw: string): CollegeName {
 export function isDnbOnly(courses: string[]): boolean {
   return courses.length > 0 && courses.every((c) => /^(DNB|DrNB|FNB|Diploma|PG Diploma)\b/i.test(c.trim()));
 }
+
+/**
+ * A name as a list shows it (2026-12-10 visual pass): tidied, an MCC/NBEMS number code in brackets dropped
+ * ("…, Pondicherry(905837)", "… 110089 (700675)"), and "And" / "Of" / "The" inside a name in lower case
+ * ("Jammu And Kashmir", "Medical College And Hospital"). Nothing else is removed — the PIN of a DNB entry stays.
+ */
+export function displayName(raw: string): string {
+  return tidyName(raw ?? "")
+    .replace(/\s*\(\d{5,}\)/g, "")
+    .replace(/(\S) (And|Of|The|For|In) (?=\S)/g, (_m, a: string, w: string) => `${a} ${w.toLowerCase()} `)
+    .replace(/\s+,/g, ",")
+    .trim();
+}

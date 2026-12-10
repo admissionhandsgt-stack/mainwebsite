@@ -14,6 +14,7 @@ import { fitTitle, fitDescription } from "@/lib/seoTitle";
 import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
 import { approxFee } from "@/lib/chance";
 import { getNriColleges, NRI_STREAMS, type NriStream } from "@/lib/nriColleges";
+import { displayName } from "@/lib/collegeName";
 
 /**
  * Colleges with NRI seats, from the counselling results (rebuilt 2026-10-18).
@@ -312,7 +313,7 @@ export default async function NriCollegesPage(props: Props) {
                           className="group flex h-full flex-col rounded-2xl border border-border bg-card p-3.5 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lift sm:p-4"
                         >
                           <span className="font-heading text-[15px] font-bold leading-snug text-foreground group-hover:text-primary-strong">
-                            {c.name}
+                            {displayName(c.name)}
                           </span>
                           <span className="mt-2.5 flex flex-wrap gap-1.5">
                             {c.ownership && (

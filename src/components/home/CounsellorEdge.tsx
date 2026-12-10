@@ -115,13 +115,13 @@ export default async function CounsellorEdge({ compact = false }: { compact?: bo
         href={waHref}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-6 text-[15px] font-bold text-accent-foreground shadow-[0_8px_24px_rgba(37,211,102,0.3)] hover:bg-accent/90"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-accent px-6 py-2.5 text-center text-[15px] font-bold [text-wrap:balance] sm:w-auto text-accent-foreground shadow-[0_8px_24px_rgba(37,211,102,0.3)] hover:bg-accent/90"
       >
-        <WhatsAppIcon className="h-5 w-5" /> Get my personal counselling roadmap
+        <WhatsAppIcon className="h-5 w-5 shrink-0" /> Get my personal counselling roadmap
       </a>
       <Link
         href="/neet-college-predictor"
-        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 text-[15px] font-bold text-foreground hover:border-primary/40"
+        className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 text-[15px] font-bold text-foreground hover:border-primary/40 sm:w-auto"
       >
         Check my chances first <ArrowRight className="h-4 w-4" aria-hidden="true" />
       </Link>

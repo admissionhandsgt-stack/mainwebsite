@@ -31,14 +31,14 @@ export default function CounsellorFaces({
 
   if (withNames) {
     return (
-      <ul className="grid gap-2.5 sm:grid-cols-2">
+      <ul className="grid auto-rows-fr gap-2.5 sm:grid-cols-2">
         {list.map((c) => (
-          <li key={c.slug}>
+          <li key={c.slug} className="flex">
             <a
               href={`/${c.slug}`}
               target="_blank"
               rel="noopener"
-              className={`flex items-center gap-3 rounded-2xl border p-2.5 pr-3 transition-colors ${
+              className={`flex w-full items-center gap-3 rounded-2xl border p-2.5 pr-3 transition-colors ${
                 tone === "dark"
                   ? "border-white/10 bg-white/[0.06] hover:border-cyan-300/40"
                   : "border-border bg-card hover:border-primary/40"

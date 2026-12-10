@@ -512,7 +512,7 @@ export default async function LowScoreClinicalPage() {
               {steps.map(([t, d], i) => (
                 <li key={t} className="rounded-2xl border border-border bg-card p-5">
                   <span className="tnum flex h-9 w-9 items-center justify-center rounded-full bg-primary-strong font-bold text-primary-foreground">{i + 1}</span>
-                  <h3 className="mt-3 font-semibold text-foreground">{t}</h3>
+                  <h3 className="text-base leading-snug mt-3 font-semibold text-foreground">{t}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
                 </li>
               ))}
@@ -698,7 +698,7 @@ export default async function LowScoreClinicalPage() {
                 const dn = p.cut(r, p.year, "dnb");
                 return (
                   <article key={r.branch} id={r.slug ? `lowest-${r.slug}` : undefined} className="scroll-mt-28 rounded-2xl border border-border bg-card p-4">
-                    <h3 className="font-semibold text-foreground">
+                    <h3 className="font-heading text-[15.5px] font-bold leading-snug text-foreground">
                       {r.slug ? (
                         <Link href={`/md-ms-india/branches/${r.slug}`} className="hover:underline">
                           Lowest NEET PG rank for {degree(r)}
@@ -726,7 +726,7 @@ export default async function LowScoreClinicalPage() {
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             {routes.map(([t, d]) => (
               <div key={t} className="rounded-2xl border border-border bg-card p-5">
-                <h3 className="font-semibold text-foreground">{t}</h3>
+                <h3 className="text-base leading-snug font-semibold text-foreground">{t}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
               </div>
             ))}

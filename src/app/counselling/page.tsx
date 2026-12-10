@@ -87,10 +87,10 @@ export default async function CounsellingHub() {
             <SectionHead icon="branch" title={c.pg_title} />
             <ul className="mt-5 grid gap-2 sm:grid-cols-2">
               {pg.map((s) => (
-                <li key={s.slug}>
+                <li key={s.slug} className="flex">
                   <Link
                     href={`/counselling/neet-pg/${s.slug}`}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-sm transition-colors hover:border-primary"
+                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-sm transition-colors hover:border-primary"
                   >
                     <span className="font-medium text-foreground">{s.name}</span>
                     <span className="tnum shrink-0 text-[12px] text-muted-foreground">{n(s.mdms)} MD/MS colleges</span>
@@ -103,10 +103,10 @@ export default async function CounsellingHub() {
             <SectionHead icon="college" title={c.ug_title} />
             <ul className="mt-5 grid gap-2 sm:grid-cols-2">
               {ug.map((s) => (
-                <li key={s.slug}>
+                <li key={s.slug} className="flex">
                   <Link
                     href={`/counselling/mbbs/${s.slug}`}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-sm transition-colors hover:border-primary"
+                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-card px-3 py-2.5 text-sm transition-colors hover:border-primary"
                   >
                     <span className="font-medium text-foreground">{s.name}</span>
                     <span className="tnum shrink-0 text-[12px] text-muted-foreground">{n(s.seats)} MBBS seats</span>

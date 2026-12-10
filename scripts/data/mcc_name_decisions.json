@@ -292,6 +292,7 @@
     { "pattern": "GMERSMEDICALCOLLEGEANDGENERALHOSPITALFORMERLYKNOWASGENERALHOSPITALRAJVANTPALACEROADNEARRAJENDRAHIGHSCHOOLRAJPIPLADISTNARMADAGUJARAT", "kind": "dnb", "id": 1777, "note": "DNB hospital 2026-11-28-dnb: GMERS Medical College and General Hospital, Rajpipla, Narmada, Gujarat-393145 (Prev. General Hospital, Rajpipla) (MCC's 2026 matrix name)" },
     { "pattern": "RUBYEYEHOSPITALSUSRUTANAGARGOVINDABIHARMGROADBERHAMPURORISSA", "kind": "dnb", "id": 1790, "note": "DNB hospital 2026-11-28-dnb: Ruby Eye Hospital, Berhampur, Odisha-760001 (MCC's 2026 matrix name)" },
     { "pattern": "DRANJIREDDYSUPERSPECIALITIESHOSPITALBARAMPETSTLANESATTENAPALLIROADNARASARAOPETANDHRAPRADESHANDHRAPRADESH", "kind": "dnb", "id": 1867, "note": "DNB hospital 2026-11-28-dnb: Dr Anji Reddy Super Speciality Hospital, Sattenapalli Road, Guntur, Andhra Pradesh-500601 (MCC's 2026 matrix name)" },
-    { "pattern": "DISTRICTHOSPITALTARNTARANTARNTARANPUNJAB", "kind": "dnb", "id": 2043, "note": "DNB hospital 2026-11-28-dnb: District Hospital, Tarn Taran, Punjab-143401 (MCC's 2026 matrix name)" }
+    { "pattern": "DISTRICTHOSPITALTARNTARANTARNTARANPUNJAB", "kind": "dnb", "id": 2043, "note": "DNB hospital 2026-11-28-dnb: District Hospital, Tarn Taran, Punjab-143401 (MCC's 2026 matrix name)" },
+    { "pattern": "SRIVENKATESWARAAMEDICALCOLLEGEHOSPITALRESEARCHCENTREPONDICHERRY", "kind": "mdms", "id": 2036, "note": "2026-12-10: MCC's 2026 Deemed matrix prints it with its code (905837); it had been left unmatched" }
   ]
 }
