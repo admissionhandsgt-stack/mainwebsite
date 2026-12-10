@@ -262,7 +262,7 @@ export default function KnowUsClient({ backgroundImageUrl, credit, promise }: Kn
             viewport={{ once: true }}
             className="text-center mb-8"
           >
-            <div className="inline-block px-3 py-1 mb-3 text-[11px] font-black tracking-widest text-emerald-600 dark:text-emerald-400 uppercase bg-emerald-50 dark:bg-emerald-950/40 rounded-full">
+            <div className="inline-block px-3 py-1 mb-3 text-[11px] font-black tracking-widest text-emerald-700 dark:text-emerald-400 uppercase bg-emerald-50 dark:bg-emerald-950/40 rounded-full">
               THE ADMISSION HANDS EDGE
             </div>
             <h2 className="text-2xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight mb-3">
@@ -480,7 +480,7 @@ export default function KnowUsClient({ backgroundImageUrl, credit, promise }: Kn
                     <Phone className="h-4 w-4" />
                   </div>
                   <div>
-                    <h4 className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Phone</h4>
+                    <h4 className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Phone</h4>
                     <a href={`tel:${CONTACT_INFO.phone}`} className="inline-flex min-h-11 items-center text-xs md:text-sm font-black text-slate-800 dark:text-slate-200 hover:text-primary-strong dark:hover:text-cyan-400 transition-colors">
                       {CONTACT_INFO.phone}
                     </a>
@@ -492,7 +492,7 @@ export default function KnowUsClient({ backgroundImageUrl, credit, promise }: Kn
                     <Mail className="h-4 w-4" />
                   </div>
                   <div>
-                    <h4 className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Email</h4>
+                    <h4 className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Email</h4>
                     <a href={`mailto:${CONTACT_INFO.email}`} className="inline-flex min-h-11 items-center text-xs md:text-sm font-black text-slate-800 dark:text-slate-200 hover:text-primary-strong dark:hover:text-cyan-400 transition-colors">
                       {CONTACT_INFO.email}
                     </a>
@@ -504,7 +504,7 @@ export default function KnowUsClient({ backgroundImageUrl, credit, promise }: Kn
                     <MapPin className="h-4 w-4" />
                   </div>
                   <div>
-                    <h4 className="text-[11px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Address</h4>
+                    <h4 className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Address</h4>
                     <p className="text-xs text-slate-700 dark:text-slate-300 font-medium leading-relaxed">
                       {CONTACT_INFO.address}
                     </p>
@@ -514,7 +514,7 @@ export default function KnowUsClient({ backgroundImageUrl, credit, promise }: Kn
               
               <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row gap-2 justify-between">
                 <div>
-                  <h4 className="text-[11.5px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">Office Hours</h4>
+                  <h4 className="text-[11.5px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Office Hours</h4>
                   <p className="text-xs text-slate-700 dark:text-slate-300 font-semibold mt-0.5">Mon - Sun: 10:00 AM - 10:00 PM</p>
                 </div>
                 <div className="flex items-end gap-2 mt-2 sm:mt-0">

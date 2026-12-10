@@ -461,7 +461,7 @@ export default function CollegesPageClient({
             {/* 3 columns of insights inside the card */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-100 dark:border-slate-800/60">
               <div className="p-3 bg-slate-50/50 dark:bg-slate-900/50 rounded-xl border border-slate-100/80 dark:border-slate-800/40">
-                <span className="text-[11.5px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider block mb-1">Counselling Merit</span>
+                <span className="text-[11.5px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider block mb-1">Counselling Merit</span>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
                   All admissions are strictly via MCC & State NEET Counselling. No direct management/capitation seats permitted.
                 </p>
@@ -663,8 +663,8 @@ export default function CollegesPageClient({
                               <span
                                 className={`shrink-0 text-[11.5px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${
                                   college.type === "govt"
-                                    ? "bg-emerald-50 dark:bg-emerald-400 text-emerald-600 dark:text-black border-emerald-200 dark:border-emerald-400"
-                                    : "bg-teal-50 dark:bg-teal-400 text-teal-600 dark:text-black border-teal-200 dark:border-teal-400"
+                                    ? "bg-emerald-50 dark:bg-emerald-400 text-emerald-700 dark:text-black border-emerald-200 dark:border-emerald-400"
+                                    : "bg-teal-50 dark:bg-teal-400 text-teal-700 dark:text-black border-teal-200 dark:border-teal-400"
                                 }`}
                               >
                                 {college.type === "govt" ? "Govt" : "Private"}
@@ -712,8 +712,8 @@ export default function CollegesPageClient({
                               <span
                                 className={`shrink-0 text-[11.5px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${
                                   college.type === "govt"
-                                    ? "bg-emerald-50 dark:bg-emerald-400 text-emerald-600 dark:text-black border-emerald-200 dark:border-emerald-400"
-                                    : "bg-teal-50 dark:bg-teal-400 text-teal-600 dark:text-black border-teal-200 dark:border-teal-400"
+                                    ? "bg-emerald-50 dark:bg-emerald-400 text-emerald-700 dark:text-black border-emerald-200 dark:border-emerald-400"
+                                    : "bg-teal-50 dark:bg-teal-400 text-teal-700 dark:text-black border-teal-200 dark:border-teal-400"
                                 }`}
                               >
                                 {college.type === "govt" ? "Govt" : "Pvt"}
@@ -877,7 +877,7 @@ export default function CollegesPageClient({
                 className={`flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold border-b-2 transition-all whitespace-nowrap ${
                   activeTab === tab.id
                     ? "border-cyan-600 text-primary-strong dark:border-cyan-400 dark:text-cyan-400"
-                    : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-zinc-300"
+                    : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-zinc-300"
                 }`}
               >
                 <tab.icon className="w-3.5 h-3.5" />
@@ -913,7 +913,7 @@ export default function CollegesPageClient({
                       },
                       {
                         title: "State Quota (85%)",
-                        color: "text-emerald-600 dark:text-emerald-400",
+                        color: "text-emerald-700 dark:text-emerald-400",
                         desc: "85% of government seats are reserved for domicile residents of the respective state, handled by local state counselling committees.",
                       },
                       {
