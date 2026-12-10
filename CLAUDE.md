@@ -3851,6 +3851,22 @@ Owner: "itne pending task complete karo" (Meta's Conversions API token comes lat
   kept only when they are of the kind asked (a stipend ₹20,000–₹2.5 lakh, a bond in years or ₹10,000+…). Same day: MCC
   extended the reopened resignation to 6 PM of 7 Dec — the round rules (`resign7Dec`) and Round 3's hold
   (`scripts/sql/pg_schedule_round3_hold_extended_2026_12_08.mjs`) say so.
+  **Second measurement and sixth audit, 2026-12-10** (owner: "bot kya kar raha hai kuch kam ka hai ya nahi?";
+  `scripts/tmp/faq_effect_1210.mjs`: the 169 answers placed 17–30 Nov, 3–16 Nov against 1–8 Dec). Answered searches that
+  sat at #3–20 moved #7.66 → #6.50 (median −1.09; 50 better, 21 worse), impressions +16%, clicks 0.4 → 1.3 a day; the
+  control (11,790 unanswered searches, same band and families) moved #7.49 → #7.31 (median −0.30), impressions −24%.
+  The same gap as November's measurement: about a position and two to three times the clicks on the searches it
+  answers — small in absolute clicks. Builders that work: `college` (#7.6 → 6.0), `branch` (#6.9 → 5.0), `ss-seats`;
+  `college-round` and `college-cut` did not move. Of the 9 answers placed on 9–10 Dec, 3 were wrong and were switched off
+  (rows 660–662): "jss mysore medical college fees" on the government Mysore Medical College (`collegeByPhrase` dropped
+  "jss" and matched the shorter name — a word left off the front must now be in the college's name or state); "neet cut
+  off 2026" on /neet-pg-cutoff answered with Telangana's NEET UG list (`wrongExam` in lib/officialAnswer.ts: a NEET UG /
+  MBBS / BDS answer needs a search that names it and a page of that family); "neet pg counselling registration" answered
+  with MCC's "Round 3 registration extended up to 01.12.2026" a week after the date (`pastDeadline`: an answer about a
+  window whose dates have all passed is not shown). Both checks run when an answer is made and on render. Check every
+  official answer with `scripts/tmp/harness/official_check_1210.ts`, every data answer with `answer_regress_1210.ts`.
+  The research log's own summaries (the Telegram review) carry the same kind of slip — "Round 3 result date confirmed 4
+  December", "registration opens 15 January 2026" — they are leads, never published; read them as such.
   **Every answer moves its page's date within minutes, and the pool is worked through (same day, owner: "website mai
   add hota rahe auto verify hone ke bad and keywords target hote rahe plus date and time update hota rahe … google
   recrawls every page").** Two faults found. (1) **A re-check inside the request that changed the page read the old

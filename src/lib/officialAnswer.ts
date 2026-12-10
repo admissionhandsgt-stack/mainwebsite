@@ -78,6 +78,46 @@ export function wrongYear(question: string, answer: string, now = new Date()): b
   return Math.max(...said) < counselling;
 }
 
+/** Every date an answer prints, as YYYY-MM-DD: "01.12.2026", "1 December 2026", "December 1, 2026". */
+function datesIn(s: string): string[] {
+  const out: string[] = [];
+  const MON = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+  const pad = (n: number) => String(n).padStart(2, "0");
+  for (const m of s.matchAll(/\b(\d{1,2})[./-](\d{1,2})[./-](20\d\d)\b/g)) out.push(`${m[3]}-${pad(+m[2])}-${pad(+m[1])}`);
+  for (const m of s.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?\s+(20\d\d)\b/gi))
+    out.push(`${m[3]}-${pad(MON.indexOf(m[2].toLowerCase()) + 1)}-${pad(+m[1])}`);
+  for (const m of s.matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d\d)\b/gi))
+    out.push(`${m[3]}-${pad(MON.indexOf(m[1].toLowerCase()) + 1)}-${pad(+m[2])}`);
+  return out;
+}
+
+/**
+ * A deadline that has passed (2026-12-10): "neet pg counselling registration" was answered on 9 Dec with MCC's notice
+ * that Round 3 registration was extended "upto 04:00 PM of 01.12.2026" — true on the 1st, misleading a week later. An
+ * answer that speaks of a window (extended, up to, till, last date, open, available) and whose dates have all passed is
+ * not shown.
+ */
+export function pastDeadline(answer: string, now = new Date()): boolean {
+  if (!/\b(extended|extension|up ?to|till|until|last date|deadline|closes?|closing|opens?|available|reopen\w*|window|schedule)\b/i.test(answer)) return false;
+  const dates = datesIn(answer);
+  if (!dates.length) return false;
+  const today = now.toLocaleString("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).slice(0, 10);
+  return dates.every((d) => d < today);
+}
+
+const UG_WORDS = /\b(neet[ -]?ug|ug medical|mbbs|bds|undergraduate)\b/i;
+/**
+ * An answer about the other exam (2026-12-10): "neet cut off 2026" sat on /neet-pg-cutoff answered with Telangana's NEET
+ * UG qualified list. An answer about NEET UG / MBBS / BDS goes only to a search that names one of them, and never to a
+ * page outside the MBBS / NEET UG / BDS family.
+ */
+export function wrongExam(question: string, answer: string, path?: string): boolean {
+  const ugAnswer = UG_WORDS.test(answer) && !/\bneet[ -]?pg\b|\bmd\/ms\b|\bpost ?graduate\b/i.test(answer);
+  if (!ugAnswer) return false;
+  if (!UG_WORDS.test(question)) return true;
+  return !!path && !/^\/(mbbs-india|neet-ug|bds-india|counselling\/mbbs|ayush)/.test(path);
+}
+
 const SCHEMA = {
   type: "OBJECT",
   properties: {
@@ -126,6 +166,6 @@ export async function officialAnswer(question: string): Promise<OfficialAnswer |
   const text = flat(doc.raw ?? doc.content);
   if (figures(all).some((f) => !text.includes(f))) return null;
   if (FORBIDDEN.test(all) || COLLEGE_RANK.test(all)) return null;
-  if (wrongYear(question, all)) return null;
+  if (wrongYear(question, all) || wrongExam(question, all) || pastDeadline(all)) return null;
   return { lead, points, sourceUrl: doc.url, sourceTitle: doc.title.trim() || host(doc.url), asOf: out.as_of?.trim() || null };
 }

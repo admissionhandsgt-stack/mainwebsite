@@ -19,7 +19,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { draftFor, type Draft } from "@/lib/huntAnswers";
 import { getPgStates } from "@/lib/pgStateQueries";
-import { officialAnswer, wrongYear } from "@/lib/officialAnswer";
+import { officialAnswer, pastDeadline, wrongExam, wrongYear } from "@/lib/officialAnswer";
 import { branchWord } from "@/lib/huntBranch";
 
 /** An official page's answer is shown this many days after it was checked, then the hourly run checks it again. */
@@ -108,10 +108,15 @@ function belongsElsewhere(page: string, d: Draft): boolean {
   if (!SPECIFIC.test(target) || target === page) return false;
   // A state's stipend, bond and fee pages are each the page for their own money: "karnataka pg bond" sat on Karnataka's
   // stipend page as well as its bond page (2026-11-28).
+  // A college page is the page for its own college and level: "jalpaiguri medical college cut off 2026" had sat on the
+  // MD/MS page while its builder answered with the MBBS page's bands (2026-12-10). Such a row is hidden where it sits and
+  // moved by `rehomeSearchFaqs`.
+  if (collegePage(page) && collegePage(target)) return true;
   if (SPECIFIC.test(page)) return moneyOf(page) !== null && moneyOf(target) !== null && moneyOf(page) !== moneyOf(target);
   return !(d.kind === "authority" && lastPart(page) === lastPart(target));
 }
 const moneyOf = (p: string) => /^\/md-ms-india\/(stipend|bond|fees)\//.exec(p)?.[1] ?? null;
+const collegePage = (p: string) => /^\/(md-ms-india|mbbs-india)\/colleges\/[^/]+$/.test(p);
 function pageFits(page: string, d: Draft, q: string): boolean {
   if (!SPECIFIC.test(page)) return true; // a hub (cutoff, marks vs rank, a round page) takes any of its searches
   if (belongsElsewhere(page, d)) return false;
@@ -281,7 +286,8 @@ export async function getSearchFaqs(path: string | null): Promise<SearchFaq[]> {
       if (x.kind === "official") {
         if (!x.answer?.lead || !x.source_url) return null;
         // Placed before the year check existed: an answer about another year than the search stays off the page.
-        if (wrongYear(x.question, [x.answer.lead, ...(x.answer.points ?? [])].join(" "))) return null;
+        const said = [x.answer.lead, ...(x.answer.points ?? [])].join(" ");
+        if (wrongYear(x.question, said) || wrongExam(x.question, said, path) || pastDeadline(said)) return null;
         return {
           id: x.id,
           question: x.question,
@@ -343,7 +349,7 @@ export async function rehomeSearchFaqs(): Promise<{ moved: number; dropped: numb
   const touched = new Set<string>();
   for (const r of rows) {
     const page = r.page.split("#")[0];
-    if (SPECIFIC.test(page) && !moneyOf(page)) continue;
+    if (SPECIFIC.test(page) && !moneyOf(page) && !collegePage(page)) continue;
     const d = await draftFor(r.question).catch(() => null);
     if (!d || !belongsElsewhere(page, d)) continue;
     const target = d.page.split("#")[0];

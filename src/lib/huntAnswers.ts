@@ -261,14 +261,14 @@ async function collegeByPhrase(q: string, states: PgState[] = [], level: "pg" | 
   const before = m[1].trim().split(" ").filter((w) => !NOT_A_NAME.has(w) || w === "government");
   // The word after the name, when it is a place ("government medical college nagpur"), narrows a common name.
   const after = m[3] && !NOT_A_NAME.has(m[3]) ? m[3] : "";
-  const tries: string[] = [];
+  const tries: { phrase: string; take: number }[] = [];
   // The longest name first: "seth gs medical college" is Seth GS, Mumbai, not GS Medical College, Hapur (2026-12-03).
   for (let take = Math.min(3, before.length); take >= 1; take--) {
     const head = `${before.slice(-take).join(" ")} ${m[2]}`;
-    tries.push(`${head}%`);
-    if (after) tries.push(`${head}% ${after}%`);
+    tries.push({ phrase: `${head}%`, take });
+    if (after) tries.push({ phrase: `${head}% ${after}%`, take });
   }
-  for (const phrase of tries) {
+  for (const { phrase, take } of tries) {
     const rows = (await db.execute(sql`
       SELECT i.id, i.slug, i.name, s.name AS state, i.ownership::text AS ownership,
              EXISTS (SELECT 1 FROM seat_options so JOIN courses co ON co.id = so.course_id
@@ -279,7 +279,15 @@ async function collegeByPhrase(q: string, states: PgState[] = [], level: "pg" | 
        LIMIT 4`)) as unknown as (College & { mdms: boolean })[];
     // The place the search names after the name is the college's own (2026-11-26 audit: "government homeopathic medical
     // college jalgaon" matched the one in Kathua on the name alone).
-    const fit = rows.filter((r) => fitsSearch(q, r, states) && (!after || fold(`${r.name} ${r.state ?? ""}`).includes(` ${after}`)));
+    // A word left off the front must still be the college's (2026-12-10: "jss mysore medical college fees" had dropped
+    // "jss" and been answered as the government Mysore Medical College, not JSS Medical College, Mysore).
+    const dropped = before.slice(0, Math.max(0, before.length - take));
+    const fit = rows.filter(
+      (r) =>
+        fitsSearch(q, r, states) &&
+        (!after || fold(`${r.name} ${r.state ?? ""}`).includes(` ${after}`)) &&
+        dropped.every((w) => w === "government" || nameFits(w, `${r.name} ${r.state ?? ""}`)),
+    );
     const mdms = fit.filter((r) => r.mdms);
     const pick = mdms.length === 1 ? mdms[0] : fit.length === 1 ? fit[0] : null;
     if (pick) return { id: Number(pick.id), slug: pick.slug, name: pick.name, state: pick.state, ownership: pick.ownership };
