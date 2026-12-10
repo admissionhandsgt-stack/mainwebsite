@@ -3999,7 +3999,7 @@ spend; it only emails.
 
 - **`/api/health`** (`x-health-key` = `HEALTH_SECRET` in the server's `.env`; anything else is a 404 before the database):
   each scheduled job's heartbeat (`lib/heartbeat.ts`, `integrations` rows `heartbeat.<job>` — sheets 10 min, notices 20,
-  followups 75, alerts 150, digest and backup 26 h, nmc 8 days), the MCC worker's last check (45 min), official WhatsApp
+  followups 75, alerts 150, digest and backup 26 h, nmc 8 days), the MCC worker (any log line within 45 min, and a successful read of MCC's pages within 75 — since 2026-12-10, when one SSL error on mcc.nic.in paged the owner for 15 minutes while everything of ours was up), official WhatsApp
   sends "accepted" with no receipt after 30 minutes (3+ fails — the 13–16 Oct outage looked like this) and the app's
   memory. 200 when all pass, 503 otherwise. A job never recorded is "pending", not a failure — a new job must be seen
   beating within its period. Every cron route calls `beat()` on success and failure; a new cron route must too.

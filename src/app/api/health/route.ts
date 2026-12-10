@@ -37,8 +37,13 @@ const MAX_AGE: Record<string, number> = {
   "serp-research": 3 * 60 * MIN, // hourly at :50: autocomplete + what the web answers for our searches (Tavily)
   "index-status": 26 * 60 * MIN, // 19:35 and 22:05 UTC (01:05 and 03:35 IST — both at night since 2026-11-18, so the gap is ~21.5 h): Google index status of the oldest-checked sitemap URLs
 };
-/** The MCC result worker checks every 2 minutes near a round, every 30 otherwise. */
+/** The MCC result worker checks every 2 minutes near a round, every 30 otherwise. Any log line means it is running. */
 const WORKER_MAX_AGE = 45 * MIN;
+/**
+ * A check that read MCC's pages. One failed read of MCC's own site (an SSL error on mcc.nic.in, 10 Dec 2026 09:36 UTC)
+ * used to page the owner for 15 minutes while the site and the worker were fine; two failed reads in a row still do.
+ */
+const MCC_READ_MAX_AGE = 75 * MIN;
 /** Official WhatsApp sends accepted by Meta with no receipt after 30 minutes — the outage of 13–16 Oct 2026 looked like this. */
 const STUCK_WA_LIMIT = 3;
 /** The container's limit is 2,560 MB; the app has died near 2.5 GB twice. */
@@ -77,13 +82,24 @@ export async function GET(request: Request) {
     }
 
     const [worker] = (await db.execute(sql`
-      SELECT to_json(max(at))#>>'{}' AS at FROM mcc_worker_log WHERE level = 'check'
-    `)) as unknown as Array<{ at: string | null }>;
-    const workerAge = worker?.at ? now - new Date(worker.at).getTime() : Infinity;
+      SELECT to_json(max(at))#>>'{}' AS at,
+             to_json(max(at) FILTER (WHERE level = 'check'))#>>'{}' AS read_at
+        FROM mcc_worker_log
+       WHERE at > now() - interval '7 days'
+    `)) as unknown as Array<{ at: string | null; read_at: string | null }>;
+    const ageOf = (at: string | null | undefined) => (at ? now - new Date(at).getTime() : Infinity);
+    const workerAge = ageOf(worker?.at);
+    const readAge = ageOf(worker?.read_at);
+    const workerOk = workerAge <= WORKER_MAX_AGE;
+    const readOk = readAge <= MCC_READ_MAX_AGE;
     checks.push({
       name: "mcc-worker",
-      ok: workerAge <= WORKER_MAX_AGE,
-      note: Number.isFinite(workerAge) ? mins(workerAge) : "never",
+      ok: workerOk && readOk,
+      note: !Number.isFinite(workerAge)
+        ? "never"
+        : `${mins(workerAge)}${readAge === workerAge ? "" : `; last read MCC ${Number.isFinite(readAge) ? mins(readAge) : "never"}`}${
+            workerOk ? "" : " (worker late)"
+          }${readOk ? "" : " (MCC unreadable)"}`,
     });
 
     const [wa] = (await db.execute(sql`
