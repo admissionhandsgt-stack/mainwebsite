@@ -39,9 +39,9 @@ export const AdmissionProcess = ({ data = mbbsData }: { data?: MbbsContent } = {
           </div>
 
           <div className="shrink-0 flex flex-row lg:flex-col gap-3">
-            <div className="px-5 py-4 rounded-2xl bg-cyan-600 text-white text-center shadow-xl shadow-cyan-600/25">
+            <div className="px-5 py-4 rounded-2xl bg-primary-strong text-primary-foreground text-center shadow-xl shadow-cyan-600/25">
               <p className="text-3xl font-black leading-none">2.7L</p>
-              <p className="text-[11px] font-bold uppercase tracking-widest mt-1 opacity-80">Closing Ranks</p>
+              <p className="text-[11px] font-bold uppercase tracking-widest mt-1">Closing Ranks</p>
             </div>
           </div>
         </div>

@@ -139,8 +139,13 @@ const LIVE_PAGE = /^\/($|neet-pg-counselling(\/.*)?$|neet-pg-counselling-kaise-h
 // 0.89 s, 2026-11-14 benchmark). A visitor may now get such a page up to six hours old while the origin is asked again
 // behind the visit, so the next visitor gets it fresh. Pages that follow a live round or notices (home,
 // /neet-pg-counselling, updates, choice filling, hubs) keep the ten-minute rule.
-const DATA_PAGE = /^\/(mbbs-india\/colleges\/[^/]+|md-ms-india\/(colleges|branches|states|stipend|fees|bond)\/.+|medical-colleges\/[^/]+|neet-ss\/[^/]+|neet-mds\/[^/]+|counselling\/(neet-pg|mbbs)\/[^/]+)$/;
-const DATA_STALE_MS = 6 * 60 * 60 * 1000;
+//
+// 24 hours since 2026-12-10 (it was 6), and MBBS state pages with them: Google's real-user data still put the site's
+// first byte at 0.87 s (p75) while every other vital was good, and a page whose words change is dropped from here within
+// a minute of the watcher seeing it (changedAt below), so the longer window cannot hold back a real change. A search
+// crawler has had the same 24 hours since 2026-11-11.
+const DATA_PAGE = /^\/(mbbs-india\/[^/]+|mbbs-india\/colleges\/[^/]+|md-ms-india\/(colleges|branches|states|stipend|fees|bond)\/.+|medical-colleges\/[^/]+|neet-ss\/[^/]+|neet-mds\/[^/]+|counselling\/(neet-pg|mbbs)\/[^/]+)$/;
+const DATA_STALE_MS = 24 * 60 * 60 * 1000;
 
 // Pages whose words changed (src/lib/pageWatch.ts, 2026-11-18): a copy stored before its page changed is never served —
 // not to a visitor, not to a search crawler — so an engine told about a change reads the change, not a day-old copy.
@@ -197,6 +202,9 @@ async function revalidate(kind, cache, key, cached, request, url, env) {
   const res = await fetch(req);
   if (res.status === 304) return store(cache, key, cached.clone());
   if (keep(kind, res)) return store(cache, key, res);
+  // The origin is restarting or failing (a deploy's switch answers 502 for some seconds): the copy we hold is the only
+  // good answer there is, so it stays. Until 2026-12-10 this refresh deleted it, and the next visitor got the error.
+  if (res.status >= 500) return;
   // Gone, moved or now personal: drop the copy so the next visitor gets the real answer.
   return cache.delete(key);
 }
@@ -240,10 +248,30 @@ export default {
         return finish(toVisitor(cached, "STALE"), url);
       }
     }
-    const res = await fetch(originRequest(request, url, env));
+    // The origin failing (5xx, or no answer at all) is never shown while any copy of the page exists here — however
+    // old, even one stored before the page last changed: Search Console recorded "Server error (5xx)" on pages crawled
+    // during deploy restarts (16–23 Nov 2026). With no copy, a 503 with Retry-After tells a crawler to come back.
+    let res = null;
+    try {
+      res = await fetch(originRequest(request, url, env));
+    } catch {}
+    if (!res || res.status >= 500) {
+      const spare = await cache.match(key).catch(() => null);
+      if (spare) return finish(toVisitor(spare, "STALE-ERROR"), url);
+      if (!res) {
+        return finish(
+          new Response("The site is restarting. Please try again in a moment.", {
+            status: 503,
+            headers: { "content-type": "text/plain; charset=utf-8", "retry-after": "30", "cache-control": "no-store", "x-edge": "DOWN" },
+          }),
+          url,
+        );
+      }
+    }
     if (keep(kind, res)) ctx.waitUntil(store(cache, key, res.clone()));
     const out = new Response(res.body, res);
     out.headers.set("x-edge", "MISS");
+    if (res.status >= 500 && !out.headers.has("retry-after")) out.headers.set("retry-after", "30");
     return finish(out, url);
   },
 };

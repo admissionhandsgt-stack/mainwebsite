@@ -4128,6 +4128,55 @@ Left on purpose: c.bing.com errors (Clarity's pixel, blocked by local DNS), DMAR
 mailbox first — the owner's call), the NE Institute of Ayurveda twin (its two entries hold conflicting BAMS ranks), and
 "Secure your seat" wording in ~10 places (owner's call; the rule bans "Seat Secured" and seat promises).
 
+### The whole-site review of 2026-12-10 (owner: "ache se website analyse karo … load speed … kuch gira to nhi … searchability")
+
+Ran against production: smoke 72/72, gate 33/33, SEO drift on 12 templates (no critical), a crawl of all 3,722 sitemap
+pages (all 200, 0 broken links among 4,399, one H1 / self-canonical / JSON-LD on every page), the hidden-door probe (83
+pass), the hydration sweep (0 of 38 in IST and UTC), the in-browser QA pass (HIGH 0), the section map against the 13 Nov
+baseline (same CTA counts on every template, no overflow, no link lost), PageSpeed mobile on 30 templates (26 at 94–100;
+the four lower ones were lab noise, 100 on a second run), and the app's own render time for 40 templates (0.08–0.48 s).
+Google's real-user data for the origin: LCP 1.75 s, INP 129 ms, CLS 0 — all good; first byte 0.87 s (p75) the one weak
+metric (1.25 s on 14 Nov). Index status from the nightly checks: 3,420 of 4,212 pages indexed (81%); every hub family
+92–100%, the gap is college pages (PG 75%, MBBS 83%). Search Console: ~700 clicks a day, steady; 91% of impressions sit at
+positions 4–10 (authority, not pages); since 28 Nov positions dip every weekend (college pages 6.5 → 8–10) and return on
+weekdays — Google's December update, not ours. Scripts: `scripts/tmp/psi_all_1210.mjs <dir> mobile [paths]` (all four
+PageSpeed categories + the field data), `crawl_read2_1210.mjs`, `index_fam_1210.mjs`, `weak_vs_index_1210.mjs`,
+`secmap_cmp_1210.mjs <before> <after>`, `nav_1210.mjs`, `edge_sim_1210.mjs`. What it changed:
+
+- **The edge never shows the origin's error while it holds any copy of the page** (`deploy/edge/_worker.js`). A deploy's
+  switch answers 502 for some seconds; Search Console had "Server error (5xx)" on four pages crawled in those windows
+  (16–23 Nov), and the background refresh *deleted* the good copy when it met the 502. Now: a 5xx or an unreachable origin
+  is answered from the saved copy (`x-edge: STALE-ERROR`), however old; the refresh keeps the copy on a 5xx; with no copy,
+  a 503 with `Retry-After: 30`. `scripts/tmp/edge_sim_1210.mjs` runs the worker against a pretend cache and a failing
+  origin (12 cases) — run it after any worker change.
+- **Data pages may be served to visitors up to 24 hours old** (was 6; crawlers have had 24 since 11 Nov), MBBS state pages
+  and the MBBS directory included (`DATA_PAGE`). Safe because a page whose words change is dropped from the edge within a
+  minute of the watcher seeing it. Live pages keep ten minutes. Judge on the field first-byte time in a month (CrUX is a
+  28-day window).
+- **Menus:** Cut Off Reduction 2026 and Qualifying Marks 2026 under MD/MS → Cutoff & results (the qualifying-marks page
+  was linked from two pages in all; the reduction page only from the alerts bar, whose row expires mid-January), NEET PG
+  Statistics moved to Colleges & seats, Fee & Stipend PDFs under Fees, Counsellor in Noida & Delhi and How We Check Data
+  under Know Us (`scripts/sql/nav_priority_pages_2026_12_10.sql`, applied; backup
+  `D:/Admisson Hands/content_backups/nav_items_before_2026_12_10.json`). Columns are now 7 / 8 / 7 / 6.
+- **"Similar colleges" never links a switched-off entry** (`getSimilarColleges`: `is_active`): 205 college pages linked
+  six merged duplicates, each a 308. **PG state pages list the colleges MCC's matrix holds that our results do not**
+  ("Also in MCC's 2026 seat matrix", 74 colleges in 16 states, thin single-course DNB entries left out; counts and titles
+  untouched) — three such pages were linked from nowhere.
+- **More internal links would not fix indexing:** college pages linked from only 1–2 pages are indexed at least as often
+  (PG 84%, MBBS 99%) as those linked from six or more (75%, 65%). Do not reshuffle link blocks for it; the limit is crawl
+  priority and authority.
+- **Weight:** `/mbbs-india/colleges` fetched four raw campus photos at once (1.1 MB of 1.7 MB on a phone) — now through
+  the image optimiser at 828px, the one on show and the next only. The Google map on /know-us and the Noida & Delhi page
+  loads when the reader reaches it (`components/ui/LazyMap`; ~500 KB of Maps scripts were fetched on every phone visit),
+  a link to the place until then.
+- **Phones:** the MBBS directory's page-number buttons used `w-7.5 h-7.5`, which is no Tailwind class, so they were 5×17px
+  — now 44px; the MD/MS page's sticky bar and WhatsApp buttons are 44px; low-contrast labels on the MBBS and MD/MS pages
+  use `slate-500`, `primary-strong`, `emerald-700`, `amber-700`.
+- Branch × state descriptions with no rank to quote were 62–69 characters on 13 pages; they say what the page lists.
+- Left as they are: 846 college titles of 66–80 characters (by design), 11–11.5px uppercase labels, inline links under
+  44px (WCAG exempts them), five `http://` links (the authorities' own files), the North Eastern Institute of Ayurveda
+  twin's duplicate title, DMARC `p=none` (the owner's dashboard step, due since ~1 Dec), no web manifest.
+
 ## AutoLoom Analytics, beside GA4 (2026-10-17)
 
 > **Removed 2026-11-17 (owner: "Autoloom sdk hatado — google search console use kar hi rahe hai").** No AutoLoom script,

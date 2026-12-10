@@ -99,7 +99,7 @@ export const PGFAQ = ({ items: fromCms, copy }: { items?: FaqItem[]; copy?: FaqC
                 onClick={() => setActiveCategory(cat)}
                 className={`min-h-11 md:min-h-0 px-3 py-1.5 rounded-lg text-[11.5px] font-black uppercase tracking-wider transition-all cursor-pointer ${
                   activeCategory === cat
-                    ? "bg-cyan-600 text-white shadow-sm"
+                    ? "bg-primary-strong text-primary-foreground shadow-sm"
                     : "bg-slate-50 text-slate-500 hover:bg-slate-100 dark:bg-slate-950 dark:text-slate-400 dark:hover:bg-slate-800"
                 }`}
               >
@@ -196,7 +196,7 @@ export const PGFAQ = ({ items: fromCms, copy }: { items?: FaqItem[]; copy?: FaqC
             onClick={() =>
               CTA.whatsapp("Hi, I have a question about NEET counselling.")
             }
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-accent hover:bg-accent/90 text-accent-foreground text-xs font-black uppercase tracking-wider transition-all shadow-xs cursor-pointer active:scale-95 shrink-0"
+            className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-accent hover:bg-accent/90 text-accent-foreground text-xs font-black uppercase tracking-wider transition-all shadow-xs cursor-pointer active:scale-95 shrink-0"
           >
             <WhatsAppIcon className="w-3.5 h-3.5" />
             Chat on WhatsApp

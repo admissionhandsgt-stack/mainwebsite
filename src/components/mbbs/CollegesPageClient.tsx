@@ -166,12 +166,25 @@ interface HeroImageRotatorProps {
   images: HeroShot[];
 }
 
+/**
+ * The photograph at the size the box shows it (at most 480px wide, so 828px covers a 2x screen), through the image
+ * optimiser. The raw uploads are 225–289 KB each and all four were fetched at once: 1.1 MB of the page's 1.7 MB on a
+ * phone (PageSpeed, 2026-12-10).
+ */
+const sized = (src: string) => (src.startsWith("/") ? `/_next/image?url=${encodeURIComponent(src)}&w=828&q=75` : src);
+
 function HeroImageRotator({ images }: HeroImageRotatorProps) {
   const [current, setCurrent] = useState(0);
+  // Only the picture on show and the next one are fetched; the rest when their turn comes.
+  const [reached, setReached] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setCurrent(p => (p + 1) % images.length), 5000);
     return () => clearInterval(t);
   }, [images]);
+  useEffect(() => {
+    const t = setTimeout(() => setReached(r => Math.max(r, current + 1)), 2500);
+    return () => clearTimeout(t);
+  }, [current]);
 
   return (
     <div className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] border border-border bg-surface-3 shadow-lift">
@@ -180,7 +193,7 @@ function HeroImageRotator({ images }: HeroImageRotatorProps) {
           key={i}
           className="pointer-events-none absolute inset-0 bg-cover bg-center transition-opacity duration-[2000ms]"
           style={{
-            backgroundImage: `url(${shot.src})`,
+            backgroundImage: i <= reached ? `url("${sized(shot.src)}")` : undefined,
             opacity: i === current ? 1 : 0,
           }}
           aria-hidden="true"
@@ -775,7 +788,7 @@ export default function CollegesPageClient({
                     <button
                       disabled={currentPage === 1}
                       onClick={() => goToPage(currentPage - 1)}
-                      className="px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors shadow-sm"
+                      className="min-h-11 md:min-h-0 px-3 md:px-2.5 py-1.5 text-[12px] md:text-[11px] font-semibold text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors shadow-sm"
                     >
                       Prev
                     </button>
@@ -789,9 +802,9 @@ export default function CollegesPageClient({
                         <button
                           key={p}
                           onClick={() => goToPage(p)}
-                          className={`w-7.5 h-7.5 flex items-center justify-center rounded text-[11px] font-bold transition-colors ${
+                          className={`h-11 w-11 md:h-8 md:w-8 flex items-center justify-center rounded text-[12px] font-bold transition-colors ${
                             currentPage === p
-                              ? "bg-cyan-600 text-white shadow-sm"
+                              ? "bg-primary-strong text-primary-foreground shadow-sm"
                               : "text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800"
                           }`}
                         >
@@ -803,7 +816,7 @@ export default function CollegesPageClient({
                     <button
                       disabled={currentPage === totalPages}
                       onClick={() => goToPage(currentPage + 1)}
-                      className="px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors shadow-sm"
+                      className="min-h-11 md:min-h-0 px-3 md:px-2.5 py-1.5 text-[12px] md:text-[11px] font-semibold text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-colors shadow-sm"
                     >
                       Next
                     </button>

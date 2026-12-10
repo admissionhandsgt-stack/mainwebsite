@@ -86,7 +86,9 @@ export const getPgEligibility = unstable_cache(
             JOIN institutes i ON i.id = so.institute_id
             LEFT JOIN states s ON s.id = i.state_id
            WHERE so.level = 'pg' AND (q.label ~* ${SERVICE_QUOTA_RE} OR cat.code ~* ${SERVICE_QUOTA_RE})`),
-        getPgStates().catch(() => []),
+        // Typed: a bare `[]` is never[], and whether the union with the real rows collapses depends on the order
+        // TypeScript meets the two types in (2026-12-10: an unrelated edit to pgStateQueries.ts made `s` here `never`).
+        getPgStates().catch((): Awaited<ReturnType<typeof getPgStates>> => []),
       ]);
       const slugOf = new Map<string, string>(states.map((s) => [stateKey(s.name), s.slug] as [string, string]));
       const group = (rows: Row[]) => {

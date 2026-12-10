@@ -57,6 +57,22 @@ function collegeGroups(list: { name: string; slug: string; ownership: string; dn
   return groups.sort((a, b) => Number(a.key === "dnb") - Number(b.key === "dnb"));
 }
 
+/**
+ * Colleges and hospitals in MCC's seat matrix that our results do not hold yet, as one more group under the lists above.
+ * Worded as what it is (MCC lists them this year), not as "new": some are hospitals we simply had no entry for.
+ */
+function newCollegeGroup(list: { name: string; slug: string; dnb: boolean; year: number }[]): LinkGroup[] {
+  if (!list.length) return [];
+  const year = Math.max(...list.map((c) => c.year));
+  return [
+    {
+      key: "mcc-only",
+      label: `Also in MCC's ${year} seat matrix`,
+      items: list.map((c) => ({ href: `/md-ms-india/colleges/${c.slug}`, name: c.name, note: c.dnb ? "DNB" : undefined })),
+    },
+  ];
+}
+
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
   const [p, stipends, live] = await Promise.all([getPgStatePage(params.slug), getStipends(), getStateRound(params.slug).catch(() => null)]);
@@ -634,7 +650,7 @@ export default async function PgStatePage(props: Props) {
           icon="college"
           title={<>PG medical colleges in {p.name}</>}
         />
-        <CollegeLinkGroups className="mt-5" groups={collegeGroups(p.colleges)} />
+        <CollegeLinkGroups className="mt-5" groups={[...collegeGroups(p.colleges), ...newCollegeGroup(p.newColleges ?? [])]} />
       </section>
 
       <TelegramJoin placement="pg_state" />

@@ -49,7 +49,7 @@ export const PGDocumentChecklist = ({ items: fromCms }: { items?: PgDocument[] |
     <section className="py-12 md:py-16 bg-white dark:bg-slate-950">
       <div className="container-custom">
         <motion.div initial={mounted ? { opacity: 0, y: 15 } : false} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-10">
-          <span className="inline-block text-xs font-black tracking-widest text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-4 py-1.5 rounded-full mb-4">DOCUMENT READINESS</span>
+          <span className="inline-block text-xs font-black tracking-widest text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-4 py-1.5 rounded-full mb-4">DOCUMENT READINESS</span>
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-black text-slate-900 dark:text-white">
             Essential Documents for <span className="text-primary-strong dark:text-cyan-400">NEET PG</span> Counselling
           </h2>

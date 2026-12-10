@@ -5,6 +5,7 @@ import { getContactInfo, resolveMetadata } from "@/lib/content";
 import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
 import { fitTitle, fitDescription } from "@/lib/seoTitle";
 import { CONTACT_INFO, OFFICE } from "@/lib/constants";
+import { LazyMap } from "@/components/ui/LazyMap";
 import { counsellingYear } from "@/lib/counselStates";
 import { cityPagePath } from "@/lib/cityQueries";
 import DataHero from "@/components/hero/DataHero";
@@ -193,12 +194,11 @@ export default async function NcrCounsellor() {
             )}
           </div>
           <div className="overflow-hidden rounded-2xl border border-border bg-card">
-            <iframe
+            <LazyMap
               title="AdmissionHands office, Sector 32, Noida, on Google Maps"
               src={MAP_EMBED}
+              href={CONTACT_INFO.google}
               className="h-[320px] w-full lg:h-full lg:min-h-[320px]"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
             />
           </div>
         </div>

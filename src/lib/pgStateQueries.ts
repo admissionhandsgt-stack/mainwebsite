@@ -16,6 +16,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { branchSlug } from "@/lib/branchSlug";
 import { groupRank, isMeritQuota } from "@/lib/chance";
+import { getThinDnbSlugs } from "@/lib/thinPages";
 
 const rows = <T,>(r: unknown) => r as unknown as T[];
 
@@ -95,6 +96,12 @@ export interface PgStatePage {
   slug: string;
   year: number | null;
   colleges: { name: string; slug: string; ownership: string; dnb: boolean }[];
+  /**
+   * Colleges and hospitals MCC lists in its seat matrix for the running year that have no earlier results in our data
+   * (first PG seats this year), thin single-course DNB entries left out. Listed apart, so the counts above stay our
+   * results' own (2026-12-10: three such college pages were linked from no page at all).
+   */
+  newColleges: { name: string; slug: string; ownership: string; dnb: boolean; year: number }[];
   /** Ownership of the MD/MS colleges (DNB hospitals are counted in `dnbCount`, not here). */
   ownership: Record<string, number>;
   mdmsCount: number;
@@ -118,7 +125,7 @@ export const getPgStatePage = unstable_cache(
     if (!st) return null;
     const stateId = Number(st.id);
 
-    const [colleges, year] = await Promise.all([
+    const [colleges, fresh, thin, year] = await Promise.all([
       db.execute(sql`
         SELECT i.name, i.slug, i.ownership::text AS ownership,
                NOT bool_or(co.name !~* ${NB_COURSE}) AS dnb
@@ -129,6 +136,16 @@ export const getPgStatePage = unstable_cache(
          GROUP BY i.id, i.name, i.slug, i.ownership
          ORDER BY CASE i.ownership WHEN 'government' THEN 0 WHEN 'deemed' THEN 1 WHEN 'private' THEN 2 ELSE 3 END, i.name
       `),
+      db.execute(sql`
+        SELECT i.name, i.slug, i.ownership::text AS ownership, bool_and(m.seat_matrix = 'DNB') AS dnb, MAX(m.year)::int AS year
+          FROM institutes i
+          JOIN mcc_seat_matrix m ON m.institute_id = i.id
+         WHERE i.level = 'pg' AND i.is_active = true AND i.state_id = ${stateId} AND i.slug IS NOT NULL
+           AND NOT EXISTS (SELECT 1 FROM seat_options so WHERE so.institute_id = i.id)
+         GROUP BY i.id, i.name, i.slug, i.ownership
+         ORDER BY bool_and(m.seat_matrix = 'DNB'), i.name
+      `),
+      getThinDnbSlugs().catch((): string[] => []),
       db.execute(sql`
         SELECT MAX(cr.year)::int AS y FROM closing_ranks cr JOIN institutes i ON i.id = cr.institute_id
          WHERE cr.level = 'pg' AND i.state_id = ${stateId} AND cr.round_label = 'R3'
@@ -141,6 +158,10 @@ export const getPgStatePage = unstable_cache(
       dnb: Boolean(x.dnb),
     }));
     if (!list.length) return null;
+    const thinSet = new Set(thin);
+    const newColleges = rows<Record<string, unknown>>(fresh)
+      .filter((x) => !thinSet.has(String(x.slug)))
+      .map((x) => ({ name: String(x.name), slug: String(x.slug), ownership: String(x.ownership), dnb: Boolean(x.dnb), year: Number(x.year) }));
     const y = num(rows<Record<string, unknown>>(year)[0]?.y);
 
     const [counsellings, quotas, branches] = await Promise.all([
@@ -229,6 +250,7 @@ export const getPgStatePage = unstable_cache(
       slug: String(st.slug),
       year: y,
       colleges: list,
+      newColleges,
       ownership,
       mdmsCount: list.filter((c) => !c.dnb).length,
       dnbCount: list.filter((c) => c.dnb).length,
@@ -253,6 +275,6 @@ export const getPgStatePage = unstable_cache(
       branchCut,
     };
   },
-  ["pg-state-page-v7"],
+  ["pg-state-page-v8"],
   { revalidate: 86400, tags: ["seat-data"] },
 );

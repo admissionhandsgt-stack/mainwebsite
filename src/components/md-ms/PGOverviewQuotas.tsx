@@ -105,7 +105,7 @@ export function PGOverviewQuotas({
           </p>
         </div>
         {copy.cta_button && (
-          <CTAButton action="call" icon="phone" className={`min-h-11 w-full shrink-0 rounded-xl px-5 text-[14px] sm:w-auto ${beside ? "sm:ml-12" : ""}`}>
+          <CTAButton action="call" icon="phone" className={`min-h-11 w-full shrink-0 rounded-xl bg-primary-strong px-5 text-[14px] hover:bg-primary-strong/90 sm:w-auto ${beside ? "sm:ml-12" : ""}`}>
             {copy.cta_button}
           </CTAButton>
         )}

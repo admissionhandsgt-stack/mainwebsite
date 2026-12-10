@@ -372,6 +372,9 @@ export async function getSimilarColleges(slug: string, level: Level, limit = 6) 
       FROM institutes i
       LEFT JOIN states st ON st.id = i.state_id
       WHERE i.level = ${level}
+        -- A switched-off entry is a merged duplicate whose page redirects (2026-12-10: 205 college pages linked six
+        -- of them, the Telangana one from 68 pages).
+        AND i.is_active = true
         AND i.id <> (SELECT id FROM me)
         AND i.state_id = (SELECT state_id FROM me)
         AND (${level} <> 'ug' OR (i.name ~* ${STREAM_NAME}) = (SELECT other_stream FROM me))

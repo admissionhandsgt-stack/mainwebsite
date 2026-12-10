@@ -16,6 +16,7 @@ import { useCTA } from '@/hooks/useCTA';
 import { WhatsAppIcon } from '@/components/icons/WhatsAppIcon';
 import { CONTACT_INFO } from '@/lib/constants';
 import CtaBand from '@/components/ui/CtaBand';
+import { LazyMap } from '@/components/ui/LazyMap';
 
 interface KnowUsClientProps {
   backgroundImageUrl?: string;
@@ -535,18 +536,13 @@ export default function KnowUsClient({ backgroundImageUrl, credit, promise }: Kn
             
             {/* Embedded Map */}
             <div className="lg:col-span-7 h-[280px] lg:h-auto rounded-xl overflow-hidden shadow-sm border border-slate-100 dark:border-slate-800/80 bg-white dark:bg-slate-900">
-              <iframe 
-                // The Google Business Profile's own place (2026-10-20). The old embed
-                // was centred on Sector 62 with a placeholder place id.
+              {/* The Google Business Profile's own place (2026-10-20); loaded when the reader reaches it (2026-12-10). */}
+              <LazyMap
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1751.5!2d77.3540636!3d28.5742522!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390ce5c62016fac3%3A0xd6bf34682e7acb88!2sAdmission%20Hands!5e0!3m2!1sen!2sin!4v1760918400000!5m2!1sen!2sin"
-                width="100%" 
-                height="100%" 
-                style={{ border: 0 }} 
-                loading="lazy" 
-                referrerPolicy="no-referrer-when-downgrade"
                 title="AdmissionHands Office Location"
-                className="w-full h-full"
-              ></iframe>
+                href={CONTACT_INFO.google}
+                className="h-full w-full"
+              />
             </div>
           </div>
         </div>

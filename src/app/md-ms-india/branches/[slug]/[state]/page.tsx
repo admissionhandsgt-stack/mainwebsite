@@ -79,6 +79,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
             `${name} in ${p.state}: ${count(p.colleges, "college", "colleges")}. NEET PG ${r.year} ${r.label.toLowerCase()} last Open AIQ seat: AIR ${n(open)}. Closing ranks, seats and fees by quota.`,
           ]
         : []),
+      // With no rank figure to quote the line was 62–69 characters ("…: 7 colleges. Seats and fees by quota.") on 13
+      // pages (crawl, 2026-12-10); it says what the page lists instead.
+      ...(!(open && r) && !(sq && p.year)
+        ? [`${p.course} in ${p.state}: the ${count(p.colleges, "college", "colleges")} offering it, by name, with seats and fees by quota for NEET PG counselling.`]
+        : []),
       `${p.course} in ${p.state}: ${count(p.colleges, "college", "colleges")}.${open && r ? ` NEET PG ${r.year} ${r.label.toLowerCase()}: last Open AIQ seat AIR ${n(open)}.` : ""}${sq && p.year ? ` ${p.year} state quota closed at ${sq.stateRank ? "state rank" : "AIR"} ${n(sq.widest)}.` : ""} Seats and fees by quota.`,
       `${p.course} in ${p.state}: ${count(p.colleges, "college", "colleges")} — closing ranks by quota, MCC's latest round, seats and fees.`,
       `${name} in ${p.state}: colleges, closing ranks, seats and fees.`,
