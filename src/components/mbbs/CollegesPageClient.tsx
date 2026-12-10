@@ -467,13 +467,13 @@ export default function CollegesPageClient({
                 </p>
               </div>
               <div className="p-3 bg-slate-50/50 dark:bg-slate-900/50 rounded-xl border border-slate-100/80 dark:border-slate-800/40">
-                <span className="text-[11.5px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider block mb-1">Fee Structure</span>
+                <span className="text-[11.5px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider block mb-1">Fee Structure</span>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
                   Government colleges mostly charge {govtFee} a year. A private college publishes several fees, one per quota — most {privateFee} a year.
                 </p>
               </div>
               <div className="p-3 bg-slate-50/50 dark:bg-slate-900/50 rounded-xl border border-slate-100/80 dark:border-slate-800/40">
-                <span className="text-[11.5px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider block mb-1">Clinical Exposure</span>
+                <span className="text-[11.5px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider block mb-1">Clinical Exposure</span>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
                   Focus on high patient inflow (minimum 1000+ daily OPD count) when selecting private & deemed colleges.
                 </p>
