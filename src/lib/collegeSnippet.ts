@@ -35,7 +35,7 @@ import { getReportedStipends } from "@/lib/collegeResearch";
 import { getNmcFacts, type NmcFacts } from "@/lib/nmcData";
 import { getCollegeLiveBands, type LiveBands } from "@/lib/collegeLiveBands";
 import { getNirf } from "@/lib/nirf";
-import { TITLE_TEST, titleGroup } from "@/lib/titleTest";
+import { TITLE_TEST, titleGroup, titleTestAdopted } from "@/lib/titleTest";
 import { getCollegeMccCourses } from "@/lib/pgSeatData";
 
 /** Google shows about 60 characters of a title. */
@@ -396,10 +396,12 @@ function baseTails(s: CollegeSummary, c: string, y: string): string[] {
 /**
  * The title test's figure-first tails (lib/titleTest.ts): MD/MS pages in the test's "figures" half lead with a number
  * the page itself prints — the 2026-27 fee from the college's notice, the stipend a month, the NIRF rank, the seats.
- * The "control" half, DNB and MBBS pages get none, so their titles are exactly as before.
+ * From TITLE_TEST.adoptFrom every MD/MS page; DNB and MBBS pages get none.
  */
 function figureTails(s: CollegeSummary, y: string): string[] {
-  if (!TITLE_TEST.on || s.kind !== "pg" || titleGroup(s.slug) !== "figures") return [];
+  // Decided 2026-12-11 for every MD/MS page, from TITLE_TEST.adoptFrom (lib/titleTest.ts: the figures half held its
+  // position better and its pages' CTR rose where the control's fell). Until then only the "figures" half gets these.
+  if (s.kind !== "pg" || (!titleTestAdopted() && (!TITLE_TEST.on || titleGroup(s.slug) !== "figures"))) return [];
   const st = s.stipend ? `${s.stipendVaries ? "up to " : ""}${lakh(s.stipend)}/Month` : null;
   const fee = s.feeOfficial ? lakh(s.feeOfficial.lo.inr) : null;
   const nirf = s.nirfRank ? `NIRF #${s.nirfRank}` : null;

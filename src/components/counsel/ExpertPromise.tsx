@@ -71,7 +71,7 @@ export default async function ExpertPromise({ variant = "full", placement, state
 
   const choosing = (
     <section className="container-custom py-12 md:py-16" aria-labelledby={`choose-${placement}`}>
-      <SectionHead icon="people" id={`choose-${placement}`} eyebrow={c.choose_eyebrow} title={`${c.choose_title}${where}`} intro={c.choose_intro} />
+      <SectionHead icon="people" id={`choose-${placement}`} eyebrow={c.choose_eyebrow} title={c.choose_title.includes("NEET PG counsellor") ? c.choose_title.replace("NEET PG counsellor", `NEET PG counsellor${where}`) : `${c.choose_title}${where}`} intro={c.choose_intro} />
       <div className="mt-7 grid gap-4 lg:grid-cols-2">
         <div className="overflow-hidden rounded-2xl border border-signal-safe/30 bg-card">
           <div className="flex items-center gap-2.5 border-b border-border bg-signal-safe/[0.07] px-5 py-3.5">

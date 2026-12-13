@@ -79,7 +79,8 @@ function CollegeCard({ c, base }: { c: CollegeOptionView; base: string }) {
       <div className="mt-auto pt-3">
       <div className="flex items-center justify-between gap-3 border-t border-border/70 pt-3 text-[12px] text-muted-foreground">
         <span>
-          {inr(c.options)} seat option{c.options === 1 ? "" : "s"} for you here
+          {inr(c.options)} seat option{c.options === 1 ? "" : "s"}
+          <span className="sr-only"> for you here</span>
         </span>
         {c.fee && (
           <span className="tnum inline-flex shrink-0 items-center gap-1 font-semibold text-foreground">
@@ -179,7 +180,7 @@ export default function ChanceResults({
             </h3>
             <p className="text-[13px] text-muted-foreground">{CHANCE[band].hint}</p>
           </div>
-          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2 2xl:grid-cols-3">
             {(open[band] ? list : list.slice(0, PER_BAND)).map((c) => (
               <CollegeCard key={c.slug} c={c} base={base} />
             ))}
