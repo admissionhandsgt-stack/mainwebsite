@@ -3637,6 +3637,9 @@ Owner: "itne pending task complete karo" (Meta's Conversions API token comes lat
   (`lib/titleTestReport.ts`) compares the halves' CTR before and from a week after, as a difference in differences;
   **decide after 21 days of after-data (~9 Dec)**: adopt the winner in `collegeTitle` and delete the test, or set `on`
   false. Do not change the PG college title code while it runs — both halves would move and the test is void.
+  **Decided 2026-12-11:** figure-first titles for every MD/MS page (CTR lift +3.4% DiD; median page CTR +12% against −14%
+  for the control; the figures half lost less position). On from `TITLE_TEST.adoptFrom` = 29 Dec 2026, so the switch does
+  not land inside Google's December 2026 core update (began ~10 Dec) — move the date if the update is still rolling out.
 - **Quick PG enquiry** (`components/lead/QuickPgForm.tsx`, `QuickAsk.tsx`): name, mobile, NEET PG rank (optional) →
   `/api/leads` (level pg, source "Quick form — <college or topic> (<path>)"). On PG college pages after the cut off bands
   with "Ask on WhatsApp" prefilled with the college's name; under the counsellor card of every `DataPageCounsel` page
@@ -4022,6 +4025,15 @@ spend; it only emails.
   needs project **Owner** in practice: the five permissions GA4's help lists were not enough ("An unexpected error
   occurred" twice), and on a project with no organization an owner can only be *invited* from the console
   (`SOLO_MUST_INVITE_OWNERS` from the CLI). Owners now: gulshantomar.1493@ and admissionhandss@gmail.com.
+
+**The predictor signed in, without a WhatsApp code (2026-12-13):** `node --env-file=.env.local
+scripts/tmp/harness/predictor_signed_in.mjs <base> <outdir> [rank] [stream]` mints a verified test user and session (as
+tests/helpers/session.ts does), walks start → profile → results in Chromium at 1279/1280/390 px, screenshots each step and
+deletes the user, session, chance queries and lead in `finally`. Use it with `next dev` locally when the full build times
+out through the SSH tunnel (start the tunnel as its own background task; it drops when a command that started it ends).
+Visual consistency across card rows: `scripts/tmp/harness/visual_scan.mjs` (wrap / foot / ragged / chip / orphan) and
+`visual_scan2.mjs` (card titles at heading size, names with codes); `displayName()` in lib/collegeName.ts tidies a name
+for a list (no "(905837)" codes, lower-case "and"/"of").
 
 ## Checking the work (2026-09-23)
 
