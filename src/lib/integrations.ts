@@ -75,12 +75,6 @@ export type IntegrationKey =
   | "email.imap.folders"
   | "email.imap.last_append"
   | "email.imap.host"
-  // Fast India routing (lib/edgeRoute.ts, 2026-12-15): the Cloudflare token (secret), the account, the owner's switch and
-  // the watchdog's state (JSON).
-  | "cloudflare.dns.token"
-  | "cloudflare.account_id"
-  | "edge.route.enabled"
-  | "edge.route.state"
   | "search.tavily.key"
   | "search.tavily.used"
   | "search.tavily.key2"
@@ -113,9 +107,6 @@ const ENV_OVERRIDE: Partial<Record<IntegrationKey, string>> = {
   "whatsapp.webhook.secret": "WAHA_WEBHOOK_SECRET",
   "whatsapp.gateway.url": "WAHA_GATEWAY_URL",
   "whatsapp.gateway.api_key": "WAHA_API_KEY",
-  // Fast India routing (lib/edgeRoute.ts): the owner pastes the token in the admin; a dev machine's .env.local wins.
-  "cloudflare.dns.token": "CLOUDFLARE_API_TOKEN",
-  "cloudflare.account_id": "CLOUDFLARE_ACCOUNT_ID",
 };
 
 /**

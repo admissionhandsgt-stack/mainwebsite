@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Telescope, MousePointerClick,
-  ArrowUpRight, Zap, Users, Bell, Video, School, LogOut, ImageIcon, GitBranch, Inbox, LayoutDashboard,
+  ArrowUpRight, Users, Bell, Video, School, LogOut, ImageIcon, GitBranch, Inbox, LayoutDashboard,
   SlidersHorizontal, MapPin, Menu, Search, AlertTriangle, FileText, Megaphone, X, Settings2, MessageCircle, Database, BellRing,
 } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
@@ -76,7 +76,6 @@ const NAV: { label: string; items: NavItem[] }[] = [
     items: [
       { name: 'WhatsApp official API', href: '/admin/whatsapp-official', icon: WhatsAppIcon },
       { name: 'WhatsApp gateway (old)', href: '/admin/whatsapp', icon: Settings2 },
-      { name: 'Fast India routing', href: '/admin/edge-route', icon: Zap },
       { name: 'Errors', href: '/admin/logs', icon: AlertTriangle, badge: 'errors' },
     ],
   },
