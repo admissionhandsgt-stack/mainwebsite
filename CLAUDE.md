@@ -4594,7 +4594,7 @@ the cache key, every non-live page got the 24-hour window, and HTML carries `Ser
 <asn>"`. **Real visits are measured in `edge_vitals`** (migration 0070, `POST /api/vitals`, the beacon in layout.tsx:
 first byte as CrUX counts it, phases, colo, cache state, ASN; no personal data; 60 days):
 `node --env-file=.env.local scripts/tmp/edge_vitals_report.mjs [hours]`. Getting mobile p75 under ~550 ms needs an edge
-those networks reach in India (CloudFront in front of www was proposed to the owner) — the worker alone cannot.
+those networks reach in India — the worker alone cannot. CloudFront in front of www was proposed and **declined by the owner (2026-12-15: "no")**; don't re-propose it unprompted.
 
 **Budget, measured:** 6–13 worker requests per page view (≈7 typical, 11–13 home) → 100k/day ≈ 14,000 page
 views; the 70k line ≈ 10,000. Past ~70k/day the user decides on Workers Paid ($5/mo) — never enable it ourselves.
