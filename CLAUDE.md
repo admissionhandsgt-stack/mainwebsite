@@ -4581,6 +4581,21 @@ KÓSMAE's pattern (`/opt/kosmae/deploy/edge/_worker.js`, read-only to us).
 | Deploy order | `deploy_oracle.sh` | Edge first (if `CLOUDFLARE_PAGES_TOKEN` is in .env.local), then the switch — a failed edge upload stops the deploy |
 | Link prefetch | `src/components/ui/Link.tsx` | **Live.** Off by default: it was 8–80 RSC requests per page view |
 
+**Not in-country for Jio and Airtel any more (found 2026-12-15).** Globalping probes from Indian networks: Jio → SIN,
+Airtel → MRS (also for the bare `admissionhands-edge.pages.dev`; www and pages.dev now resolve to 104.21.x, the Free-plan
+range), while data-centre networks reach BOM/DEL. Jio and Airtel carry most Indian mobile users, so this is the bulk of
+the site's 855 ms mobile first byte (CrUX p75, Dec). Competitors' edges answer those networks in India (Collegedunia's
+CloudFront: DEL/BOM/BLR/PNQ, ~130 ms full first byte; ours ~430 ms on a cache hit). Jio/Airtel reach our Oracle Mumbai
+region in 14–58 ms TCP and AWS Mumbai in 6–67 ms. Measure with `scratchpad gp2.mjs`-style Globalping calls by ASN
+(55836 Jio, 24560/45609 Airtel, 38266 Vi) — and set `MSYS_NO_PATHCONV=1` in Git Bash, or a path argument becomes
+`C:/Program Files/Git/…` and every probe reads a 404.
+The same day the worker stopped making visitors wait on the change list (only search crawlers wait), tracking tags left
+the cache key, every non-live page got the 24-hour window, and HTML carries `Server-Timing: edge;desc="<colo> <state>
+<asn>"`. **Real visits are measured in `edge_vitals`** (migration 0070, `POST /api/vitals`, the beacon in layout.tsx:
+first byte as CrUX counts it, phases, colo, cache state, ASN; no personal data; 60 days):
+`node --env-file=.env.local scripts/tmp/edge_vitals_report.mjs [hours]`. Getting mobile p75 under ~550 ms needs an edge
+those networks reach in India (CloudFront in front of www was proposed to the owner) — the worker alone cannot.
+
 **Budget, measured:** 6–13 worker requests per page view (≈7 typical, 11–13 home) → 100k/day ≈ 14,000 page
 views; the 70k line ≈ 10,000. Past ~70k/day the user decides on Workers Paid ($5/mo) — never enable it ourselves.
 
