@@ -4596,6 +4596,31 @@ first byte as CrUX counts it, phases, colo, cache state, ASN; no personal data; 
 `node --env-file=.env.local scripts/tmp/edge_vitals_report.mjs [hours]`. Getting mobile p75 under ~550 ms needs an edge
 those networks reach in India — the worker alone cannot. CloudFront in front of www was proposed and **declined by the owner (2026-12-15: "no")**; don't re-propose it unprompted.
 
+**Fast India routing — the hybrid (2026-12-15, owner: "hybrid setup … direct serve … jab kuch bhi issue aye to instant fall
+back … website band nhi hogi … har ek edge case").** Other Cloudflare ranges (104.17 / 104.18 / 172.64 / 162.159) are
+answered in Mumbai, Delhi, Chennai, Bengaluru and Chandigarh for Jio and Airtel, and Cloudflare routes by the site's name,
+so they serve our Pages site with our own certificate (from this PC: Delhi, 75–117 ms first byte against ~600). Not
+something Cloudflare promises — some of its addresses refuse our name (cloudflare.com's 104.16.123.96, cdnjs's
+104.17.24.14 → 403) — so `lib/edgeRoute.ts` is a watchdog, `POST /api/cron/edge-route` every minute (two checks ~30 s
+apart, heartbeat `edge-route`, 6 min), Admin → Settings → **Fast India routing** (`/admin/edge-route`):
+- **Two names.** `www` is always one DNS-only CNAME: → `admissionhands-edge.pages.dev` (normal, exactly as before) or →
+  `edge-in.admissionhands.com` (fast), whose A records are 2–3 healthy `CANDIDATES` from different ranges. Switching edits
+  www's CNAME in place (one record — never a moment with no answer); edge-in's addresses change add-first, remove-second;
+  going fast fills edge-in first and points www there only on a later run. Never a CNAME ↔ A type change on www: the gap it
+  leaves is remembered by resolvers for the SOA minimum, 30 min, and the free plan cannot lower it (error 1003).
+- **Checks:** `/favicon.ico` through each address with our name and a verified certificate (Pages serves it — no worker
+  request, no origin), bytes compared with the normal route's. 2 failures in a row → out; 3 passes → a ready spare. Every
+  30 min Globalping Jio/Airtel probes check the live addresses from other cities.
+- **Falls back to normal by itself** when fewer than 2 healthy, the Pages domain is not "active", the certificate has < 10
+  days, or the switch is off; then waits 30 min (Try fast now in the admin clears that). Everything failing including the
+  normal route → no change (DNS cannot fix it). DNS in any other shape (a hand rollback) → it stands back entirely.
+- **Only the watchdog turns fast on**, and only with a working token (the owner pastes it in the admin: Zone → DNS → Edit +
+  Account → Cloudflare Pages → Read; saving proves edit rights with a no-op comment write). Mode changes and replaced
+  addresses go to the owner's Telegram. Tested against a pretend Cloudflare: `scripts/tmp/harness/edge_route_sim.ts` (19
+  cases, incl. "never pointed at an empty edge-in"). Add a candidate only after testing it from Jio and Airtel with our
+  Host. Emergency by hand: point www's CNAME back at `admissionhands-edge.pages.dev` in the Cloudflare dashboard (the
+  watchdog then reads "normal"); switching it off in the admin does the same.
+
 **Budget, measured:** 6–13 worker requests per page view (≈7 typical, 11–13 home) → 100k/day ≈ 14,000 page
 views; the 70k line ≈ 10,000. Past ~70k/day the user decides on Workers Paid ($5/mo) — never enable it ourselves.
 
