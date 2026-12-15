@@ -175,6 +175,16 @@ export default async function RootLayout({
             __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-SCQ3V4NFLS');(window.__ahLater||function(f){f()})(function(){var s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-SCQ3V4NFLS';document.head.appendChild(s);});`,
           }}
         />
+        {/* This page view's time to first byte, measured the way Google's field data does (responseStart − activationStart),
+            with the edge's location, cache state and network number from its Server-Timing header → POST /api/vitals
+            (2026-12-15). Sent a second after the load event, or when the page is left; no personal data. */}
+        {!isAdmin && (
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `(function(){var s=0;function send(){if(s)return;s=1;try{var n=performance.getEntriesByType("navigation")[0];if(!n||!navigator.sendBeacon)return;var a=n.activationStart||0,g=(n.serverTiming||[]).filter(function(x){return x.name==="edge"})[0],d=g?String(g.description).split(" "):[],c=navigator.connection||{},r=function(x){return Math.max(0,Math.round(x))};navigator.sendBeacon("/api/vitals",JSON.stringify({p:location.pathname,v:a>0?"prerender":n.type,t:r(n.responseStart-a),dns:r(n.domainLookupEnd-n.domainLookupStart),con:r(n.connectEnd-n.connectStart),tls:n.secureConnectionStart>0?r(n.connectEnd-n.secureConnectionStart):0,red:r(n.redirectEnd-n.redirectStart),req:r(n.responseStart-n.requestStart),co:d[0]||"",s:d[1]||"",asn:+(d[2]||0),e:c.effectiveType||"",rtt:c.rtt||0}))}catch(e){}}addEventListener("pagehide",send);function l(){setTimeout(send,1000)}document.readyState==="complete"?l():addEventListener("load",l)})();`,
+            }}
+          />
+        )}
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           {isAdmin ? (
             <main className="w-full">{children}</main>

@@ -43,6 +43,29 @@ function isImage(p) {
   return p === "/_next/image" || p.startsWith("/assets/images/uploads/");
 }
 
+// Ad and campaign tags never change what a page says, so they are left out of the cache key (2026-12-15): with them in it,
+// every click from an ad, a WhatsApp campaign or Google's own `srsltid` was a miss sent to Mumbai. The origin still gets
+// the full address, and the browser keeps it, so analytics still read the campaign.
+const TRACKING = /^(utm_[a-z_]+|gclid|gbraid|wbraid|gad_source|gad_campaignid|dclid|fbclid|msclkid|srsltid|_gl|igshid|ttclid|twclid|yclid|mc_cid|mc_eid|li_fat_id|epik|rdt_cid)$/i;
+function keySearch(url) {
+  if (!url.search) return "";
+  const sp = new URLSearchParams(url.search);
+  for (const k of [...sp.keys()]) if (TRACKING.test(k)) sp.delete(k);
+  sp.sort();
+  const s = sp.toString();
+  return s ? `?${s}` : "";
+}
+
+// Where and how a page was answered, for the page's own timing beacon (/api/vitals): the Cloudflare location, the cache
+// state and the visitor's network number (an ISP, never a person). Indian ISPs route Cloudflare's shared addresses abroad
+// — Jio to Singapore, Airtel to Marseille (measured 2026-12-15) — and this is how real visits show which.
+function timing(res, request, state) {
+  const cf = request.cf || {};
+  const desc = `${cf.colo || "?"} ${state} ${cf.asn || 0}`.replace(/[^A-Za-z0-9 _-]/g, "");
+  res.headers.set("server-timing", `edge;desc="${desc}"`);
+  return res;
+}
+
 /**
  * "image" | "html" | null. HTML is cached only for an anonymous document
  * request — the same rule the zone's "HTML for logged-out visitors" cache rule
@@ -143,8 +166,8 @@ const LIVE_PAGE = /^\/($|neet-pg-counselling(\/.*)?$|neet-pg-counselling-kaise-h
 // 24 hours since 2026-12-10 (it was 6), and MBBS state pages with them: Google's real-user data still put the site's
 // first byte at 0.87 s (p75) while every other vital was good, and a page whose words change is dropped from here within
 // a minute of the watcher seeing it (changedAt below), so the longer window cannot hold back a real change. A search
-// crawler has had the same 24 hours since 2026-11-11.
-const DATA_PAGE = /^\/(mbbs-india\/[^/]+|mbbs-india\/colleges\/[^/]+|md-ms-india\/(colleges|branches|states|stipend|fees|bond)\/.+|medical-colleges\/[^/]+|neet-ss\/[^/]+|neet-mds\/[^/]+|counselling\/(neet-pg|mbbs)\/[^/]+)$/;
+// crawler has had the same 24 hours since 2026-11-11. Since 2026-12-15 the day covers every page but LIVE_PAGE (hubs
+// too: the watcher reads them hourly and the edge drops a changed copy within a minute).
 const DATA_STALE_MS = 24 * 60 * 60 * 1000;
 
 // Pages whose words changed (src/lib/pageWatch.ts, 2026-11-18): a copy stored before its page changed is never served —
@@ -163,10 +186,19 @@ async function loadChanges(env, cache, metaKey) {
   const j = await res.json();
   const v = { at: Date.now(), c: j && j.c && typeof j.c === "object" ? j.c : {} };
   changes = v;
-  await cache.put(metaKey, new Response(JSON.stringify(v), { headers: { "content-type": "application/json", "cache-control": "public, max-age=600" } }));
+  // Kept a day, so a new isolate starts from a list (perhaps an older one) instead of none.
+  await cache.put(metaKey, new Response(JSON.stringify(v), { headers: { "content-type": "application/json", "cache-control": "public, max-age=86400" } }));
 }
 
-async function changedAt(path, env, ctx, cache, host) {
+/**
+ * When the page last changed, from the origin's list. `wait` (search crawlers only): wait up to 800 ms for a list older
+ * than 30 s, so an engine told about a change reads the change (edge test, 2026-11-18). A visitor never waits
+ * (2026-12-15): this site has so few visits per location that the list was nearly always older than 30 s, so almost every
+ * cached page waited on a round trip to Mumbai — from Singapore or Marseille, 100–300 ms added to a "HIT" (Jio and Airtel
+ * probes, 2026-12-15). A visitor is answered from the list in hand while a fresh one loads behind the visit; at worst one
+ * visit in the minute after a change sees the copy from before it, as the one-minute freshness window always allowed.
+ */
+async function changedAt(path, env, ctx, cache, host, wait) {
   const metaKey = new Request(`https://${host}/__meta/changes`, { method: "GET" });
   if (!changes.at) {
     const hit = await cache.match(metaKey).catch(() => null);
@@ -177,9 +209,7 @@ async function changedAt(path, env, ctx, cache, host) {
       } catch {}
     }
   }
-  if (changesLoading) {
-    await Promise.race([changesLoading, new Promise((r) => setTimeout(r, 800))]);
-  } else if (Date.now() - changes.at > CHANGES_EVERY) {
+  if (!changesLoading && Date.now() - changes.at > CHANGES_EVERY) {
     changesLoading = loadChanges(env, cache, metaKey)
       .catch(() => {
         changes = { at: Date.now() - CHANGES_EVERY + 15000, c: changes.c }; // try again in 15 s
@@ -188,10 +218,8 @@ async function changedAt(path, env, ctx, cache, host) {
         changesLoading = null;
       });
     ctx.waitUntil(changesLoading);
-    // Wait for it (at most 800 ms): answering from the older list let the first visit after a change — Googlebot's,
-    // perhaps — take the copy from before it (edge test, 2026-11-18). Every 30 s per isolate, ~0.1–0.2 s to Mumbai.
-    await Promise.race([changesLoading, new Promise((r) => setTimeout(r, 800))]);
   }
+  if (wait && changesLoading) await Promise.race([changesLoading, new Promise((r) => setTimeout(r, 800))]);
   return Number(changes.c[path] || 0);
 }
 
@@ -215,9 +243,10 @@ function finish(res, url) {
   return res;
 }
 
-function passThrough(res, url) {
+function passThrough(res, url, request) {
   const out = new Response(res.body, res);
   out.headers.set("x-edge", "PASS");
+  if ((out.headers.get("content-type") || "").includes("text/html")) timing(out, request, "PASS");
   return finish(out, url);
 }
 
@@ -225,27 +254,29 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const kind = cacheKind(request, url);
-    if (!kind) return passThrough(await fetch(originRequest(request, url, env)), url);
+    if (!kind) return passThrough(await fetch(originRequest(request, url, env)), url, request);
 
     const cache = caches.default;
+    const bot = kind === "html" && SEARCH_BOT.test(request.headers.get("user-agent") || "");
+    const html = (res, state) => finish(kind === "html" ? timing(res, request, state) : res, url);
     // One key space per kind, on the canonical host, so the pages.dev address
     // and www never share a copy.
-    const key = new Request(`https://${url.hostname}/__${kind}${url.pathname}${url.search}`, { method: "GET" });
+    const key = new Request(`https://${url.hostname}/__${kind}${url.pathname}${keySearch(url)}`, { method: "GET" });
     let cached = await cache.match(key);
     if (cached && kind === "html") {
-      const changed = await changedAt(url.pathname, env, ctx, cache, url.hostname).catch(() => 0);
+      const changed = await changedAt(url.pathname, env, ctx, cache, url.hostname, bot).catch(() => 0);
       if (changed && changed > Number(cached.headers.get("x-edge-stored") || 0)) cached = null; // stored before the page changed
     }
     if (cached) {
       const age = Date.now() - Number(cached.headers.get("x-edge-stored") || 0);
-      if (age < FRESH_MS) return finish(toVisitor(cached, "HIT"), url);
-      const bot = kind === "html" && SEARCH_BOT.test(request.headers.get("user-agent") || "");
-      const limit = bot
-        ? LIVE_PAGE.test(url.pathname) ? STALE.html : CRAWLER_STALE_MS
-        : kind === "html" && DATA_PAGE.test(url.pathname) ? DATA_STALE_MS : STALE[kind];
+      if (age < FRESH_MS) return html(toVisitor(cached, "HIT"), "HIT");
+      // Every page but the live ones may be a day old (2026-12-15; data pages since 2026-12-10, hubs ten minutes before):
+      // a page whose words change is dropped here within a minute of the watcher seeing it (changedAt above), so the day
+      // only spares the first visitor of the day at this location a trip to Mumbai.
+      const limit = kind === "html" ? (LIVE_PAGE.test(url.pathname) ? STALE.html : bot ? CRAWLER_STALE_MS : DATA_STALE_MS) : STALE[kind];
       if (age < limit) {
         ctx.waitUntil(revalidate(kind, cache, key, cached.clone(), request, url, env).catch(() => {}));
-        return finish(toVisitor(cached, "STALE"), url);
+        return html(toVisitor(cached, "STALE"), "STALE");
       }
     }
     // The origin failing (5xx, or no answer at all) is never shown while any copy of the page exists here — however
@@ -257,7 +288,7 @@ export default {
     } catch {}
     if (!res || res.status >= 500) {
       const spare = await cache.match(key).catch(() => null);
-      if (spare) return finish(toVisitor(spare, "STALE-ERROR"), url);
+      if (spare) return html(toVisitor(spare, "STALE-ERROR"), "STALE-ERROR");
       if (!res) {
         return finish(
           new Response("The site is restarting. Please try again in a moment.", {
@@ -272,6 +303,6 @@ export default {
     const out = new Response(res.body, res);
     out.headers.set("x-edge", "MISS");
     if (res.status >= 500 && !out.headers.has("retry-after")) out.headers.set("retry-after", "30");
-    return finish(out, url);
+    return html(out, "MISS");
   },
 };
