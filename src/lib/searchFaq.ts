@@ -19,7 +19,8 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { draftFor, type Draft } from "@/lib/huntAnswers";
 import { getPgStates } from "@/lib/pgStateQueries";
-import { officialAnswer, pastDeadline, wrongExam, wrongYear } from "@/lib/officialAnswer";
+import { heldRoundDates, officialAnswer, offTopic, pastDeadline, wrongExam, wrongYear } from "@/lib/officialAnswer";
+import { getBlocks } from "@/lib/content";
 import { branchWord } from "@/lib/huntBranch";
 
 /** An official page's answer is shown this many days after it was checked, then the hourly run checks it again. */
@@ -274,6 +275,17 @@ const livePages = unstable_cache(
   { revalidate: 600, tags: ["search-faqs"] },
 );
 
+/** Rounds MCC has on hold (the admin's `pg_schedule` rows with `hold` set): their dates in an answer are stale. */
+const heldRounds = unstable_cache(
+  async (): Promise<number[]> =>
+    (await getBlocks("pg_schedule"))
+      .filter((b) => typeof b.data?.hold === "string" && (b.data.hold as string).trim())
+      .map((b) => (/stray/i.test(b.title ?? "") ? 4 : Number((b.title ?? "").match(/round\s*(\d)/i)?.[1] ?? 0)))
+      .filter((n) => n > 0),
+  ["held-rounds-v1"],
+  { revalidate: 600, tags: ["content", "search-faqs"] },
+);
+
 /** One answer, rebuilt from live data and cached an hour (the builders read cached data themselves). */
 const answer = unstable_cache(async (question: string) => draftFor(question), ["search-faq-answer-v1"], { revalidate: 3600, tags: ["search-faqs", "seat-data"] });
 
@@ -287,7 +299,8 @@ export async function getSearchFaqs(path: string | null): Promise<SearchFaq[]> {
         if (!x.answer?.lead || !x.source_url) return null;
         // Placed before the year check existed: an answer about another year than the search stays off the page.
         const said = [x.answer.lead, ...(x.answer.points ?? [])].join(" ");
-        if (wrongYear(x.question, said) || wrongExam(x.question, said, path) || pastDeadline(said)) return null;
+        if (wrongYear(x.question, said) || wrongExam(x.question, said, path) || pastDeadline(said) || offTopic(x.question, said)) return null;
+        if (heldRoundDates(said, await heldRounds())) return null;
         return {
           id: x.id,
           question: x.question,

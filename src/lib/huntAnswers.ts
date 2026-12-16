@@ -947,7 +947,10 @@ const AUTHORITY_NAMED =
 /** A college's or a university's own site is not a counselling's. */
 const A_COLLEGE = /\b(college|institute|hospital|aiims|jipmer|pgimer|university)\b/i;
 /** Words beside a branch's fee that name no college ("radiology course fees in private college"). */
-const MONEY_FILLER = new Set(["course", "courses", "programme", "program", "degree", "near", "only"]);
+const MONEY_FILLER = new Set(
+  ("course courses programme program degree near only open category general gen unreserved obc sc st ews pwd ph seat " +
+    "average approx approximate range rupees rs inr lakh lakhs crore cost costs charges amount kya kitna kitni hindi").split(" "),
+);
 const day = (iso: string | Date | null) => {
   if (!iso) return null;
   const d = new Date(iso);
@@ -1201,7 +1204,8 @@ async function pickDraft(q: string, all: string, hasText: boolean, states: PgSta
     // state's or India's figures ("institute of naval medicine mumbai pg stipend", 2026-11-15 audit). Generic words
     // ("fees in private college") name no one.
     const named = fold(rest).trim().split(" ").filter((w) => w.length >= 3 && !placeWord(w) && !MONEY_FILLER.has(w));
-    if (!c && A_COLLEGE.test(q) && named.length) return null;
+    // Without the word "college" too (2026-12-16 audit): "dy patil dermatology fees" had India's MD Dermatology fees.
+    if (!c && named.length) return null;
     const st = stateIn(q, states);
     let scope: MoneyScope;
     if (c) {

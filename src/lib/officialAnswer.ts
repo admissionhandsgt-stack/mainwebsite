@@ -118,6 +118,31 @@ export function wrongExam(question: string, answer: string, path?: string): bool
   return !!path && !/^\/(mbbs-india|neet-ug|bds-india|counselling\/mbbs|ayush)/.test(path);
 }
 
+const AYUSH = /\b(ayush|bams|bhms|bums|bsms|ayurved\w*|homo?eopath\w*|unani|siddha|naturopathy)\b/i;
+const PAPERWORK = /\b(embassy|attestation|apostille|certificate verification|verification of certificates?|fee charged per certificate)\b/i;
+/**
+ * An answer about something the search did not ask (2026-12-16 audit): "west bengal registration fee payment" had WBMCC's
+ * PG AYUSH counselling fee, and "university of mysore fees" an embassy's fee for verifying a Mysore University certificate.
+ */
+export function offTopic(question: string, answer: string): boolean {
+  if (AYUSH.test(answer) && !AYUSH.test(question)) return true;
+  return PAPERWORK.test(answer) && !/\b(certificate|attestation|apostille|embassy|verification)\b/i.test(question);
+}
+
+/**
+ * Dates of a round MCC has put on hold (2026-12-16 audit): with Round 3 held since 4 Dec and no new dates, "neet pg
+ * counselling round 3 reporting dates" still printed the superseded "last date of joining is 12th Dec / 18th Dec". An
+ * answer that gives dates for a round whose `pg_schedule` row carries `hold` is not shown. `held` = round numbers
+ * (stray = 4).
+ */
+export function heldRoundDates(answer: string, held: number[]): boolean {
+  if (!held.length || !datesIn(answer).length) return false;
+  const ROMAN = ["", "I", "II", "III", "IV"];
+  return held.some((n) =>
+    new RegExp(`\\bround[\\s-]*(${n}|${ROMAN[n]})\\b|\\b${["", "1st", "2nd", "3rd", "4th"][n]} round\\b${n === 4 ? "|\\bstray\\b" : ""}`, "i").test(answer),
+  );
+}
+
 const SCHEMA = {
   type: "OBJECT",
   properties: {
@@ -166,6 +191,6 @@ export async function officialAnswer(question: string): Promise<OfficialAnswer |
   const text = flat(doc.raw ?? doc.content);
   if (figures(all).some((f) => !text.includes(f))) return null;
   if (FORBIDDEN.test(all) || COLLEGE_RANK.test(all)) return null;
-  if (wrongYear(question, all) || wrongExam(question, all) || pastDeadline(all)) return null;
+  if (wrongYear(question, all) || wrongExam(question, all) || pastDeadline(all) || offTopic(question, all)) return null;
   return { lead, points, sourceUrl: doc.url, sourceTitle: doc.title.trim() || host(doc.url), asOf: out.as_of?.trim() || null };
 }

@@ -22,8 +22,19 @@ const CARE_PLACE = /\b(hospitals?|netralaya|eye care|nursing home|cancer (hospit
 const COST = /\b(fees?|cost|costs|charges?|price|rates?)\b/i;
 const TRAINING = /\b(pg|dnb|drnb|md|ms|mds|diploma|fellowship|course|seats?|admission|stipend|neet|college|cut ?off|counsell?ing|residency|resident|bond|quota)\b/i;
 
+/**
+ * A clinical value, not an admission (2026-12-16 audit): "cutoff for pulmonary hypertension" had MD Respiratory
+ * Medicine's NEET PG cut off. A disease or a lab value with no course, seat or college word is a doctor's question.
+ */
+const CLINICAL =
+  /\b(hypertension|diabetes|hba1c|bmi|blood pressure|cholesterol|creatinine|egfr|troponin|tsh|h(a)?emoglobin|platelets?|glucose|sugar|ldl|hdl|vitamin|psa|d-?dimer|ferritin|bilirubin|qtc|ejection fraction|anemia|anaemia|thyroid|cancer stage|score for)\b/i;
+const ADMISSION = /\b(neet|pg|md|ms|dnb|seats?|colleges?|stipend|fees?|course|admission|counsell?ing|rank|quota|round)\b/i;
+/** Not a medical admission at all: Odisha's school board, a job/aggregator portal, Karnataka's MBA/MTech entrance. */
+const NOISE = /\b(chse|sarkari ?result|pg ?cet)\b/i;
+
 export function notOurs(q: string): boolean {
-  if (PATIENT.test(q) || FOREIGN.test(q) || BILLING.test(q)) return true;
+  if (PATIENT.test(q) || FOREIGN.test(q) || BILLING.test(q) || NOISE.test(q)) return true;
+  if (CLINICAL.test(q) && !ADMISSION.test(q.replace(/\bcut ?off\b/gi, ""))) return true;
   if (CARE_PLACE.test(q) && COST.test(q) && !TRAINING.test(q)) return true;
   if (DOCTOR.test(q) && !COURSE.test(q)) return true;
   return SALARY.test(q) && !RESIDENT.test(q);
