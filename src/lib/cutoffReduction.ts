@@ -87,7 +87,7 @@ export interface CutReduction {
   latest: CutNotice[];
   /** NBEMS's notice lowering NEET MDS's cut off this year, if there is one (dental PG — a different exam). */
   mds: CutNotice | null;
-  /** The newest of all of them (YYYY-MM-DD), for the page's date. */
+  /** The newest of all of them, the latest updates included (YYYY-MM-DD), for the page's date. */
   newest: string | null;
 }
 
@@ -165,11 +165,11 @@ export const getCutReduction = unstable_cache(
       // The counselling's own latest word, MCC's and NBEMS's: rounds, seats and vacancies, resignation, schedules. Two
       // listings of one notice (MCC lists some twice, once with its date in the title) are one.
       const recent = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10);
-      const RELEVANT = /round|vacan|seat|resign|schedule|percentil|cut.?off|result|registration|counsell?ing|hold/i;
+      const RELEVANT = /choice.?filling|round|vacan|seat|resign|schedule|percentil|cut.?off|result|registration|counsell?ing|hold/i;
       const TRIVIA = /pwd portal|is available now|will remain available|now available|extended upto|list of eligible candidates/i;
       const latestKeys = new Map<string, CutNotice>();
       const latest = fromFeed
-        .filter((n) => n.on && n.on >= recent && n.on >= `${year}-08-01` && RELEVANT.test(n.title) && !TRIVIA.test(n.title) && !NOT_PG.test(n.title))
+        .filter((n) => n.on && n.on >= recent && n.on >= `${year}-08-01` && RELEVANT.test(n.title) && (!TRIVIA.test(n.title) || /choice.?filling/i.test(n.title)) && !NOT_PG.test(n.title))
         .sort(byDate)
         .map((n) => ({ ...n }))
         .filter((n) => {
@@ -183,13 +183,13 @@ export const getCutReduction = unstable_cache(
           return true;
         })
         .slice(0, 12);
-      const newest = [...current, ...states, ...advisories, ...(mds ? [mds] : [])].map((n) => n.on ?? "").sort().pop() || null;
+      const newest = [...current, ...states, ...advisories, ...(mds ? [mds] : []), ...latest.slice(0, 1)].map((n) => n.on ?? "").sort().pop() || null;
       return { year, current, states, advisories, latest, earlier, mds, newest };
     } catch (error) {
       logError(error, { route: "cutoffReduction" });
       return { year, current: [], states: [], advisories: [], latest: [], earlier: [], mds: null, newest: null };
     }
   },
-  ["cut-reduction-v2"],
+  ["cut-reduction-v3"],
   { revalidate: 900, tags: ["alerts"] },
 );

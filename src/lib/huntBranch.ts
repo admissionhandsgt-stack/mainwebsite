@@ -36,6 +36,7 @@ async function notOutNote(asked: RoundSpec | null, spec: RoundSpec, year: number
   if (!asked || asked.round === spec.round) return "";
   if (year === running && asked.schedule) {
     const row = (await getPgProcessContent().catch(() => null))?.schedule.find((r) => r.round.trim().toLowerCase() === asked.schedule);
+    if (row?.hold?.resumed) return `${asked.label} result of NEET PG ${year} is not out yet. ${row.hold.resumed.text.replace(/\.$/, "")}. The latest result is ${spec.label}. `;
     if (row?.hold) return `${asked.label} of NEET PG ${year} is on hold: ${row.hold.text.replace(/\.$/, "")}. The latest result is ${spec.label}. `;
   }
   return `${asked.label} result of NEET PG ${year} is not out yet; the latest is ${spec.label}. `;

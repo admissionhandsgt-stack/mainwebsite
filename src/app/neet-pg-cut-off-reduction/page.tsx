@@ -227,17 +227,18 @@ export async function generateMetadata(): Promise<Metadata> {
   // As searched ("neet pg cut off reduction 2026"); "Notice Out" only with a notice on the page. While none is listed, the
   // question people type most ("will neet pg 2026 cut off be reduced": ~1,800 impressions a day at the end of Nov 2026,
   // 0.1% clicked) is in the title, and the description answers it first.
-  // While MCC or NBEMS has said no reduction is decided (2026-12-05: MCC's Notice No. 15 of 3 Dec), the title says the
-  // question and the day of the latest word — news searches ("neet pg cut off reduction news / latest") pick the freshest.
+  // While MCC or NBEMS has said no reduction is decided (2026-12-05: MCC's Notice No. 15 of 3 Dec), the title asks the
+  // question and the description answers it with who said so and when.
   const denied = !out && !!d.adv;
   const advShort = d.adv?.on ? new Date(`${d.adv.on}T12:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) : "";
   const title = out
     ? fitTitle(`NEET PG Cut Off Reduction ${d.year}: Revised Percentile, Notice Out`, `NEET PG Cut Off Reduction ${d.year}: Notice Out`, `NEET PG Cut Off Reduction ${d.year}`)
     : denied
     ? fitTitle(
-        `NEET PG Cut Off Reduction ${d.year}: Will It Be Reduced? ${d.adv!.by}, ${advShort}`,
-        `NEET PG Cut Off Reduction ${d.year}: Will It Be Reduced? Latest`,
-        `NEET PG Cut Off Reduction ${d.year}: Will It Be Reduced?`,
+        // "neet pg 2026 revised cut off" and "neet pg 2026 cut off reduction" are the page's biggest searches (Search
+        // Console, 5-19 Dec 2026); the advisory's day in the title had begun to read as an old page.
+        `NEET PG ${d.year} Cut Off Reduction: Is the Revised Cut Off Out?`,
+        `NEET PG ${d.year} Cut Off Reduction: Revised Cut Off`,
       )
     : fitTitle(
         `NEET PG Cut Off Reduction ${d.year}: Will It Be Reduced? Latest`,
@@ -252,6 +253,8 @@ export async function generateMetadata(): Promise<Metadata> {
       )
     : denied
     ? fitDescription(
+        `No revised cut off for NEET PG ${d.year} yet (${t.adv_by}, ${advShort}). It stands at ${t.gen}/${t.out_of} General/EWS, ${t.pwd} PwBD, ${t.res} SC/ST/OBC. ${d.prevYear}'s was lowered on ${t.prev_date}.`,
+        `No revised cut off for NEET PG ${d.year} yet (${t.adv_by}, ${advShort}). It stands at ${t.gen}/${t.out_of} General/EWS, ${t.pwd} PwBD, ${t.res} SC/ST/OBC.`,
         `Will the NEET PG ${d.year} cut off be reduced? Not yet: on ${t.adv_date} ${t.adv_by} said no decision has been taken and called the reduction news fake. ${d.prevYear}'s came on ${t.prev_date}, for round 3.`,
         `NEET PG ${d.year} cut off reduction: not yet. ${t.adv_by} (${t.adv_date}) says no decision has been taken and the news is fake. ${d.year}: ${t.gen}/${t.out_of} General/EWS.`,
         `NEET PG ${d.year} cut off reduction: not yet, ${t.adv_by} said on ${t.adv_date}. The revised cut off appears here the day NBEMS posts it.`,
@@ -343,9 +346,13 @@ export default async function NeetPgCutOffReductionPage() {
 
   const faqs = [
     { question: c.faq_will_q, answer: out ? c.faq_will_out_a : denied ? c.faq_will_denied_a : c.faq_will_a },
+    !out && r ? { question: c.faq_revised_q, answer: c.faq_revised_a } : null,
     denied ? { question: c.faq_fake_q, answer: c.faq_fake_a } : null,
+    !out ? { question: c.faq_spot_q, answer: c.faq_spot_a } : null,
     !out ? { question: c.faq_when_q, answer: c.faq_when_a } : null,
+    !out && r ? { question: c.faq_gap_q, answer: c.faq_gap_a } : null,
     !out ? { question: c.faq_vacant_q, answer: c.faq_vacant_a } : null,
+    !out ? { question: c.faq_committee_q, answer: c.faq_committee_a } : null,
     t.vac_clear ? { question: c.faq_vac_branch_q, answer: c.faq_vac_branch_a } : null,
     t.gen_share ? { question: c.faq_pct_how_q, answer: c.faq_pct_how_a } : null,
     t.pct7 && !out ? { question: c.faq_pct_low_q, answer: c.faq_pct_low_a } : null,

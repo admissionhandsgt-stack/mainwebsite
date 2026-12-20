@@ -38,7 +38,17 @@ export type ScheduleRound = {
    * stay, MCC Notice No. 10). Set in Admin → Content → "NEET PG · MCC schedule" (`hold`, `hold_url`, `hold_on`); while it
    * is set, the round's page says "on hold" with MCC's reason instead of "expected" or "later than MCC's schedule".
    */
-  hold?: { text: string; url?: string; on?: string };
+  hold?: {
+    text: string;
+    url?: string;
+    on?: string;
+    /**
+     * The counselling moves again but MCC has given no new dates (2026-12-20: Round 3's choice filling was back on 10 Dec
+     * with no schedule). Set with `resumed`, `resumed_url`, `resumed_on` beside `hold`: the pages say "not out yet" with
+     * this line instead of "on hold", while the old dates stay out of the search answers, as under any hold.
+     */
+    resumed?: { text: string; url?: string; on?: string };
+  };
 };
 
 export const NEET_PG_SCHEDULE = {

@@ -4447,8 +4447,9 @@ export const PAGE_COPY = {
       subtitle_denied: {
         label: "Hero line, MCC/NBEMS has denied a reduction — {year}, {adv_by}, {adv_date}, {gen}, {gen_pct}, {pwd}, {res}, {out_of}, {prev_year}, {prev_date}",
         value:
-          "Not yet. On {adv_date} {adv_by} said no decision to reduce the NEET PG {year} counselling percentile has been taken so far, and called the reduction news going round fake. The cut off declared with the result stands: {gen} marks for General/EWS ({gen_pct} percentile), {pwd} for General PwBD and {res} for SC/ST/OBC, out of {out_of}. In {prev_year}, NBEMS lowered it on {prev_date}, for round 3.",
+          "Not yet: there is no revised cut off for NEET PG {year}. On {adv_date} {adv_by} said no decision to reduce the NEET PG {year} counselling percentile has been taken so far, and called the reduction news going round fake. The cut off declared with the result stands: {gen} marks for General/EWS ({gen_pct} percentile), {pwd} for General PwBD and {res} for SC/ST/OBC, out of {out_of}. In {prev_year}, NBEMS lowered it on {prev_date}, for round 3.",
         long: true,
+        was: ["Not yet. On {adv_date} {adv_by} said no decision to reduce the NEET PG {year} counselling percentile has been taken so far, and called the reduction news going round fake. The cut off declared with the result stands: {gen} marks for General/EWS ({gen_pct} percentile), {pwd} for General PwBD and {res} for SC/ST/OBC, out of {out_of}. In {prev_year}, NBEMS lowered it on {prev_date}, for round 3."],
       },
       tile_status_denied: { label: "Tile: denied for now", value: "Not yet" },
       status_denied: {
@@ -4469,11 +4470,19 @@ export const PAGE_COPY = {
           "Latest updates — what a notice says, one per line \"YYYY-MM-DD | what it says | official or news link\". A line whose link is a notice already listed explains that notice; any other line is listed by its date. Lines older than six weeks are not shown.",
         long: true,
         value: [
-          "2026-12-04 | Round 3 is on hold while MCC reopens the resignation of Round 1 and Round 2 seats, from 5 PM on 4 Dec to 12 noon on 7 Dec 2026, after the Delhi High Court's order of 3 Dec; the counselling resumes once the resignation window closes (MCC Notice No. 16). | https://cdnbbsr.s3waas.gov.in/s3e0f7a4d0ef9b84b83b693bbf3feb8e6e/uploads/2026/12/20261204391808519.pdf",
+          "2026-12-10 | MCC's PG page says choice filling is available now. MCC has posted no last date for it and no new Round 3 schedule with it. | https://mcc.nic.in/choice-filling-is-available-now/",
+          "2026-12-07 | The resignation window for Round 1 and Round 2 seats was extended from 12 noon to 6 PM on 7 Dec 2026. | https://mcc.nic.in/the-resignation-for-round-1-and-round-2-of-pg-2026-further-extended-till-600-pm-07-12-2026/",
+          "2026-12-04 | Round 3 was put on hold while MCC reopened the resignation of Round 1 and Round 2 seats, from 5 PM on 4 Dec to 12 noon on 7 Dec 2026, after the Delhi High Court's order of 3 Dec; the counselling was to resume once the window closed (MCC Notice No. 16). | https://cdnbbsr.s3waas.gov.in/s3e0f7a4d0ef9b84b83b693bbf3feb8e6e/uploads/2026/12/20261204391808519.pdf",
           "2026-12-03 | MCC Notice No. 15: no decision on percentile reduction in PG Counselling 2026 has been taken by the competent authority so far; the reduction news in the public domain is fake. MCC hosts no website other than mcc.nic.in. | https://cdnbbsr.s3waas.gov.in/s3e0f7a4d0ef9b84b83b693bbf3feb8e6e/uploads/2026/12/202612031818184912.pdf",
           "2026-12-02 | The Supreme Court heard the plea against NEET PG 2025's cut off reduction (Justices P.S. Narasimha and Alok Aradhe) and said it will issue directions to stop recurring litigation rather than deliver a judgment, as Medical Dialogues reported. | https://medicaldialogues.in/news/education/medical-admissions/over-31000-seats-still-vacant-will-cut-off-be-reduced-for-neet-pg-counselling-2026-184431",
           "2026-11-30 | MCC's Round 3 seat lists: 10,382 seats on the clear vacancy list, and 21,095 on the virtual vacancy list (seats that open only if the candidates holding them upgrade or leave). | https://cdnbbsr.s3waas.gov.in/s3e0f7a4d0ef9b84b83b693bbf3feb8e6e/uploads/2026/11/20261130492821281.pdf",
         ].join("\n"),
+        was: [[
+          "2026-12-04 | Round 3 is on hold while MCC reopens the resignation of Round 1 and Round 2 seats, from 5 PM on 4 Dec to 12 noon on 7 Dec 2026, after the Delhi High Court's order of 3 Dec; the counselling resumes once the resignation window closes (MCC Notice No. 16). | https://cdnbbsr.s3waas.gov.in/s3e0f7a4d0ef9b84b83b693bbf3feb8e6e/uploads/2026/12/20261204391808519.pdf",
+          "2026-12-03 | MCC Notice No. 15: no decision on percentile reduction in PG Counselling 2026 has been taken by the competent authority so far; the reduction news in the public domain is fake. MCC hosts no website other than mcc.nic.in. | https://cdnbbsr.s3waas.gov.in/s3e0f7a4d0ef9b84b83b693bbf3feb8e6e/uploads/2026/12/202612031818184912.pdf",
+          "2026-12-02 | The Supreme Court heard the plea against NEET PG 2025's cut off reduction (Justices P.S. Narasimha and Alok Aradhe) and said it will issue directions to stop recurring litigation rather than deliver a judgment, as Medical Dialogues reported. | https://medicaldialogues.in/news/education/medical-admissions/over-31000-seats-still-vacant-will-cut-off-be-reduced-for-neet-pg-counselling-2026-184431",
+          "2026-11-30 | MCC's Round 3 seat lists: 10,382 seats on the clear vacancy list, and 21,095 on the virtual vacancy list (seats that open only if the candidates holding them upgrade or leave). | https://cdnbbsr.s3waas.gov.in/s3e0f7a4d0ef9b84b83b693bbf3feb8e6e/uploads/2026/11/20261130492821281.pdf",
+        ].join("\n")],
       },
       subtitle_out: {
         label: "Hero line, a reduction notice is listed — {notice_by}, {notice_title}, {notice_date}",
@@ -4578,6 +4587,34 @@ export const PAGE_COPY = {
         long: true,
         value:
           "Not so far. On {adv_date} {adv_by} said no decision to reduce the percentile for NEET PG {year} counselling has been taken by the competent authority, and called the reduction news going round fake. A reduction is decided by the Health Ministry and notified by NBEMS. It was lowered for every NEET PG from 2021 to {prev_year}; in {prev_year} after two rounds of counselling, by NBEMS's notice of {prev_date}, for round 3. Whether it happens this year is known only from NBEMS's notice.",
+      },
+      faq_revised_q: { label: "FAQ: revised cut off — {year}", value: "What is the NEET PG {year} revised cut off?" },
+      faq_revised_a: {
+        label: "…answer, none listed — {year}, {date}, {gen}, {pwd}, {res}, {out_of}",
+        long: true,
+        value:
+          "There is none yet: no notice revising the NEET PG {year} cut off is listed here. The cut off in force is the one NBEMS declared with the result on {date}: {gen} marks for General/EWS, {pwd} for General PwBD and {res} for SC/ST/OBC, out of {out_of}. When NBEMS posts revised marks, they go on this page beside these.",
+      },
+      faq_spot_q: { label: "FAQ: spotting a fake notice", value: "How do I check whether a NEET PG cut off reduction notice is real?" },
+      faq_spot_a: {
+        label: "…answer",
+        long: true,
+        value:
+          "Open natboard.edu.in and look for it in NBEMS's own list of notices. NBEMS's earlier notices name the exam year and give the revised percentile and marks for each category. MCC says it hosts no website other than mcc.nic.in, so a lookalike address is not MCC's. Do not register, pay or give up a seat on the strength of a screenshot or a forwarded PDF.",
+      },
+      faq_gap_q: { label: "FAQ: how long after the result", value: "How long after the result was the NEET PG cut off reduced in earlier years?" },
+      faq_gap_a: {
+        label: "…answer (NBEMS's dates) — {year}, {date}",
+        long: true,
+        value:
+          "NEET PG 2025: 147 days, from the result on 19 August 2025 to the notice of 13 January 2026. NEET PG 2024: lowered first in January 2025 and again on 25 February 2025, 186 days after the result of 23 August 2024. NEET PG 2023: 190 days, from 14 March to 20 September 2023. The NEET PG {year} result came on {date}. This is the record of earlier years, not a forecast for {year}.",
+      },
+      faq_committee_q: { label: "FAQ: expert committee (blank answer hides it) — {year}", value: "What has the expert committee said about reducing the NEET PG cut off?" },
+      faq_committee_a: {
+        label: "…answer — {year}",
+        long: true,
+        value:
+          "The Union government's expert committee has said qualifying cut offs should not be lowered only to fill vacant seats, as Medical Dialogues reported on 2 December 2026. That is the committee's view, not a decision on NEET PG {year}: the cut off changes only when NBEMS posts a notice.",
       },
       faq_fake_q: { label: "FAQ: is the reduction news true — {year}", value: "Is the NEET PG {year} cut off reduction news true?" },
       faq_fake_a: {
@@ -5466,6 +5503,15 @@ export const PAGE_COPY = {
           "MCC has kept the {round} result on hold: {hold}. It is here the moment MCC declares it: MCC's own PDF, seats allotted by branch, quota, category and state, and the last rank admitted in each branch. Do not pay a fee or join on the basis of any unofficial list.",
         long: true,
       },
+      // 2026-12-20: Round 3's choice filling was back on 10 Dec without new dates, and the page still said "on hold". Shown
+      // while the schedule row carries `resumed` beside `hold`.
+      accent_resumed: { label: "Hero title, coloured part, the round moves again after a hold, no dates yet", value: "not out yet" },
+      subtitle_resumed: {
+        label: "Hero line, the round moves again after a hold — {round}, {resumed} (from the schedule row)",
+        value:
+          "MCC has not declared the {round} result yet. {resumed}. The result is here the moment MCC declares it: MCC's own PDF, seats allotted by branch, quota, category and state, and the last rank admitted in each branch. Do not pay a fee or join on the basis of any unofficial list.",
+        long: true,
+      },
       subtitle_overdue: {
         label: "Hero line, MCC's date passed and not out — {round}, {result_date}, {expected}",
         value:
@@ -5567,6 +5613,29 @@ export const PAGE_COPY = {
         label: "Round 3 page of the running year — link to MCC's Round 3 vacant seats, branch wise",
         value: "MCC's Round 3 vacant seats, branch wise: clear and virtual vacancies by branch, seat type and state",
       },
+      // A round that was on hold and moves again without new dates (2026-12-20, Round 3).
+      faq_h_out_q: { label: "Question, after a hold: is the result out — {year}, {round_lc}", value: "Is the NEET PG {year} {round_lc} result out?" },
+      faq_h_out_a: {
+        label: "Answer — {year}, {round_lc}, {resumed}",
+        value:
+          "Not yet. MCC has not declared the NEET PG {year} {round_lc} result. {resumed}. When MCC posts the result PDF, this page links it and shows the seats allotted and the last rank admitted, branch by branch.",
+        long: true,
+      },
+      faq_h_when_q: { label: "Question, after a hold: the result date — {year}, {round_lc}", value: "When will the NEET PG {year} {round_lc} result be declared?" },
+      faq_h_when_a: {
+        label: "Answer — {round_lc}",
+        value:
+          "MCC has not given a date. The {round_lc} dates in its earlier schedule no longer hold, and a new date is official only when it is in a notice on mcc.nic.in. The result follows once choice filling and locking have closed. MCC's new dates go on this page when it posts them.",
+        long: true,
+      },
+      faq_h_choice_q: { label: "Question, after a hold: choice filling — {year}, {round_lc}", value: "Is NEET PG {year} {round_lc} choice filling open, and what is the last date?" },
+      faq_h_choice_a: {
+        label: "Answer — {resumed}",
+        value: "{resumed}. Since no last date is posted, fill and lock your choices on mcc.nic.in early, and check MCC's site daily for a closing notice.",
+        long: true,
+      },
+      faq_h_why_q: { label: "Question, after a hold: why — {year}, {round_lc}", value: "Why was NEET PG {year} {round_lc} put on hold?" },
+      faq_h_why_a: { label: "Answer — {hold} (from the schedule row)", value: "MCC put the round on hold: {hold}.", long: true },
       // An awaited round's questions, as searched ("neet pg round 3 date", "… rules", "… registration", "… eligibility",
       // "can i resign round 3 seat", "… cut off 2025", "what is mop up round in neet pg"; 2026-11-20).
       faq_r_when_q: { label: "Question, awaited round: dates — {year}, {round_lc}", value: "When is NEET PG {year} {round_lc}?" },

@@ -171,6 +171,22 @@ export async function generateMetadata(props: { params: Promise<Params> }): Prom
       ),
       keywords,
     });
+  } else if (hold?.resumed) {
+    // The round moves again without new dates (2026-12-20): "neet pg 2026 round 3 result" is answered as it stands.
+    const now = hold.resumed.text.replace(/\.$/, "");
+    meta = await resolveMetadata(path, {
+      title: fitTitle(
+        `NEET PG ${T} Result ${year}: Not Out Yet, Date & Choice Filling`,
+        `NEET PG ${T} Result ${year}: Not Out Yet, Latest Date`,
+        `NEET PG ${year} ${T} Result: Not Out Yet`,
+      ),
+      description: fitDescription(
+        ...(prev ? [`NEET PG ${year} ${lc} result is not out yet. ${now}. ${prev.year}'s cut off here.`] : []),
+        `NEET PG ${year} ${lc} result is not out yet. ${now}.`,
+        `NEET PG ${year} ${lc} result is not out yet. MCC's latest notice, the choice filling status and the rules of the round are here.`,
+      ),
+      keywords: `${keywords}, NEET PG ${year} ${lc} result date, NEET PG ${year} ${lc} choice filling last date`,
+    });
   } else if (hold) {
     // MCC has put the round on hold (2026-11-17, Round 2: the Madras High Court's interim stay) — said in the title, as it
     // is searched ("neet pg round 2 result on hold"), with MCC's reason in the description.
@@ -315,6 +331,7 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
     result_date: steps?.result,
     reporting: steps?.reporting,
     hold: year === current ? row?.hold?.text?.replace(/\.$/, "") : undefined,
+    resumed: year === current ? row?.hold?.resumed?.text?.replace(/\.$/, "") : undefined,
     round_nth: ORDINAL[spec.order] ?? lc,
     next_window: nextWhen?.window,
     next_join_by: nextWhen?.joinBy ?? undefined,
@@ -353,13 +370,16 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
   const overdue = !live && !out && !!when?.expected && Date.now() > when.expected.getTime() + 18.5 * 3600 * 1000;
   // MCC has put the round on hold (the admin's schedule row carries MCC's reason): that, before any date.
   const held = !live && !out && year === current && !!row?.hold;
-  const accent = live ? copy.accent_live : out ? copy.accent_out : held ? copy.accent_hold : overdue ? copy.accent_overdue : expected ? copy.accent_pending : copy.accent_pending_nodate;
+  const resumed = held && !!row?.hold?.resumed;
+  const accent = live ? copy.accent_live : out ? copy.accent_out : resumed ? copy.accent_resumed : held ? copy.accent_hold : overdue ? copy.accent_overdue : expected ? copy.accent_pending : copy.accent_pending_nodate;
   const subtitle = live
     ? copy.subtitle_live
     : state.status === "failed"
       ? copy.subtitle_failed
       : out
         ? copy.subtitle_out
+        : resumed
+          ? copy.subtitle_resumed
         : held
           ? copy.subtitle_hold
         : overdue && steps?.result
@@ -423,6 +443,15 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
     : [];
 
   const faqs = [
+    // A round that was on hold and moves again: the result, its date, choice filling and the hold, as searched.
+    ...(resumed
+      ? [
+          { question: body.faq_h_out_q, answer: body.faq_h_out_a },
+          { question: body.faq_h_when_q, answer: body.faq_h_when_a },
+          { question: body.faq_h_choice_q, answer: body.faq_h_choice_a },
+          { question: body.faq_h_why_q, answer: body.faq_h_why_a },
+        ]
+      : []),
     ...(!result && steps?.choiceFilling && steps.choiceLocking && steps.registration && steps.result && steps.reporting
       ? [{ question: body.faq_dates_q, answer: body.faq_dates_a }]
       : []),
@@ -441,7 +470,7 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
     ...(!result && when?.joinBy ? [{ question: body.faq3_q, answer: body.faq3_a }] : []),
     // The awaited round's own questions (2026-11-20, Round 3): dates for both counsellings, who can take part,
     // registration, seats, resigning, upgrading, last year's cut off and the round's other name — from the bulletin.
-    ...(!result && rule && when?.window && row?.state && row.state !== "—" ? [{ question: body.faq_r_when_q, answer: body.faq_r_when_a }] : []),
+    ...(!result && !held && rule && when?.window && row?.state && row.state !== "—" ? [{ question: body.faq_r_when_q, answer: body.faq_r_when_a }] : []),
     ...(!result && rule?.who ? [{ question: body.faq_r_who_q, answer: body.faq_r_who_a }] : []),
     ...(!result && rule?.register ? [{ question: body.faq_r_register_q, answer: body.faq_r_register_a }] : []),
     ...(!result && rule?.seats ? [{ question: body.faq_r_seats_q, answer: body.faq_r_seats_a }] : []),

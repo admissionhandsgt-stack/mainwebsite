@@ -414,3 +414,21 @@ are no longer public — only its special stray round, which alone would mislead
 `D:/Admisson Hands/ss_data` (outside the repo). NEET **MDS** results (R1–R3, stray) are in MCC's main
 archive too — not loaded yet.
 
+
+## Cut off reduction and Round 3 pages for the December searches (2026-12-20)
+
+Owner: "I want to be in top 3 … extensive questions answers". `/neet-pg-cut-off-reduction` held most of the site's
+unclaimed impressions (about 25,000 in 15 days, positions 4–10). Google's AI Overview answers these searches first, so
+clicks stay low even at a good position; a higher place is worth less here than its impressions suggest.
+
+- **Title and description** now carry "Revised Cut Off" (the biggest searches: "neet pg 2026 revised cut off", "neet pg
+  revised cut off 2026", "neet pg 2026 cut off reduction") and the marks in force. The advisory's day ("MCC, 3 Dec") left the title: it read as an old page.
+- **New questions:** the revised cut off, how to check a notice is real, how long after the result earlier reductions came
+  (the record, never a forecast), and the expert committee's view. No line says a reduction will or will not come.
+- **Updates list:** MCC's "Choice filling is available now" was dropped as trivia (`TRIVIA` in `lib/cutoffReduction.ts`);
+  a choice-filling notice is always kept. `newest` counts the latest update, so the sitemap date follows a real notice.
+- **A hold that has moved on:** Round 3's page said every step was paused ten days after MCC reopened choice filling.
+  `resumed`, `resumed_url`, `resumed_on` sit beside `hold` in Admin → Content → "NEET PG · MCC schedule": the pages then
+  say "not out yet" with that line and answer result / date / choice filling / why. `hold` stays set, because it keeps the old
+  dates out of the search answers. When MCC posts new dates, fill them in and empty `hold*`, `resumed*` and `revision*`.
+  Never put a day ("10 Dec") in `aiq` while no date is known: `roundSchedule()` reads the last date there as the result day.

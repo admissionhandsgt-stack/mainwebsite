@@ -60,7 +60,14 @@ export async function getPgProcessContent(): Promise<{
               ? { title: str(b.data?.revision), url: str(b.data?.revision_url) || undefined, on: str(b.data?.revision_on) || undefined }
               : undefined,
             hold: str(b.data?.hold)
-              ? { text: str(b.data?.hold), url: str(b.data?.hold_url) || undefined, on: str(b.data?.hold_on) || undefined }
+              ? {
+                  text: str(b.data?.hold),
+                  url: str(b.data?.hold_url) || undefined,
+                  on: str(b.data?.hold_on) || undefined,
+                  resumed: str(b.data?.resumed)
+                    ? { text: str(b.data?.resumed), url: str(b.data?.resumed_url) || undefined, on: str(b.data?.resumed_on) || undefined }
+                    : undefined,
+                }
               : undefined,
           }))
       : NEET_PG_SCHEDULE.rounds,

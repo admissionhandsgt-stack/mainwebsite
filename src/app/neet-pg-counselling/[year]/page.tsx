@@ -102,7 +102,8 @@ export default async function CounsellingYearPage(props: { params: Promise<Param
     if (r.state.status === "detected") return { text: body.chip_out, tone: "out" as const };
     if (r.state.status === "failed") return { text: body.chip_failed, tone: "out" as const };
     // MCC has put the round on hold (the admin's schedule row, `hold`).
-    if (year === current && r.spec.schedule && schedule.find((s) => s.round.trim().toLowerCase() === r.spec.schedule)?.hold)
+    const hold = year === current && r.spec.schedule ? schedule.find((s) => s.round.trim().toLowerCase() === r.spec.schedule)?.hold : undefined;
+    if (hold && !hold.resumed)
       return { text: body.chip_hold, tone: "pending" as const };
     return {
       text: r.when?.expected
