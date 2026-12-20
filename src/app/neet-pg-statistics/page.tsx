@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { LinkCards } from "@/components/counsel/CounselBlocks";
 import Link from "@/components/ui/Link";
 import { fitDescription, fitTitle } from "@/lib/seoTitle";
+import { NEET_LIMITS } from "@/lib/neetLimits";
 import { resolveMetadata } from "@/lib/content";
 import { getPgStatistics } from "@/lib/pgStatistics";
 import { getSeatMatrixOverview, MATRIX_LABEL } from "@/lib/pgSeatData";
@@ -57,11 +58,16 @@ async function load() {
   return { s, m, live, now, prev, mdms, pgAll, r1, rounds, roundYears, withNmc, clinical };
 }
 
+/** "Appeared" only where NBEMS's own count of who appeared is the count it ranked (NEET PG 2026: 2,65,960 both). */
+const appearedIn = (y: number, ranked: number) => NEET_LIMITS.pg.exam === `NEET PG ${y}` && NEET_LIMITS.pg.appeared === ranked;
+
 export async function generateMetadata(): Promise<Metadata> {
   const p = await load();
   const y = p?.now.year;
   return resolveMetadata(PATH, {
     title: fitTitle(
+      // "how many students appeared for neet pg 2026", "neet pg 2026 total candidates" (Search Console, Dec 2026).
+      ...(p ? [`NEET PG ${y} Total Candidates: How Many Appeared, Seats & Ratio`] : []),
       `NEET PG Statistics ${y ?? ""}: Candidates, MD/MS Seats & Rounds`.replace(" :", ":"),
       `NEET PG ${y ?? ""} Statistics: Candidates & Seats`.replace("  ", " "),
       "NEET PG Statistics: Candidates & Seats",
@@ -69,6 +75,9 @@ export async function generateMetadata(): Promise<Metadata> {
     description: fitDescription(
       ...(p
         ? [
+            ...(appearedIn(p.now.year, p.now.ranked)
+              ? [`${n(p.now.ranked)} candidates appeared for NEET PG ${y}, for ${n(p.mdms)} MD/MS seats (NMC): ${(p.now.ranked / p.mdms).toFixed(1)} per seat. MCC's seat matrix, rounds and scores, year by year.`]
+              : []),
             `NEET PG ${y} ranked ${n(p.now.ranked)} candidates for ${n(p.mdms)} MD/MS seats (NMC) — ${(p.now.ranked / p.mdms).toFixed(1)} per seat. MCC's ${n(p.m?.total)}-seat matrix${p.s.added ? `, ${n(p.s.added.seats)} added since round 1` : ""}, rounds, scores.`,
             `NEET PG ${y}: ${n(p.now.ranked)} ranked, ${n(p.mdms)} MD/MS seats on NMC's register, MCC's seat matrix and round-by-round allotments.`,
           ]
@@ -149,8 +158,8 @@ export default async function PgStatisticsPage() {
           answer: `NMC's register lists ${n(p.mdms)} MD and MS seats (${n(md?.seats)} MD and ${n(ms?.seats)} MS) and ${n(dip?.seats)} PG diploma seats${p.live.nmc_date ? `, as of ${p.live.nmc_date}` : ""}. DNB seats in hospitals are counted separately by NBEMS.`,
         },
         {
-          question: `How many candidates were ranked in NEET PG ${p.now.year}?`,
-          answer: `NBEMS ranked ${n(p.now.ranked)} candidates in NEET PG ${p.now.year} (marked out of ${p.now.outOf})${p.prev ? `, against ${n(p.prev.ranked)} in ${p.prev.year} (out of ${p.prev.outOf})` : ""}.`,
+          question: appearedIn(p.now.year, p.now.ranked) ? `How many students appeared for NEET PG ${p.now.year}?` : `How many candidates were ranked in NEET PG ${p.now.year}?`,
+          answer: `${appearedIn(p.now.year, p.now.ranked) ? `${n(p.now.ranked)} candidates appeared, and all of them were given a rank. ` : ""}NBEMS ranked ${n(p.now.ranked)} candidates in NEET PG ${p.now.year} (marked out of ${p.now.outOf})${p.prev ? `, against ${n(p.prev.ranked)} in ${p.prev.year} (out of ${p.prev.outOf})` : ""}.`,
         },
         ...(p.m
           ? [
