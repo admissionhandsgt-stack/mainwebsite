@@ -301,6 +301,13 @@ unset, the route 404s everything). Last run's JSON: `/opt/admissionhands/backups
   ≤4 live per board; the bar shows ≤3 per board, 12 in all, hand-written first.
 - An admin switching an alert off is final — the feed only inserts notices it has never seen.
 
+**A date after today is a deadline, never the publication day (2026-12-22).** The Round 3 page said "MCC posted a notice for
+Round 3 on 24 Dec 2026" on the 22nd, and the cut off page "Updated 23 Dec": the only date in "available upto 02:00 PM of
+23.12.2026" was stored as `published_on`. `extractItems` now takes only dates up to today (IST) as the publication day; a later
+one is `due`, so the alert also expires with it, and a notice whose deadline is more than two days off is no longer dropped.
+`normalise` (Zyn) drops a `published_on` after the approval day. A null `published_on` means "no date printed": readers fall
+back to `first_seen` (IST). Rows corrected by `scripts/sql/notice_dates_2026_12_22.sql`.
+
 ### In-country edge — LIVE since 2026-10-08 20:04 IST
 
 Free-plan zones are routed abroad by Indian ISPs (this PC: Airtel → **MRS**, 0.70 s first byte for a page the

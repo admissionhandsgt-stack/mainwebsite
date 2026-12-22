@@ -97,12 +97,13 @@ export const getCutReduction = unstable_cache(
     try {
       const [feed, zyn] = await Promise.all([
         db.execute(sql`
-          SELECT source, title, url, COALESCE(published_on, first_seen::date)::text AS on
+          SELECT source, title, url,
+                 LEAST(published_on, (first_seen AT TIME ZONE 'Asia/Kolkata')::date)::text AS on
             FROM alert_feed_seen
            WHERE source IN ('nbems', 'mcc-pg')
              AND (title ~* 'percentil|cut.?off|qualif' OR first_seen > now() - interval '21 days')`),
         db.execute(sql`
-          SELECT title, url, authority, COALESCE(payload->>'published_on', COALESCE(approved_at, received_at)::date::text) AS on,
+          SELECT title, url, authority, LEAST(left(payload->>'published_on', 10), (COALESCE(approved_at, received_at) AT TIME ZONE 'Asia/Kolkata')::date::text) AS on,
                  payload->>'public_brief' AS brief, payload->'public_points' AS points
             FROM zyn_notices
            WHERE status = 'published' AND title ~* 'percentil|cut.?off|qualif'`),

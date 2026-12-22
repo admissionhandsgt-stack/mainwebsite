@@ -115,6 +115,9 @@ export function datesIn(s: string): Date[] {
   return out;
 }
 
+/** The calendar day in India, YYYY-MM-DD. */
+export const istDay = (d: Date) => new Date(d.getTime() + 5.5 * 3_600_000).toISOString().slice(0, 10);
+
 /** "uploads/2026/09/…" — the month the file went up, from the address itself. */
 function uploadMonth(href: string): Date | null {
   const m = href.match(/\/(20\d{2})\/(0[1-9]|1[0-2])\//);
@@ -162,7 +165,8 @@ export function offTopic(title: string, url?: string | null): boolean {
 }
 
 /** Notices on one page, deduplicated, with whatever dates the page gives them. */
-export function extractItems(html: string, base: string, source: AlertSource): FeedItem[] {
+export function extractItems(html: string, base: string, source: AlertSource, now = new Date()): FeedItem[] {
+  const today = istDay(now);
   const seen = new Set<string>();
   const items: FeedItem[] = [];
   const re = /<a\b[^>]*?href\s*=\s*["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
@@ -203,7 +207,11 @@ export function extractItems(html: string, base: string, source: AlertSource): F
     const context = text(lastLink >= 0 ? before.slice(lastLink + 4) : before);
     const contextDates = datesIn(context);
     const titleDates = datesIn(title);
-    const exactDate = contextDates.at(-1) ?? titleDates[0] ?? null;
+    // Nothing is published tomorrow: a date after today is a deadline the notice names ("available upto 02:00 PM of
+    // 23.12.2026", listed on the 21st), so it counts towards `due`, never as the publication day (2026-12-22 — two
+    // pages said MCC had posted a notice "on 24 Dec").
+    const past = (d: Date) => iso(d) <= today;
+    const exactDate = contextDates.filter(past).at(-1) ?? titleDates.find(past) ?? null;
     const publishedOn = exactDate;
     const floor = publishedOn ?? uploadMonth(url);
     const later = titleDates.filter((d) => !floor || d.getTime() > floor.getTime() + DAY);
@@ -279,7 +287,7 @@ async function runSource(source: AlertSource, now: Date): Promise<SourceReport> 
   const report: SourceReport = { source: source.id, ok: false, found: 0, fresh: 0, published: [], baseline: false, firstSeen: [] };
   let items: FeedItem[];
   try {
-    items = extractItems(await fetchPage(source.url), source.url, source);
+    items = extractItems(await fetchPage(source.url), source.url, source, now);
   } catch (e) {
     report.error = e instanceof Error ? e.cause instanceof Error ? `${e.message}: ${e.cause.message}` : e.message : String(e);
     return report;

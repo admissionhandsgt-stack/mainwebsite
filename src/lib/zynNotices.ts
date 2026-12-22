@@ -18,7 +18,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { getIntegration, getIntegrationFlag, setIntegration } from "@/lib/integrations";
-import { ALERT_SOURCES, datesIn, offTopic } from "@/lib/alertFeed";
+import { ALERT_SOURCES, datesIn, istDay, offTopic } from "@/lib/alertFeed";
 import { staffList } from "@/lib/staffList";
 import { sendText } from "@/lib/waGateway";
 import { logError } from "@/lib/logger";
@@ -60,6 +60,13 @@ export function normalise(r: Record<string, unknown>): ZynNotice | null {
     if (v && typeof v === "object") dates[k] = v as Step;
     else if (typeof v === "string" && v.trim()) dates[k] = { text: v.trim() };
   }
+  // Zyn sometimes gives a deadline in the title as the publication day ("… extended till 06:00 PM on 24.12.2026",
+  // approved on the 21st). No notice is published after it was approved, so such a date is dropped and the approval
+  // day stands in for it wherever a date is shown.
+  const approvedAt = str(r.approved_at) ?? str(r.approvedAt);
+  const known = approvedAt && !Number.isNaN(Date.parse(approvedAt)) ? new Date(approvedAt) : new Date();
+  const printed = str(r.published_on) ?? str(r.publishedOn);
+  const publishedOn = printed && /^\d{4}-\d{2}-\d{2}/.test(printed) && printed.slice(0, 10) > istDay(known) ? null : printed;
   return {
     id,
     title,
@@ -69,8 +76,8 @@ export function normalise(r: Record<string, unknown>): ZynNotice | null {
     state: str(r.state),
     kind: str(r.kind)?.toLowerCase() ?? null,
     round: str(r.round),
-    publishedOn: str(r.published_on) ?? str(r.publishedOn),
-    approvedAt: str(r.approved_at) ?? str(r.approvedAt),
+    publishedOn,
+    approvedAt,
     dates,
     lines: Array.isArray(r.schedule_lines) ? r.schedule_lines.filter((l): l is string => typeof l === "string" && !!l.trim()) : [],
     text:
