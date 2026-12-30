@@ -1,7 +1,7 @@
--- Government-college PG stipend read on 30 Dec 2026 for four states that had no official figure, and Gujarat's years 2 and 3.
--- After the release that takes Assam, Telangana, Jammu and Kashmir and Tripura out of NO_FIGURE (lib/officialStipend.ts).
+-- Government-college PG stipend read on 30 Dec 2026 for five states that had no official figure, and Gujarat's years 2 and 3.
+-- After the release that takes Assam, Karnataka, Telangana, Jammu and Kashmir and Tripura out of NO_FIGURE (lib/officialStipend.ts).
 BEGIN;
-CREATE TEMP TABLE old_rules ON COMMIT DROP AS SELECT * FROM pg_stipend_rules WHERE state IN ('Tripura','Telangana','Jammu and Kashmir','Assam','Gujarat');
+CREATE TEMP TABLE old_rules ON COMMIT DROP AS SELECT * FROM pg_stipend_rules WHERE state IN ('Tripura','Telangana','Jammu and Kashmir','Assam','Gujarat','Karnataka');
 UPDATE pg_stipend_rules SET imported_at = now(), data = jsonb_set(data, '{government_stipend}', (data->'government_stipend') || $j${
  "y1_inr_pm":55200,"y2_inr_pm":56925,"y3_inr_pm":58650,"figure_is":"",
  "as_written":"The Governor of Tripura introduced the new rate of stipend per month for the post graduate students of Agartala Government Medical College and GBP Hospital in the open category seats: 1st year 55,200; 2nd year 56,925; 3rd year 58,650, with effect from 1 April 2024.",
@@ -26,6 +26,11 @@ UPDATE pg_stipend_rules SET imported_at = now(), data = jsonb_set(data, '{govern
  "order":null,
  "covers":"Lakhimpur and Silchar Medical Colleges (the disclosing colleges).","effective_from":null,
  "source":[{"title":"Lakhimpur Medical College - stipend details, 2025-26","url":"https://lakhimpur-mch.assam.gov.in/information-and-services/stipend-details","page":null,"quote":"Ist year (MD/MS) 55,200.00; IInd year 56,925.00; IIIrd year 58,650.00"}]}$j$::jsonb) WHERE state = 'Assam';
+UPDATE pg_stipend_rules SET imported_at = now(), data = jsonb_set(data, '{government_stipend}', (data->'government_stipend') || $j${
+ "y1_inr_pm":56250,"y2_inr_pm":62500,"y3_inr_pm":68750,"figure_is":"declared by a Government college",
+ "as_written":"Shri Atal Bihari Vajpayee Medical College, Bengaluru, declares the State Government stipend for 2026-27: 56,250 in the 1st year, 62,500 in the 2nd and 68,750 in the 3rd a month. RIMS Raichur declares the same three figures, with effect from August 2024.",
+ "order":null,"covers":"Shri Atal Bihari Vajpayee Medical College, Bengaluru, and RIMS Raichur (the declaring colleges).","effective_from":"August 2024",
+ "source":[{"title":"Shri Atal Bihari Vajpayee Medical College - stipend declaration, 2026-27","url":"https://sabvmcri.karnataka.gov.in/uploads/oct%202026_1791366990.pdf","page":"1","quote":"State Govt Stipend: Ist Year (MD/MS) 56250; IInd year (MD/MS) 62500; IIIrd year (MD/MS) 68750"}]}$j$::jsonb) WHERE state = 'Karnataka';
 UPDATE pg_stipend_rules SET imported_at = now(), data = jsonb_set(jsonb_set(jsonb_set(data, '{government_stipend,y2_inr_pm}', '102480'), '{government_stipend,y3_inr_pm}', '105000'), '{government_stipend,figure_is}', '"declared: the State Government stipend as a college document of December 2026 prints it"')
  WHERE state = 'Gujarat' AND (data->'government_stipend'->>'y1_inr_pm')::int = 100800;
 SELECT r.state, o.data->'government_stipend'->>'y1_inr_pm' AS was, r.data->'government_stipend'->>'y1_inr_pm' AS y1, r.data->'government_stipend'->>'y2_inr_pm' AS y2, r.data->'government_stipend'->>'y3_inr_pm' AS y3 FROM pg_stipend_rules r JOIN old_rules o USING (slug) ORDER BY 1;

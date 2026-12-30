@@ -127,7 +127,7 @@ export const getCollegeStipends = unstable_cache(
     }
     return out.sort((a, b) => b.y1 - a.y1 || a.name.localeCompare(b.name));
   },
-  ["college-stipends-v2"],
+  ["college-stipends-v3"],
   { revalidate: 86400, tags: ["seat-data", "official-stipend", "college-research"] },
 );
 
