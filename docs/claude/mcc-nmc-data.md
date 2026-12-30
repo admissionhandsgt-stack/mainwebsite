@@ -597,6 +597,24 @@ MCC posts a round's allotment result as one PDF (1,300–3,000 pages); within mi
   (11,135 rows, mostly NRI and management) never reached the page. "As printed — confirm" notes ride on `fee_label` after
   " - " (`scripts/sql/fee_confirm_notes_2026_11_04.sql`: Tantia ₹4,650, Yenepoya Pharmacology ₹10,000, Basaveshwara 45.65 L).
 
+## The state orders of 2026-27, read directly (2026-12-30, owner: "college fees, median fees … right figures")
+
+Where official 2026-27 fees existed, the listing they replaced had been within 5% at 57% of seats. The state's own order was
+then read for the states still on it (six research agents; every order checked against its PDF before loading) and written
+row by row with `scripts/apply_fee_rows.mjs <rows.json> --backup <f> --apply` (each row names the fee it must hold now;
+undo with `apply_official_fees.mjs --restore <f>`). Backups: `D:/Admisson Hands/fee_backups/fees_before_2026_12_30_*.json`.
+- **Andhra private (2,864 rows, 16 colleges):** G.O.Rt.No.786 of 29-08-2026, 15% above 2025-26: clinical 5,71,320 /
+  11,42,640 / 66,12,500 (A / B / C, NRI and institutional alike), para 1,78,538 / 3,57,075 / 19,83,750, pre 80,937 /
+  1,61,874 / 10,58,000. Interim: re-check for the commission's final figure.
+- **Telangana private (2,233):** G.O.Ms.No.163 of 06-11-2026 confirms A and B; only 60% / 70% is collected for now. Category C
+  is "up to 3 times of Cat-B": a ceiling, labelled so on the college page and kept out of every median (`KEEP`).
+- **Tamil Nadu (944):** Selection Committee, 2026-27: 3.5 / 16 / 29 lakh clinical, 3 / 5 / 19 lakh non-clinical. Five colleges
+  now deemed have no state seat: blanked. CMC Vellore's "86,147 a year" was its whole-course 2,58,440 divided by three.
+- **Puducherry (158):** the fee committee's order of 28-08-2026; Sri Venkateshwaraa on the High Court's interim figures.
+- **Listing corrections (`listing: true`, the row stays unofficial; closing_ranks' copy is corrected with it):** 100 deemed NRI
+  rows converted at an old Rs 86 a dollar, now 95.9832; two Kerala colleges on their 2024-25 fee. Kerala has fixed no
+  private PG fee for 2026-27 (30 Dec): its rows are last year's.
+
 ## NEET PG marks vs rank, and the live round on search pages (2026-10-26)
 
 Autocomplete's biggest cluster with no page ("neet pg 450 marks rank", "marks vs rank 2026", "neet pg rank for

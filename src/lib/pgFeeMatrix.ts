@@ -55,7 +55,7 @@ const orderOf = (f: Family) => (f === "unstated" ? FAMILY_ORDER.length : FAMILY_
 /** Best fee per college × branch × quota (official first, blank official rows kept so they win), yearly only. */
 export const BEST = sql`(
   SELECT DISTINCT ON (f.institute_id, f.course_id, f.quota_id)
-         f.institute_id, f.course_id, f.quota_id, f.fee_inr, f.fee_usd, f.fee_currency, f.fee_periodicity,
+         f.institute_id, f.course_id, f.quota_id, f.fee_inr, f.fee_usd, f.fee_currency, f.fee_periodicity, f.fee_label,
          (f.fee_source IS NOT NULL) AS official, f.updated_at
     FROM fees f
    WHERE f.level = 'pg'
@@ -63,6 +63,9 @@ export const BEST = sql`(
 )`;
 export const KEEP = sql`(b.fee_inr > 0 OR (b.fee_currency = 'USD' AND b.fee_usd > 0))
   AND COALESCE(b.fee_periodicity, 'per year') IN ('per year', 'first year')
+  -- A ceiling is not a fee: Telangana's order allows an NRI seat "up to 3 times" the management fee (30 Dec 2026). The
+  -- college's own page prints it, marked so; no median, range or state table counts it.
+  AND COALESCE(b.fee_label, '') !~* 'the most the state.s order allows'
   AND COALESCE(q.label, '') !~* '(DNB|NBE)'
   AND c.name !~* '^(DNB|DrNB|FNB|NBE)'
   AND i.ownership IN ('government', 'private', 'deemed')`;
@@ -326,7 +329,7 @@ export const getStateFeeMatrix = unstable_cache(
     const m = await build(state.name, state.slug);
     return m && m.colleges.length >= MIN_FEE_COLLEGES ? m : null;
   },
-  ["pg-fee-matrix-v2"],
+  ["pg-fee-matrix-v3"],
   { revalidate: 86400, tags: ["seat-data"] },
 );
 
@@ -431,6 +434,6 @@ export const getFeeStates = unstable_cache(
       national: summary(rows<Record<string, unknown>>(all)[0] ?? {}),
     };
   },
-  ["pg-fee-states-v2"],
+  ["pg-fee-states-v3"],
   { revalidate: 86400, tags: ["seat-data"] },
 );
