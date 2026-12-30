@@ -202,6 +202,11 @@ each row. Test: `scripts/tmp/stipend_compare_1230.ts` (with `scripts/pdf/tsconfi
 Same day: a fee row that names no quota is `unstated`, in no median (`familyOf`, `FAMILY_SQL`, `QUOTA_STATED`); the PG
 directory's fee is `seat_options`' (official first), not the lowest `fees` row; city FAQs read the unfilled copy, so a missing
 figure drops the question (Jaipur had printed "— a month").
+Same day, `scripts/sql/stipend_states_2026_12_30.sql`: official government figures for six states that had none or lacked years
+2 and 3 — Tripura 55,200 / 56,925 / 58,650 (state memorandum), Assam the same (Lakhimpur and Silchar), Telangana 67,032 / 70,757 /
+74,482 (Siddipet, G.O.Ms.No.90), J&K 62,390 / 66,060 / 69,730 (Anantnag; moves with DA), Karnataka 56,250 / 62,500 / 68,750 (two
+colleges), Gujarat 1,00,800 / 1,02,480 / 1,05,000. A declaring college's figure is marked `figure_is`. Only Chhattisgarh is left in
+`NO_FIGURE`. Rules as they were: `D:/Admisson Hands/fee_backups/pg_stipend_rules_before_2026_12_30.json`.
 
 ## Per-state PG stipend pages (2026-10-20)
 

@@ -254,12 +254,14 @@ export interface CollegeFee {
   stipendY2Inr: number | null;
   stipendY3Inr: number | null;
   feeNullReason: string | null;
+  /** The order or notice an official figure is printed in, with its address where the import kept one. */
+  source: string | null;
 }
 
 export async function getCollegeFees(slug: string, level: Level): Promise<CollegeFee[]> {
   return rows<Record<string, unknown>>(
     await db.execute(sql`
-      SELECT c.name AS course, q.code AS quota, f.fee_inr, f.fee_usd, f.fee_periodicity, f.fee_label, f.fee_currency,
+      SELECT c.name AS course, CASE WHEN f.level = 'ug' THEN q.label ELSE q.code END AS quota, f.fee_source AS source, f.fee_inr, f.fee_usd, f.fee_periodicity, f.fee_label, f.fee_currency,
              (f.fee_source IS NOT NULL) AS official, f.is_carried_forward AS carried, f.year,
              f.hostel_min_inr, f.stipend_y1_inr, f.stipend_y2_inr, f.stipend_y3_inr,
              f.fee_null_reason
@@ -268,13 +270,18 @@ export async function getCollegeFees(slug: string, level: Level): Promise<Colleg
       LEFT JOIN courses c ON c.id = f.course_id
       LEFT JOIN quotas  q ON q.id = f.quota_id
       WHERE i.slug = ${slug} AND f.level = ${level}
+        -- MBBS (2026-12-30): once a college has an official 2026-27 fee, only official rows are read. The listing's MBBS rows
+        -- name no quota and are 2025's, so beside a fee whose seat is named they could only be read against the wrong seat.
+        AND NOT (${level} = 'ug' AND f.fee_source IS NULL AND EXISTS (
+          SELECT 1 FROM fees o WHERE o.institute_id = f.institute_id AND o.level = 'ug' AND o.fee_source IS NOT NULL
+                                 AND (o.fee_inr > 0 OR o.fee_usd > 0)))
         -- UG fee rows carry no quota and some are slips (owner, 2026-11-09: "kachre wali row … verify karke sahi wali
         -- dikhani hai"). Never a fee under ₹1,000 (116 rows read ₹5). At a college NMC does not list as Government
         -- that also lists a fee of ₹3 lakh or more, a figure under ₹1 lakh counts only when the same amount is listed
         -- at 3+ colleges NMC lists as private or trust in the state, for the course — a fee the state fixes (AP Category A ₹16,500 / ₹25,250,
         -- Telangana Category A ₹60,000, Puducherry ₹73,700) — not a lone figure (TN's government fee ₹18,073 at a
         -- private college, ₹60,100 at PES). A college whose every fee is low (CMC Vellore) keeps it.
-        AND NOT (${level} = 'ug' AND f.fee_inr IS NOT NULL AND (
+        AND NOT (${level} = 'ug' AND f.fee_source IS NULL AND f.fee_inr IS NOT NULL AND (
           f.fee_inr < 1000
           OR (f.fee_inr < 100000
               AND NOT EXISTS (SELECT 1 FROM nmc_institutes m JOIN nmc_courses nc ON nc.college_code = m.college_code
@@ -302,6 +309,7 @@ export async function getCollegeFees(slug: string, level: Level): Promise<Colleg
     stipendY2Inr: (r.stipend_y2_inr as number) ?? null,
     stipendY3Inr: (r.stipend_y3_inr as number) ?? null,
     feeNullReason: (r.fee_null_reason as string) ?? null,
+    source: (r.source as string) ?? null,
   }));
 }
 

@@ -607,13 +607,31 @@ undo with `apply_official_fees.mjs --restore <f>`). Backups: `D:/Admisson Hands/
   11,42,640 / 66,12,500 (A / B / C, NRI and institutional alike), para 1,78,538 / 3,57,075 / 19,83,750, pre 80,937 /
   1,61,874 / 10,58,000. Interim: re-check for the commission's final figure.
 - **Telangana private (2,233):** G.O.Ms.No.163 of 06-11-2026 confirms A and B; only 60% / 70% is collected for now. Category C
-  is "up to 3 times of Cat-B": a ceiling, labelled so on the college page and kept out of every median (`KEEP`).
+  is "up to 3 times of Cat-B": a ceiling, labelled so on the college page. It counts in the medians (the listings show colleges
+  charging it). What `KEEP` leaves out is a UP rate whose label says "order allows; the college took ₹…": a fixed 8.6–17 lakh
+  where the college took a fraction of it.
 - **Tamil Nadu (944):** Selection Committee, 2026-27: 3.5 / 16 / 29 lakh clinical, 3 / 5 / 19 lakh non-clinical. Five colleges
   now deemed have no state seat: blanked. CMC Vellore's "86,147 a year" was its whole-course 2,58,440 divided by three.
 - **Puducherry (158):** the fee committee's order of 28-08-2026; Sri Venkateshwaraa on the High Court's interim figures.
 - **Listing corrections (`listing: true`, the row stays unofficial; closing_ranks' copy is corrected with it):** 100 deemed NRI
   rows converted at an old Rs 86 a dollar, now 95.9832; two Kerala colleges on their 2024-25 fee. Kerala has fixed no
   private PG fee for 2026-27 (30 Dec): its rows are last year's.
+- **Madhya Pradesh (742):** the DME counselling site's subject fee table (211 rows). Amaltas and Index NRI "35,000" is a rupee
+  token fee, not unconverted dollars. **Haryana (536):** Gazette of 3 Nov 2026; at three colleges NRI is the ordinary fee in
+  dollars. **Uttar Pradesh (561):** the 2025 order kept for 2026-27, minority colleges' own sheets. **Manipur (534):** RIMS and
+  JNIMS prospectuses. **Rajasthan (435):** the board's sheets of 2026-27. **Odisha (276), Bihar (213), Punjab (174),
+  Chhattisgarh (163), West Bengal (139), Delhi (129), J&K (28), Tripura (16), Mizoram (15):** the counselling authority's
+  document, or the college's own.
+- **Karnataka (212), Gujarat (148), Maharashtra (75):** colleges' own 2026-27 sheets over last year's. KJ Somaiya's management
+  fees had been 10–120% too low.
+- **Before → after (29,626 MD/MS rows):** official 10,631 → 21,233; colleges with an official fee 274 → 449 of 640; 5,206
+  figures changed. NRI: 612 raised (median +14.3%), 51 lowered. Management: 917 raised (median +15%), 115 lowered.
+- **Consistency test:** in 11 of the private/deemed college × course pairs NRI < management or management < state quota. Ten are
+  KEA's own low institutional fees for non-clinical branches (40,000–1,15,000); the other is KJ Somaiya's NRI, still a listing row.
+- **Still on the listing (8,182 rows):** Andhra 1,618, Gujarat 1,349 (GMERS, most private), UP 817, Telangana 775, West Bengal 618,
+  Assam 468, Kerala 394, Karnataka 343, Punjab 296. Silvassa (NAMO) shows 2025-26; its lower official sheet prints no session.
+  Sri Guru Ram Das (Amritsar) and Adesh fees are disputed in court; Loni's NRI fee is unverified.
+- A low fee is not an error by itself: token fees of 8,500–40,000 are printed by MP, UP, Zydus and KEA. Never blank one without proof.
 
 ## NEET PG marks vs rank, and the live round on search pages (2026-10-26)
 

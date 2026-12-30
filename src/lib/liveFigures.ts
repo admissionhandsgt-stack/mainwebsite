@@ -71,7 +71,10 @@ const FALLBACK: LiveFigures = {
 const p = (arr: unknown, i: number) => (Array.isArray(arr) && arr[i] != null ? Number(arr[i]) : null);
 
 async function load(): Promise<LiveFigures> {
-  const latest = sql`f.year = (SELECT MAX(f2.year) FROM fees f2 WHERE f2.institute_id = f.institute_id AND f2.level = f.level)`;
+  // The newest year a college has: its official 2026-27 rows once they are in, else the listing's (2026-12-30) — and a year's
+  // fee only, never a whole-course or period-not-stated figure.
+  const latest = sql`f.year = (SELECT MAX(f2.year) FROM fees f2 WHERE f2.institute_id = f.institute_id AND f2.level = f.level)
+                     AND COALESCE(f.fee_periodicity, 'per year') IN ('per year', 'first year')`;
   const deemedUg = sql`(SELECT DISTINCT so.institute_id FROM seat_options so JOIN counsellings cn ON cn.id = so.counselling_id WHERE cn.name = 'Deemed UG')`;
   const nmcMbbs = sql`JOIN nmc_institutes m ON m.institute_id = f.institute_id
                       JOIN nmc_courses nc ON nc.college_code = m.college_code AND nc.course_type = 'M.B.B.S.'`;
@@ -210,7 +213,7 @@ async function load(): Promise<LiveFigures> {
   return out;
 }
 
-const cached = unstable_cache(load, ["live-figures-v2"], { revalidate: 3600, tags: ["nmc", "closing-ranks", "mcc"] });
+const cached = unstable_cache(load, ["live-figures-v3"], { revalidate: 3600, tags: ["nmc", "closing-ranks", "mcc", "seat-data"] });
 
 export async function getLiveFigures(): Promise<LiveFigures> {
   try {

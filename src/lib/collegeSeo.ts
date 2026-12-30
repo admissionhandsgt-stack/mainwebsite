@@ -248,7 +248,10 @@ export function collegeFaqs(
     const hi = official.reduce((a, b) => (b.feeInr! > a.feeInr! ? b : a));
     const tuition = official.every((f) => feeKind(f.feeLabel).kind === "tuition");
     const what = tuition ? "tuition" : "fee";
-    const seat = (f: CollegeFee) => `a ${f.quota} seat in ${f.course}`;
+    const seat = (f: CollegeFee) =>
+      level === "ug"
+        ? f.quota === "All seats" ? `every ${f.course} seat` : `${/^(NRI|All|In)/.test(f.quota) ? "an" : "a"} ${f.quota} ${f.course} seat`
+        : `a ${f.quota} seat in ${f.course}`;
     const rest = priced.length > official.length || fees.some((f) => f.feeCurrency === "USD" || !isYearlyFee(f.feePeriodicity));
     faqs.push({
       q: `What is the ${level === "pg" ? "PG" : course} fee structure at ${name}?`,
@@ -257,7 +260,7 @@ export function collegeFaqs(
           ? `The 2026-27 ${what} is ${exactInr(lo.feeInr!)} a year on ${seat(lo)}.`
           : `The 2026-27 ${what} runs from ${exactInr(lo.feeInr!)} a year on ${seat(lo)} to ${exactInr(hi.feeInr!)} a year on ${seat(hi)}.`) +
         ` These are the figures the 2026-27 notices print${tuition ? " — the tuition alone; development, university and hostel charges are extra" : ""}. ` +
-        (rest ? "The fee table on this page gives every branch and quota, including fees charged in dollars or for the whole course. " : "") +
+        (rest ? `The fee table on this page gives every ${level === "ug" ? "seat type" : "branch and quota"}, including fees charged in dollars or for the whole course. ` : "") +
         `Confirm the fee, deposit and bond for your seat with the college or your counsellor before you pay.`,
     });
   } else if (priced.length) {
