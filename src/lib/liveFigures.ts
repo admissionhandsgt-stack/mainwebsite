@@ -38,6 +38,7 @@
 import { unstable_cache } from "next/cache";
 import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
+import { getCollegeStipends } from "@/lib/collegeStipend";
 import { logError } from "@/lib/logger";
 
 export type LiveFigures = Record<string, string>;
@@ -108,15 +109,8 @@ async function load(): Promise<LiveFigures> {
         FROM seat_options so JOIN institutes i ON i.id = so.institute_id
        WHERE so.level = 'pg' AND NULLIF(so.fee_inr, 0) IS NOT NULL AND i.ownership IN ('government', 'private', 'deemed')
        GROUP BY 1`),
-    db.execute(sql`
-      WITH s AS (
-        SELECT DISTINCT ON (f.institute_id) f.institute_id, i.ownership::text AS o, f.stipend_y1_inr AS v
-          FROM fees f JOIN institutes i ON i.id = f.institute_id
-         WHERE f.level = 'pg' AND f.stipend_y1_inr > 0 AND f.stipend_periodicity = 'per_month'
-         ORDER BY f.institute_id, f.year DESC, f.stipend_y1_inr DESC)
-      SELECT CASE WHEN o = 'government' THEN 'govt' ELSE 'private' END AS k, COUNT(*)::int AS n,
-             PERCENTILE_CONT(ARRAY[0.1, 0.5, 0.9]) WITHIN GROUP (ORDER BY v) AS p
-        FROM s GROUP BY ROLLUP (1)`),
+    // One figure per MD/MS college from the best source held (2026-12-30: this query had counted the DNB rate too).
+    getCollegeStipends(),
     db.execute(sql`SELECT COUNT(*)::int AS n FROM closing_ranks`),
     db.execute(sql`
       SELECT COUNT(DISTINCT college_code)::int AS colleges,
@@ -174,13 +168,20 @@ async function load(): Promise<LiveFigures> {
     const key = r.o === "government" ? "govt_pg_fee" : r.o === "private" ? "private_pg_fee" : "deemed_pg_fee";
     put(key, r.p);
   }
-  for (const r of rowsOf<{ k: string | null; n: number; p: unknown }>(stipend)) {
-    if (r.k == null) {
-      out.pg_stipend_median = rupees(p(r.p, 1));
-      out.pg_stipend_range = range(p(r.p, 0), p(r.p, 2));
-      out.stipend_colleges = inr(r.n);
-    } else if (r.k === "govt") out.govt_stipend_median = rupees(p(r.p, 1));
-    else out.private_stipend_median = rupees(p(r.p, 1));
+  if (stipend.length) {
+    const at = (xs: number[], q: number) => {
+      const s = [...xs].sort((a, b) => a - b);
+      const x = (s.length - 1) * q;
+      return s.length ? s[Math.floor(x)] + (s[Math.ceil(x)] - s[Math.floor(x)]) * (x - Math.floor(x)) : null;
+    };
+    const every = stipend.map((c) => c.y1);
+    const g = stipend.filter((c) => c.ownership === "government").map((c) => c.y1);
+    const o = stipend.filter((c) => c.ownership !== "government").map((c) => c.y1);
+    out.pg_stipend_median = rupees(at(every, 0.5));
+    out.pg_stipend_range = range(at(every, 0.1), at(every, 0.9));
+    out.stipend_colleges = inr(stipend.length);
+    if (g.length) out.govt_stipend_median = rupees(at(g, 0.5));
+    if (o.length) out.private_stipend_median = rupees(at(o, 0.5));
   }
   const cr = rowsOf<{ n: number }>(ranks)[0]?.n;
   if (cr) out.closing_ranks_lakh = lakh(cr);

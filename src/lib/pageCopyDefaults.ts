@@ -2470,27 +2470,32 @@ export const PAGE_COPY = {
       accent: { label: "Hero title, coloured part", value: "state by state" },
       subtitle: {
         label: "Hero line",
-        value: "The monthly MD/MS stipend in every state: the government-college rate from each state's own order, each private college's own figure, and the listing's medians beside them, government against private.",
+        value: "The monthly MD/MS stipend in every state: the government-college rate from each state's own order, each private college's own figure, and each state's median beside them, government against private.",
         long: true,
-        was: ["The monthly first-year stipend MD/MS residents are paid, as each college publishes it — government against private, in every state."],
+        was: [
+          "The monthly MD/MS stipend in every state: the government-college rate from each state's own order, each private college's own figure, and the listing's medians beside them, government against private.",
+          "The monthly first-year stipend MD/MS residents are paid, as each college publishes it — government against private, in every state."],
       },
       // The line under the title answers the page's top query outright ("highest pg stipend in india"), for Google's
       // snippet and AI answers (2026-11-10). Used when every figure is there; the line above otherwise.
       answer: {
         label: "Quick answer under the title — {top_state}, {top_median}, {govt_top_state}, {govt_top_median}, {low_state}, {low_median}",
         value:
-          "{top_state} pays the highest median first-year MD/MS stipend, {top_median} a month, as listed for the counselling; in government colleges {govt_top_state} leads at {govt_top_median}. The lowest is {low_state}, {low_median}. Each state's official rate from its own order is in the table below.",
+          "{top_state} pays the highest median first-year MD/MS stipend, {top_median} a month; in government colleges {govt_top_state} leads at {govt_top_median}. The lowest is {low_state}, {low_median}. Each state's official rate from its own order is in the table below.",
         long: true,
         was: [
+          "{top_state} pays the highest median first-year MD/MS stipend, {top_median} a month, as listed for the counselling; in government colleges {govt_top_state} leads at {govt_top_median}. The lowest is {low_state}, {low_median}. Each state's official rate from its own order is in the table below.",
           "{top_state} pays the highest median first-year MD/MS stipend, {top_median} a month; in government colleges {govt_top_state} leads at {govt_top_median}. The lowest is {low_state}, {low_median}. Every state is below, government against private, from each college's own published figure.",
         ],
       },
       cta: { label: "Hero button", value: "Check your PG chances" },
       source: {
         label: "Source line",
-        value: "The medians are as listed for the counselling (first year, per month), not an official notice; the official figures are each state's own order, above. States with fewer than three colleges listed are left out.",
+        value: "First year, per month. Each college counts once: its own document, else its state's order for government colleges, else the figure listed for the counselling. States with fewer than three colleges are left out.",
         long: true,
-        was: ["From each college's own published stipend, first year, per month. States with fewer than three such colleges are left out."],
+        was: [
+          "The medians are as listed for the counselling (first year, per month), not an official notice; the official figures are each state's own order, above. States with fewer than three colleges listed are left out.",
+          "From each college's own published stipend, first year, per month. States with fewer than three such colleges are left out."],
       },
       visual_title: { label: "Chart title", value: "Highest-paying states" },
     }),
@@ -2504,25 +2509,30 @@ export const PAGE_COPY = {
       subtitle: {
         label: "Hero line — {state}, {colleges}, {median}",
         value:
-          "The middle first-year MD/MS stipend in {state} is {median} a month, across {colleges} colleges and DNB hospitals that publish one. Here is every college's own figure for years one, two and three, government against private.",
+          "The middle first-year MD/MS stipend in {state} is {median} a month, across {colleges} MD/MS colleges. Here is every college's figure for years one, two and three, government against private.",
         long: true,
         was: [
+          "The middle first-year MD/MS stipend in {state} is {median} a month, across {colleges} colleges and DNB hospitals that publish one. Here is every college's own figure for years one, two and three, government against private.",
           "The middle first-year MD/MS stipend in {state} is {median} a month, across {colleges} PG colleges that publish one. Here is every college's own figure for years one, two and three, government against private.",
         ],
       },
       answer: {
         label: "Quick answer under the title — {state}, {govt_median}, {private_median}, {top_college_short}, {top_stipend}",
         value:
-          "Government colleges in {state} pay a median {govt_median} a month in the first MD/MS year; private and deemed colleges {private_median}. The highest is {top_college_short}, {top_stipend}. Every college's own figure for years one to three is below.",
+          "Government colleges in {state} pay a median {govt_median} a month in the first MD/MS year; private and deemed colleges {private_median}. The highest is {top_college_short}, {top_stipend}. Every college's figure for years one to three is below, with where it comes from.",
         long: true,
+        was: [
+          "Government colleges in {state} pay a median {govt_median} a month in the first MD/MS year; private and deemed colleges {private_median}. The highest is {top_college_short}, {top_stipend}. Every college's own figure for years one to three is below.",
+        ],
       },
       cta: { label: "Hero button — {state}", value: "Check your PG chances in {state}" },
       source: {
         label: "Source line (a state not read yet)",
         value:
-          "As listed for the counselling, per month, the latest year listed: not an official notice. Confirm the stipend and the bond with the state's notice or the college before you sign.",
+          "Per month. Each figure is marked: the college's own document, or as listed for the counselling where none is read. Confirm the stipend and the bond with the college before you sign.",
         long: true,
         was: [
+          "As listed for the counselling, per month, the latest year listed: not an official notice. Confirm the stipend and the bond with the state's notice or the college before you sign.",
           "From each college's own published stipend, per month, the latest year it published one. The bond terms further down are as listed for the counselling; confirm them in the state's notice before you sign.",
           "From each college's own published stipend, per month, the latest year it published one. The bond terms further down are compiled by a third-party data service; confirm them in the state's notice before you sign.",
         ],
@@ -2567,11 +2577,12 @@ export const PAGE_COPY = {
       },
       visual_title: { label: "Chart heading — {state}", value: "Private colleges' own year-1 figure, {state}" },
       visual_caption: { label: "Chart caption", value: "From each college's own document" },
-      listed_title: { label: "Heading over the listing's table — {state}", value: "Every PG college in {state}, as listed for the counselling" },
+      listed_title: { label: "Heading over the listing's table — {state}", value: "Every MD/MS college in {state}, year by year", was: ["Every PG college in {state}, as listed for the counselling"] },
       listed_intro: {
         label: "Line over the listing's table",
-        value: "As listed for the counselling, not an official notice: the official figures are above. A dash means no figure for that year.",
+        value: "Each college has one figure, and the line under its name says where it comes from: its own document, the state's order for government colleges, or the counselling listing where neither is read. A dash means no figure for that year.",
         long: true,
+        was: ["As listed for the counselling, not an official notice: the official figures are above. A dash means no figure for that year."],
       },
       hub_title: { label: "Hub: official table heading", value: "Official PG stipend, state by state (2026-27)" },
       hub_intro: {
@@ -2624,9 +2635,10 @@ export const PAGE_COPY = {
       faq1_a: {
         label: "Answer 1 — {state}, {colleges}, {median}, {min}, {max}",
         value:
-          "Across the {colleges} colleges and DNB hospitals in {state} that publish one, the middle first-year stipend is {median} a month. It runs from {min} to {max}, and the table on this page lists every college.",
+          "Across {colleges} MD/MS colleges in {state}, the middle first-year stipend is {median} a month. It runs from {min} to {max}, and the table on this page lists every college.",
         long: true,
         was: [
+          "Across the {colleges} colleges and DNB hospitals in {state} that publish one, the middle first-year stipend is {median} a month. It runs from {min} to {max}, and the table on this page lists every college.",
           "Across the {colleges} PG colleges in {state} that publish one, the middle first-year stipend is {median} a month. It runs from {min} to {max}, and the table on this page lists every college.",
         ],
       },
@@ -2683,9 +2695,9 @@ export const PAGE_COPY = {
       cta: { label: "Hero button", value: "Check your PG chances" },
       source: {
         label: "Source line — {year}",
-        value: "From the {year} published counselling results; fees from the colleges' notices where official, otherwise as listed; stipend as listed for the counselling, not an official notice.",
+        value: "From the {year} published counselling results; fees from the colleges' notices where official, otherwise as listed; stipend from each college's own document or its state's order where read, otherwise as listed.",
         long: true,
-        was: ["From the {year} published counselling results, and each college's own published fee and stipend."],
+        was: ["From the {year} published counselling results; fees from the colleges' notices where official, otherwise as listed; stipend as listed for the counselling, not an official notice.", "From the {year} published counselling results, and each college's own published fee and stipend."],
       },
     }),
   },
@@ -2701,7 +2713,7 @@ export const PAGE_COPY = {
       },
       source: { label: "Source line — {year}", value: "From the NEET PG {year} seat matrix published by the Medical Counselling Committee (MCC).", long: true },
       more: { label: "Button: more courses — {count}", value: "{count} more courses" },
-      stipend_link: { label: "Link to the state's stipend page — {state}, {median}", value: "PG stipend in {state}: {median} a month in the middle — every college's figure" },
+      stipend_link: { label: "Link to the state's stipend page — {state}, {median}", value: "PG stipend in {state}: {median} — every college's figure", was: ["PG stipend in {state}: {median} a month in the middle — every college's figure"] },
     },
   },
   "page.pg_state.round": {
@@ -3848,9 +3860,9 @@ export const PAGE_COPY = {
       cta: { label: "Hero button", value: "Check your PG chances" },
       source: {
         label: "Source line",
-        value: "From the published NEET PG counselling results; stipend as listed for the counselling, not an official notice (each state's official rate is on its stipend page).",
+        value: "From the published NEET PG counselling results; stipend from each college's own document or its state's order where read, otherwise as listed.",
         long: true,
-        was: ["From the published NEET PG counselling results and each college's own published stipend."],
+        was: ["From the published NEET PG counselling results; stipend as listed for the counselling, not an official notice (each state's official rate is on its stipend page).", "From the published NEET PG counselling results and each college's own published stipend."],
       },
       visual_title: { label: "Chart title", value: "Most MD/MS colleges", was: ["Most PG colleges"] },
       how_title: { label: "Box title", value: "How PG seats in a state are filled" },
@@ -5447,16 +5459,19 @@ export const PAGE_COPY = {
       accent: { label: "Hero title, coloured part", value: "state by state" },
       subtitle: {
         label: "Hero line — {colleges}, {states}",
-        value: "First-year MD/MS stipends published by {colleges} colleges and DNB hospitals, across {states} states.",
+        value: "First-year MD/MS stipends at {colleges} medical colleges, across {states} states.",
         long: true,
-        was: ["First-year MD/MS stipends published by {colleges} medical colleges, compiled across {states} states."],
+        was: [
+          "First-year MD/MS stipends published by {colleges} colleges and DNB hospitals, across {states} states.",
+          "First-year MD/MS stipends published by {colleges} medical colleges, compiled across {states} states."],
       },
       cta: { label: "Hero button", value: "See every state's stipend" },
       source: {
         label: "Source line",
-        value: "Stipends as listed for the counselling (first year, per month, the latest year listed), not an official notice. Each state's official rate from its own order is on its stipend page.",
+        value: "First year, per month. Each college counts once: its own document, else its state's order for government colleges, else the figure listed for the counselling. Each state's official rate is on its stipend page.",
         long: true,
         was: [
+          "Stipends as listed for the counselling (first year, per month, the latest year listed), not an official notice. Each state's official rate from its own order is on its stipend page.",
           "From each college's own published stipend: first year, per month, the latest year it published one.",
           "Every figure is computed from each college's own published stipend when the page is opened — nothing is typed in.",
         ],

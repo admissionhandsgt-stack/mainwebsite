@@ -306,7 +306,8 @@ export default async function CounselPgStatePage(props: Props) {
             {fee?.privateState != null && <Tile label="Private, state quota" value={money(fee.privateState)} note="fee a year, middle" />}
             {fee?.privateManagement != null && <Tile label="Management quota" value={money(fee.privateManagement)} note="fee a year, middle" />}
             {fee?.deemedPaid != null && <Tile label="Deemed universities" value={money(fee.deemedPaid)} note="fee a year, middle" />}
-            {stipend && <Tile label="Stipend, all colleges" value={`₹${stipend.median.toLocaleString("en-IN")}`} note="median a month, year 1" />}
+            {stipend?.govtMedian ? <Tile label="Stipend, government colleges" value={`₹${stipend.govtMedian.toLocaleString("en-IN")}`} note="median a month, year 1" /> : null}
+            {stipend?.privateMedian ? <Tile label="Stipend, private colleges" value={`₹${stipend.privateMedian.toLocaleString("en-IN")}`} note="median a month, year 1" /> : null}
             {official && og && !og.flag && (og.years || og.min) ? (
               <Tile label="Govt-college bond" value={yearsText(og.years, og.yearsMax) ?? rangeText(og.min, og.max)!} note={rangeText(og.min, og.max) ? `${rangeText(og.min, og.max)} if not served · official` : "official 2026-27 rules"} />
             ) : !official && b && b.govt.colleges >= 3 ? (

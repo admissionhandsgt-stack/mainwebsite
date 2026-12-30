@@ -188,6 +188,21 @@ official_2026_27 / official_older / states_no_stipend / not_verified). MD/MS onl
   (Goa Medical College's listing said ₹80,000 against its own ₹60,000). A state stipend page exists only with three
   colleges listed, so Goa has none — links to it are drawn only where the page exists.
 
+## One stipend per college, best source first (2026-12-30, owner: "median fees and stipend info … more accurate")
+
+`lib/collegeStipend.ts` (`getCollegeStipends`) is the only place a median, a table, a city page, the site-wide
+`{*_stipend_*}` tokens, the directory or the bot reads a college's stipend. Five queries used to take the listing's highest
+figure each; `liveFigures.ts` had also counted the DNB rate. Against the 185 colleges whose own document we hold, the
+listing was more than 5% off at 34. Order: the college's own document → its state's order (state government colleges, only
+where the order prints the whole pay, never a central institution, never where the listing sits more than 25% away) → a
+corroborated report → the listing's commonest figure. A document with one undated figure, or that says no stipend, gives none.
+331 of 576 colleges now read from an official document. Never print the middle of government and private together as "the
+stipend" of a state: Haryana's ₹81,500 is nobody's pay. `stipendBasis()` writes how many are official; `SOURCE_WORDS` marks
+each row. Test: `scripts/tmp/stipend_compare_1230.ts` (with `scripts/pdf/tsconfig.json`).
+Same day: a fee row that names no quota is `unstated`, in no median (`familyOf`, `FAMILY_SQL`, `QUOTA_STATED`); the PG
+directory's fee is `seat_options`' (official first), not the lowest `fees` row; city FAQs read the unfilled copy, so a missing
+figure drops the question (Jaipur had printed "— a month").
+
 ## Per-state PG stipend pages (2026-10-20)
 
 `/md-ms-india/stipend/[state]` for every state with three or more colleges publishing a monthly stipend

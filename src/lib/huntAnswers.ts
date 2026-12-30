@@ -4,6 +4,7 @@ import { pageCopy } from "@/lib/pageCopy";
 import { collegeName } from "@/lib/collegeName";
 import { getPgStates, type PgState } from "@/lib/pgStateQueries";
 import { getStateStipend, getStipends } from "@/lib/cutoffHubQueries";
+import { getCollegeStipends, stipendBasis } from "@/lib/collegeStipend";
 import { getBondByState, getCollegeSeatTerms, type BondState, type SeatTerms } from "@/lib/pgSeatData";
 import { getLowRankClinical, CLINICAL, type ClinicalRow } from "@/lib/lowRankClinical";
 import { scoreRange } from "@/lib/scoreRank";
@@ -443,10 +444,8 @@ async function college(c: College, q: string): Promise<Draft | null> {
   const nm = collegeName(c.name);
   const label = nm.place && !nm.short.toLowerCase().includes(nm.place.toLowerCase()) ? `${nm.short}, ${nm.place}` : nm.short;
   const [stipend, fees, terms, ownStipend, stateStipendRule] = await Promise.all([
-    db.execute(sql`
-      SELECT f.stipend_y1_inr AS y1, f.stipend_y2_inr AS y2, f.stipend_y3_inr AS y3, f.year
-        FROM fees f WHERE f.institute_id = ${c.id} AND f.level = 'pg' AND f.stipend_y1_inr > 0 AND f.stipend_periodicity = 'per_month'
-       ORDER BY f.year DESC NULLS LAST, f.stipend_y1_inr DESC LIMIT 1`),
+    // The college's one figure, as every page shows it (lib/collegeStipend.ts).
+    getCollegeStipends().then((l) => l.find((x) => x.id === c.id) ?? null).catch(() => null),
     // Each end of a range names its branch (one row is one seat — 2026-12-10: "JSS Mysore's PG fee starts at ₹10,000"
     // was its pre-clinical management seats, while its clinical seats cost lakhs).
     db.execute(sql`
@@ -464,7 +463,7 @@ async function college(c: College, q: string): Promise<Draft | null> {
     getOfficialCollegeStipend(c.slug).catch(() => null),
     c.state ? getOfficialStipendState(c.state).catch(() => null) : Promise.resolve(null),
   ]);
-  const listedRow = (stipend as unknown as { y1: number; y2: number | null; y3: number | null }[])[0];
+  const listedRow = stipend;
   const f = fees as unknown as {
     quota: string | null; lo: number; hi: number; label: string | null; period: string;
     lo_courses: string[] | null; hi_courses: string[] | null;
@@ -496,7 +495,9 @@ async function college(c: College, q: string): Promise<Draft | null> {
     ? own.status === "official_2026_27" ? "the college's own 2026-27 notice" : "the latest stipend sheet the college published"
     : useState
       ? `${c.state}'s 2026-27 rate for government colleges`
-      : "as listed for the counselling, not an official notice";
+      : listedRow?.source === "reported"
+        ? "as reported by more than one source, not an official notice"
+        : "as listed for the counselling, not an official notice";
   const asksFee = /fee|cost|tuition/i.test(q);
   // An entry named NBEMS's way, ending in a PIN code, is a DNB / NBE-diploma hospital (2026-12-03: Chandan Hospital,
   // Lucknow and General Hospital, Panchkula were called "MD/MS"). Only for the listing's figure: a state's government rate
@@ -564,7 +565,7 @@ async function college(c: College, q: string): Promise<Draft | null> {
     ].filter(Boolean).join("; ") + ".",
     compare:
       compareState && y1
-        ? `For comparison, the median first-year stipend as listed for the counselling across ${compareState.colleges} PG colleges in ${c.state} is ${inr(compareState.median)} a month${compareState.govtMedian ? ` (government colleges ${inr(compareState.govtMedian)})` : ""}.`
+        ? `For comparison, the median first-year stipend across ${compareState.colleges} PG colleges in ${c.state} is ${inr(compareState.median)} a month${compareState.govtMedian ? ` (government colleges ${inr(compareState.govtMedian)})` : ""}.`
         : undefined,
     what: `fee, stipend and seat table for ${label}`,
     predictor: true,
@@ -632,7 +633,7 @@ async function stateStipend(st: PgState): Promise<Draft | null> {
   return {
     page: `/md-ms-india/stipend/${st.slug}`,
     kind: "state-stipend",
-    lead: `In ${st.name}, the median first-year PG stipend is ${inr(s.median)} a month across ${s.colleges} colleges as listed for the counselling${s.govtMedian ? `; government colleges pay a median of ${inr(s.govtMedian)}` : ""}${s.privateMedian ? ` and private/deemed colleges ${inr(s.privateMedian)}` : ""}.`,
+    lead: `In ${st.name}, the median first-year PG stipend is ${inr(s.median)} a month across ${s.colleges} colleges${s.govtMedian ? `; government colleges pay a median of ${inr(s.govtMedian)}` : ""}${s.privateMedian ? ` and private/deemed colleges ${inr(s.privateMedian)}` : ""}.`,
     pointsTitle: "How it runs:",
     points: [
       ...(s.y2Median ? [`Year 2: median ${inr(s.y2Median)} a month${s.y3Median ? `; year 3: ${inr(s.y3Median)}` : ""}.`] : []),
@@ -644,7 +645,7 @@ async function stateStipend(st: PgState): Promise<Draft | null> {
       ...(b && b.govt.colleges ? ["Whether your seat carries a service bond, for how many years and what it costs if you do not serve it, in writing."] : []),
       "Income tax is deducted at source on the stipend, so the amount credited is lower.",
     ],
-    source: "the stipend as listed for the counselling (not an official notice), its latest year.",
+    source: `the first-year stipend, ${stipendBasis(s.colleges, s.official)}.`,
     compare:
       all && pos >= 0
         ? `For comparison, the national median is ${inr(all.median)} a month; ${st.name} is ${pos === 0 ? "the highest" : `number ${pos + 1}`} of ${ranked.length} states by its government colleges' median.`
@@ -680,11 +681,11 @@ async function nationalStipend(): Promise<Draft | null> {
   return {
     page: "/md-ms-india/stipend",
     kind: "stipend",
-    lead: `The median first-year MD/MS stipend in India is ${inr(all.median)} a month across ${n(all.colleges)} MD/MS colleges as listed for the counselling${all.govtMedian ? ` — government colleges ${inr(all.govtMedian)}` : ""}${all.privateMedian ? `, private and deemed ${inr(all.privateMedian)}` : ""}.`,
+    lead: `The median first-year MD/MS stipend in India is ${inr(all.median)} a month across ${n(all.colleges)} MD/MS colleges${all.govtMedian ? ` — government colleges ${inr(all.govtMedian)}` : ""}${all.privateMedian ? `, private and deemed ${inr(all.privateMedian)}` : ""}.`,
     pointsTitle: "Where it is highest (government colleges' median):",
     points: states.map((s) => `${s.state}: ${inr(s.govtMedian ?? s.median)} a month (${s.colleges} colleges)`),
     checks: ["Whether the state binds you to a service bond after the course, and what breaking it costs.", "Whether the stipend rises in years 2 and 3, and whether it is paid from month one.", "Income tax is deducted at source, so the credited amount is lower."],
-    source: "the monthly stipend as listed for the counselling (not an official notice), its latest year; each state's official rate is on its stipend page.",
+    source: `the first-year stipend, ${stipendBasis(all.colleges, all.official)}; each state's official rate is on its stipend page.`,
     compare: "AIIMS, JIPMER and PGIMER admit through INI-CET and pay residents a salary on the central pay matrix, so they are not in NEET PG stipend lists.",
     what: "state-wise and college-wise stipend table",
   };

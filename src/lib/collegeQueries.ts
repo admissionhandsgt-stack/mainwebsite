@@ -8,6 +8,7 @@
 
 import { unstable_cache } from "next/cache";
 import { db } from "@/db/client";
+import { getCollegeStipends } from "@/lib/collegeStipend";
 import { sql } from "drizzle-orm";
 import { collegeName, decodeEntities } from "@/lib/collegeName";
 
@@ -62,7 +63,8 @@ export async function listColleges(f: CollegeFilters) {
     where.push(sql`i.ownership::text IN (${sql.join(f.ownership.map((o) => sql`${o}`), sql`, `)})`);
   }
   if (f.maxFee) {
-    where.push(sql`COALESCE((SELECT MIN(fe.fee_inr) FROM fees fe WHERE fe.institute_id = i.id), 0) <= ${f.maxFee}`);
+    // The year's fee as the pages show it (seat_options: official first, whole-course figures out).
+    where.push(sql`COALESCE((SELECT MIN(NULLIF(so.fee_inr, 0)) FROM seat_options so WHERE so.institute_id = i.id), 0) <= ${f.maxFee}`);
   }
   const whereSql = sql.join(where, sql` AND `);
 
@@ -77,13 +79,22 @@ export async function listColleges(f: CollegeFilters) {
             // the order of the cuts (2026-10-12, lib/depth.ts).
             sql`i.seats_total DESC NULLS LAST`;
 
+  // An MD/MS college shows its one resolved stipend (lib/collegeStipend.ts), never the highest the listing holds; a
+  // DNB-only hospital, which has none there, keeps the National Board's rate as listed.
+  const paid = f.level === "pg" ? await getCollegeStipends().catch(() => []) : [];
+  const stipend = paid.length
+    ? sql`COALESCE((SELECT p.y1 FROM (VALUES ${sql.join(paid.map((p) => sql`(${p.id}::int, ${p.y1}::real)`), sql`, `)}) AS p(id, y1) WHERE p.id = i.id),
+                   (SELECT MAX(fe.stipend_y1_inr) FROM fees fe WHERE fe.institute_id = i.id
+                       AND NOT EXISTS (SELECT 1 FROM fees x JOIN courses c ON c.id = x.course_id WHERE x.institute_id = i.id AND c.name ~ '^(MD|MS) ')))`
+    : sql`NULL::real`;
+
   const [items, total] = await Promise.all([
     db.execute(sql`
       SELECT
         i.slug, i.name, i.ownership::text AS ownership, st.name AS state, i.district,
         i.established_year, i.beds, i.seats_total, i.branch_count,
-        (SELECT MIN(fe.fee_inr)        FROM fees fe WHERE fe.institute_id = i.id) AS min_fee,
-        (SELECT MAX(fe.stipend_y1_inr) FROM fees fe WHERE fe.institute_id = i.id) AS max_stipend,
+        (SELECT MIN(NULLIF(so.fee_inr, 0)) FROM seat_options so WHERE so.institute_id = i.id) AS min_fee,
+        ${stipend} AS max_stipend,
         (SELECT MIN(so.r1_latest)      FROM seat_options so WHERE so.institute_id = i.id) AS best_rank
       FROM institutes i
       LEFT JOIN states st ON st.id = i.state_id

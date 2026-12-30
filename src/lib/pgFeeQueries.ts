@@ -29,6 +29,9 @@ const FAMILY = sql`CASE
   ELSE 'State / government quota'
 END`;
 
+/** A row that names no quota is no kind of seat: it goes into no median (2026-12-30). */
+const QUOTA_STATED = sql`btrim(COALESCE(q.label, '')) <> ''`;
+
 const LATEST_YEAR = sql`(SELECT MAX(year) FROM closing_ranks WHERE level = 'pg' AND round_label = 'R3')`;
 
 /**
@@ -71,7 +74,7 @@ export const getPrivatePgFees = unstable_cache(
           JOIN institutes i ON i.id = sf.institute_id
           JOIN states st ON st.id = i.state_id
           LEFT JOIN quotas q ON q.id = sf.quota_id
-         WHERE i.ownership = 'private' AND sf.fee_inr > 0
+         WHERE i.ownership = 'private' AND sf.fee_inr > 0 AND ${QUOTA_STATED}
          GROUP BY st.name, ${FAMILY}
       `),
       db.execute(sql`
@@ -82,7 +85,7 @@ export const getPrivatePgFees = unstable_cache(
           FROM ${SEAT_FEES} sf
           JOIN institutes i ON i.id = sf.institute_id
           LEFT JOIN quotas q ON q.id = sf.quota_id
-         WHERE i.ownership = 'private' AND sf.fee_inr > 0
+         WHERE i.ownership = 'private' AND sf.fee_inr > 0 AND ${QUOTA_STATED}
          GROUP BY ${FAMILY}
       `),
       db.execute(sql`SELECT ${FEE_YEAR}::int AS y`),
@@ -110,7 +113,7 @@ export const getPrivatePgFees = unstable_cache(
     };
   },
   // v2: one official-first fee per seat from seat_options (2026-11-04).
-  ["pg-private-fees-v2"],
+  ["pg-private-fees-v3"],
   { revalidate: 86400, tags: ["seat-data"] },
 );
 

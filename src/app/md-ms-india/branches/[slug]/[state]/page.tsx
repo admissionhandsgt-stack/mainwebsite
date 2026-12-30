@@ -6,6 +6,7 @@ import { resolveMetadata } from "@/lib/content";
 import { getBranchState, getBranchStateCombos, SEARCH_NAME } from "@/lib/branchStateQueries";
 import { getStateSeatMatrix, getBondByState } from "@/lib/pgSeatData";
 import { getStipends } from "@/lib/cutoffHubQueries";
+import { stipendBasis } from "@/lib/collegeStipend";
 import { getScoreTables } from "@/lib/scoreRank";
 import { roundPath } from "@/lib/mccResults";
 import { CUT_CATS } from "@/lib/mccRoundTypes";
@@ -220,7 +221,7 @@ export default async function BranchStatePage(props: Props) {
           { label: "Colleges", value: n(p.colleges), note: `offering ${name}` },
           ...(seats ? [{ label: `AIQ seats, ${mcc!.year}`, value: n(seats.aiq), note: "MCC's seat matrix" }] : []),
           ...(r?.aiq.Open ? [{ label: `AIQ ${r.label}`, value: `AIR ${n(r.aiq.Open)}`, note: "last Open seat in the state" }] : []),
-          { label: "Stipend / month", value: stipend ? `₹${stipend.median.toLocaleString("en-IN")}` : "—", note: stipend ? `median in ${p.state}` : undefined },
+          { label: "Stipend / month", value: stipend ? `₹${(stipend.govtMedian ?? stipend.median).toLocaleString("en-IN")}` : "—", note: stipend ? `${stipend.govtMedian ? "government, " : ""}median in ${p.state}` : undefined },
         ]}
         cta={{ label: copy.cta, href: "/neet-college-predictor?course=pg" }}
         telegram="hero_branch_state"
@@ -238,7 +239,7 @@ export default async function BranchStatePage(props: Props) {
               ...(seats?.deemed ? [{ label: `Deemed seats, ${mcc!.year}`, value: n(seats.deemed), sub: "MCC's seat matrix" }] : []),
               ...(stipend?.govtMedian ? [{ label: "Govt stipend", value: `₹${stipend.govtMedian.toLocaleString("en-IN")}`, sub: "median a month, year 1" }] : []),
             ]}
-            footnote={`From ${p.year ?? "the latest"} published counselling results, MCC's seat matrix; stipend as listed for the counselling, not an official notice.`}
+            footnote={`From ${p.year ?? "the latest"} published counselling results, MCC's seat matrix${stipend ? `; stipend: ${stipendBasis(stipend.colleges, stipend.official)}` : ""}.`}
           />
         }
       />
@@ -358,10 +359,10 @@ export default async function BranchStatePage(props: Props) {
             {stipend && (
               <Link href={`/md-ms-india/stipend/${p.stateSlug}`} className="rounded-2xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
                 <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-primary-strong">Stipend</p>
-                <p className="mt-2 font-heading text-lg font-bold text-foreground">₹{stipend.median.toLocaleString("en-IN")} a month, median</p>
+                <p className="mt-2 font-heading text-lg font-bold text-foreground">₹{(stipend.govtMedian ?? stipend.median).toLocaleString("en-IN")} a month, median</p>
                 <p className="mt-1 text-[14px] leading-relaxed text-muted-foreground">
-                  First year, across {stipend.colleges} PG colleges in {p.state}
-                  {stipend.govtMedian ? ` · government ₹${stipend.govtMedian.toLocaleString("en-IN")}` : ""} →
+                  First year{stipend.govtMedian ? ", government colleges" : ""} in {p.state}
+                  {stipend.govtMedian && stipend.privateMedian ? ` · private and deemed ₹${stipend.privateMedian.toLocaleString("en-IN")}` : ""} →
                 </p>
               </Link>
             )}

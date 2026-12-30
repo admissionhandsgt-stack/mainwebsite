@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import { getPgStatePage, getPgStates } from "@/lib/pgStateQueries";
 import { getFeeStates } from "@/lib/pgFeeMatrix";
 import { getStipends } from "@/lib/cutoffHubQueries";
+import { stipendBasis } from "@/lib/collegeStipend";
 import { resolveMetadata } from "@/lib/content";
 import StructuredData, { breadcrumb, faqPage, webPage } from "@/components/seo/StructuredData";
 import TelegramJoin from "@/components/engage/TelegramJoin";
@@ -95,7 +96,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const pvt = (p.ownership.private ?? 0) + (p.ownership.deemed ?? 0);
   const split = govt || pvt ? ` (${govt} government, ${pvt} private or deemed)` : "";
   const st = stipends.states.find((x) => x.state === p.name);
-  const stipend = st ? `, stipend (median ₹${st.median.toLocaleString("en-IN")} a month)` : ", stipend";
+  const stipend = st?.govtMedian ? `, stipend (government ₹${st.govtMedian.toLocaleString("en-IN")} a month)` : st ? `, stipend (median ₹${st.median.toLocaleString("en-IN")} a month)` : ", stipend";
   const roundGen = round?.byCategory.find((c) => c.category === "GEN");
   return resolveMetadata(`/md-ms-india/states/${p.slug}`, {
     image: pageOgImage(`/md-ms-india/states/${p.slug}`, `NEET PG in ${p.name}: MD/MS colleges, seats, MCC seats and stipend`),
@@ -226,7 +227,12 @@ export default async function PgStatePage(props: Props) {
     year: mcc?.year,
     total: mcc ? n(mcc.total) : undefined,
     count: mcc ? Math.max(0, mcc.courses.length - MCC_SHOWN) : 0,
-    median: stipend ? `₹${stipend.median.toLocaleString("en-IN")}` : undefined,
+    // Government and private apart: a middle of the two together is nobody's pay.
+    median: stipend
+      ? stipend.govtMedian && stipend.privateMedian && stipend.govtMedian !== stipend.privateMedian
+        ? `₹${stipend.govtMedian.toLocaleString("en-IN")} a month at government colleges, ₹${stipend.privateMedian.toLocaleString("en-IN")} at private ones`
+        : `₹${(stipend.govtMedian ?? stipend.median).toLocaleString("en-IN")} a month`
+      : undefined,
   });
   const hasBranch = new Set(branchPages.map((b) => b.slug));
 
@@ -268,7 +274,10 @@ export default async function PgStatePage(props: Props) {
       ? [
           {
             question: `What is the PG stipend in ${p.name}?`,
-            answer: `As listed for the counselling, the median first-year stipend among ${p.name}'s MD/MS colleges is ₹${stipend.median.toLocaleString("en-IN")} a month${stipend.govtMedian ? ` (government ₹${stipend.govtMedian.toLocaleString("en-IN")})` : ""}${stipend.privateMedian ? `, private ₹${stipend.privateMedian.toLocaleString("en-IN")}` : ""}.`,
+            answer:
+              stipend.govtMedian && stipend.privateMedian
+                ? `In the first year, government colleges in ${p.name} pay a median ₹${stipend.govtMedian.toLocaleString("en-IN")} a month and private and deemed colleges ₹${stipend.privateMedian.toLocaleString("en-IN")} (${stipendBasis(stipend.colleges, stipend.official)}).`
+                : `The median first-year stipend across ${stipend.colleges} MD/MS colleges in ${p.name} is ₹${stipend.median.toLocaleString("en-IN")} a month (${stipendBasis(stipend.colleges, stipend.official)}).`,
           },
         ]
       : []),
@@ -313,7 +322,10 @@ export default async function PgStatePage(props: Props) {
           { label: "MD/MS colleges", value: n(p.mdmsCount) },
           ...(p.dnbCount ? [{ label: "DNB hospitals", value: n(p.dnbCount) }] : []),
           ...own.slice(0, p.dnbCount ? 1 : 2).map(([k, v]) => ({ label: OWN[k] ?? k, value: n(v), note: "MD/MS colleges" })),
-          { label: "Stipend / month", value: stipend ? `₹${stipend.median.toLocaleString("en-IN")}` : "—", note: stipend ? "median, first year" : undefined },
+          // Government and private colleges pay on different scales: a middle of the two together is nobody's stipend.
+          stipend?.govtMedian
+            ? { label: "Govt stipend / month", value: `₹${stipend.govtMedian.toLocaleString("en-IN")}`, note: `year 1${stipend.privateMedian ? `; private ₹${stipend.privateMedian.toLocaleString("en-IN")}` : ""}` }
+            : { label: "Stipend / month", value: stipend ? `₹${stipend.median.toLocaleString("en-IN")}` : "—", note: stipend ? "median, first year" : undefined },
         ]}
         cta={{ label: copy.cta, href: "/neet-college-predictor?course=pg" }}
         telegram="hero_pg_state"
@@ -338,7 +350,7 @@ export default async function PgStatePage(props: Props) {
                 wide: true,
               },
             ]}
-            footnote={`From ${p.year ?? "the latest"} published counselling results; stipend as listed for the counselling, not an official notice.`}
+            footnote={`From ${p.year ?? "the latest"} published counselling results${stipend ? `; stipend: ${stipendBasis(stipend.colleges, stipend.official)}` : ""}.`}
           />
         }
         // The state's counselling authority sits under the words, in the space the taller column left.

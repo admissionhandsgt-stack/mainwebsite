@@ -35,7 +35,7 @@ const lakh = (v: number | null | undefined) => {
   return `₹${v.toLocaleString("en-IN")}`;
 };
 const OWN: Record<Ownership, string> = { government: "Government colleges", private: "Private colleges", deemed: "Deemed universities" };
-const FAM: Record<Family, string> = { state: "State quota", aiq: "All India Quota", management: "Management / paid", nri: "NRI" };
+const FAM: Record<Family, string> = { state: "State quota", aiq: "All India Quota", management: "Management / paid", nri: "NRI", unstated: "Quota not stated" };
 const FEE_ROWS: [Family, string][] = [
   ["state", "State"],
   ["management", "Mgmt"],
@@ -142,7 +142,9 @@ export default async function CityPage(props: { params: Promise<{ city: string }
     pageHeroImage(`page.city.${p.city.slug}.hero`, "page.city.hero"),
     pageModified(path, p.updated),
   ]);
-  const faqs = faqLines(c.faq, tokens);
+  // The lines unfilled: pageCopy had already put "—" in for a missing figure, so faqLines could not drop the question and
+  // "What is the PG stipend in government colleges in Jaipur? — a month…" was printed (30 Dec 2026).
+  const faqs = faqLines((await pageCopy("page.city")).faq, tokens);
   const stateSlug = p.entry.stateSlug;
 
   return (
@@ -326,7 +328,7 @@ export default async function CityPage(props: { params: Promise<{ city: string }
             )}
             {p.stipend?.median && (
               <li className="rounded-xl border border-border bg-card px-4 py-2.5">
-                Stipend as listed for the counselling: <span className="tnum font-semibold">{lakh(p.stipend.median)}</span> a month in the middle ({p.stipend.colleges} colleges)
+                Stipend, year 1: <span className="tnum font-semibold">{lakh(p.stipend.median)}</span> a month in the middle ({p.stipend.colleges} colleges)
                 {p.stipend.govtMedian ? `; government ${lakh(p.stipend.govtMedian)}` : ""}
                 {p.stipend.otherMedian ? `; private and deemed ${lakh(p.stipend.otherMedian)}` : ""}.
               </li>

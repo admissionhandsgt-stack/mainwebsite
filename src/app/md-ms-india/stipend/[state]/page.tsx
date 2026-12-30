@@ -6,6 +6,7 @@ import Link from "@/components/ui/Link";
 import { fitDescription, fitTitle } from "@/lib/seoTitle";
 import { resolveMetadata } from "@/lib/content";
 import { getStateStipend } from "@/lib/cutoffHubQueries";
+import { SOURCE_WORDS } from "@/lib/collegeStipend";
 import { getPgStates } from "@/lib/pgStateQueries";
 import { getBondByState, getListedTermsByState } from "@/lib/pgSeatData";
 import { getReportedStipends } from "@/lib/collegeResearch";
@@ -313,7 +314,7 @@ export default async function StateStipendPage(props: { params: Promise<{ state:
           { icon: "college" as const, label: "Private colleges' own figure", value: `${stipOwn.length} of ${stip.colleges.length}`, note: "from their own documents" },
           ...(stipTop[0] ? [{ icon: "up" as const, label: "Highest private, year 1", value: rupees(stipTop[0].y[0]), note: stipTop[0].name }] : []),
         ] : [
-          { icon: "people" as const, label: "Median / month", value: rupees(s.median), note: `first year · ${s.colleges} colleges, as listed for the counselling` },
+          { icon: "people" as const, label: "Median / month", value: rupees(s.median), note: `first year · ${s.colleges} colleges` },
           ...(top ? [{ icon: "up" as const, label: "Highest", value: rupees(top.y1), note: top.name }] : []),
           ...(s.govtMedian && s.privateMedian
             ? [{ icon: "compare" as const, label: "Govt vs private", value: `${rupees(s.govtMedian)} vs ${rupees(s.privateMedian)}`, note: "medians, first year, a month" }]
@@ -443,6 +444,7 @@ export default async function StateStipendPage(props: { params: Promise<{ state:
                     <Link href={`/md-ms-india/colleges/${c.slug}`} className="text-foreground hover:text-primary hover:underline">
                       {c.name}
                     </Link>
+                    <span className="mt-0.5 block text-[12px] font-normal text-muted-foreground">{SOURCE_WORDS[c.source]}</span>
                   </th>
                   <td className="px-4 py-2.5 text-muted-foreground">{OWN[c.ownership] ?? c.ownership}</td>
                   <td className="tnum px-4 py-2.5 text-right font-semibold">{rupees(c.y1)}</td>

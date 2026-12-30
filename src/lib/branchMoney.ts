@@ -17,6 +17,7 @@
 import { unstable_cache } from "next/cache";
 import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
+import { getCollegeStipends, type ResolvedStipend } from "@/lib/collegeStipend";
 import type { Draft } from "@/lib/huntAnswers";
 import { BRANCH_WORDS, type BranchWord } from "@/lib/huntBranch";
 import { BEST, KEEP, familyOf, type Family, type Ownership } from "@/lib/pgFeeMatrix";
@@ -60,7 +61,7 @@ const mode = (v: number[]) => {
 /** Three or more colleges behind a spread, as everywhere on the site. */
 const MIN = 3;
 const TERMS_CAVEAT =
-  "stipend, bond and seat-leaving terms as listed for the 2026 counselling, not an official notice — confirm with the college or the state's notice before you pay a fee or sign a bond";
+  "stipend from the college's own document or its state's order where one is read, else as listed for the 2026 counselling — confirm with the college before you pay a fee or sign a bond";
 const FEE_SOURCE =
   "each college's own 2026-27 fee notice where it has published one, else the fee listed for the 2026 counselling; one figure per college on each kind of seat; whole-course figures and DNB seats are left out";
 
@@ -162,6 +163,8 @@ const load = unstable_cache(
         firstYear: r.fee_periodicity === "first year",
       };
     });
+    // A resident is paid by the college, not the branch: the college's one figure (lib/collegeStipend.ts) wins over the listing.
+    const paid = new Map((await getCollegeStipends().catch(() => [] as ResolvedStipend[])).map((x) => [x.slug, x] as const));
     const termSeats: TermSeat[] = rows<Record<string, unknown>>(terms)
       .map((r) => {
         const nm = collegeName(String(r.name));
@@ -175,9 +178,9 @@ const load = unstable_cache(
           govt: /^government institute$|afms/i.test(String(r.institute_type ?? "")),
           family: seatFamily(String(r.seat_type ?? ""), (r.degree as string | null) ?? null),
           seatType: String(r.seat_type ?? ""),
-          y1: num(r.stipend_y1),
-          y2: num(r.stipend_y2),
-          y3: num(r.stipend_y3),
+          y1: paid.get(String(r.slug))?.y1 ?? null,
+          y2: paid.get(String(r.slug))?.y2 ?? null,
+          y3: paid.get(String(r.slug))?.y3 ?? null,
           bondYears: r.bond_unknown ? null : r.bond_years == null ? null : Number(r.bond_years),
           bondPenalty: num(r.bond_penalty_inr),
           exitPenalty: num(r.seat_leaving_penalty_inr),
@@ -186,7 +189,7 @@ const load = unstable_cache(
       .filter((t) => t.family !== "dnb");
     return { course, fees: feeSeats, terms: termSeats };
   },
-  ["branch-money-v1"],
+  ["branch-money-v2"],
   { revalidate: 86_400, tags: ["seat-data", "seat-terms"] },
 );
 
@@ -235,7 +238,7 @@ const kindFor = (base: string, m: BranchMoney, s: MoneyScope) =>
 /* --------------------------------------------------------------------- fees --- */
 
 const OWN_LABEL: Record<Ownership, string> = { government: "Government colleges", private: "Private colleges", deemed: "Deemed universities" };
-const FAM_LABEL: Record<Family, string> = { state: "state-quota seats", aiq: "All India Quota seats", management: "management / paid seats", nri: "NRI seats" };
+const FAM_LABEL: Record<Family, string> = { state: "state-quota seats", aiq: "All India Quota seats", management: "management / paid seats", nri: "NRI seats", unstated: "seats with no quota stated" };
 
 const feeText = (x: FeeSeat) =>
   x.usd ? `US$ ${n(x.usd)} a year${x.inr ? ` (≈ ${inr(x.inr)})` : ""}` : `${x.official ? "" : "about "}${inr(x.inr)} ${x.firstYear ? "in year 1" : "a year"}`;
@@ -401,7 +404,7 @@ async function stipendDraft(bw: BranchWord, m: BranchMoney, s: MoneyScope): Prom
     return {
       page,
       kind,
-      lead: `A first-year ${B} resident at ${s.label} is paid ${inr(t.y1)} a month${t.y2 ? `, ${inr(t.y2)} in year 2` : ""}${t.y3 ? ` and ${inr(t.y3)} in year 3` : ""} (as listed for the ${t.seatType || "counselling"}).`,
+      lead: `A first-year ${B} resident at ${s.label} is paid ${inr(t.y1)} a month${t.y2 ? `, ${inr(t.y2)} in year 2` : ""}${t.y3 ? ` and ${inr(t.y3)} in year 3` : ""}.`,
       checks: [
         "Whether your seat carries a service bond, for how many years and what it costs if you do not serve it, in writing.",
         "Whether the stipend is paid from the first month, and what is deducted from it (income tax is deducted at source).",
@@ -432,7 +435,7 @@ async function stipendDraft(bw: BranchWord, m: BranchMoney, s: MoneyScope): Prom
   if (s.kind === "city" || (s.kind === "state" && per.length <= 8)) {
     for (const t of [...per].sort((a, b) => b.y1! - a.y1!).slice(0, 8)) points.push(`${placeOf(t)}${t.govt ? " (government)" : ""}: ${inr(t.y1)} a month in year 1.`);
   } else if (top.length) {
-    points.push(`Highest listed: ${top.map((t) => `${placeOf(t)} ${inr(t.y1)}`).join(", ")}.`);
+    points.push(`Highest: ${top.map((t) => `${placeOf(t)} ${inr(t.y1)}`).join(", ")}.`);
   }
   const lead =
     per.length >= MIN

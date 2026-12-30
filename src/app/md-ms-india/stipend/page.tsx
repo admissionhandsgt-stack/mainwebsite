@@ -3,6 +3,7 @@ import PageDatasets from "@/components/seo/PageDatasets";
 import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { getStipends } from "@/lib/cutoffHubQueries";
+import { stipendBasis } from "@/lib/collegeStipend";
 import { resolveMetadata } from "@/lib/content";
 import StructuredData, { breadcrumb, faqPage, webPage } from "@/components/seo/StructuredData";
 import DataHero from "@/components/hero/DataHero";
@@ -122,13 +123,13 @@ export default async function StipendPage() {
     ...(offAnswer ? [{ question: "Which state pays the highest PG stipend in government colleges?", answer: offAnswer }] : []),
     {
       question: "What is the NEET PG stipend in India?",
-      answer: `Across the ${s.colleges.toLocaleString("en-IN")} MD/MS colleges listed for the counselling, the median first-year stipend is ${inr(s.median)} a month (as listed, not an official notice; each state's official rate is in the official table). It varies widely by state and between government and private colleges — the table on this page lists each state.`,
+      answer: `Across the ${s.colleges.toLocaleString("en-IN")} MD/MS colleges with a figure, the median first-year stipend is ${inr(s.median)} a month (${stipendBasis(s.colleges, s.official)}; each state's official rate is in the official table). It varies widely by state and between government and private colleges — the table on this page lists each state.`,
     },
     ...(top && low
       ? [
           {
             question: "Which state pays the highest PG stipend?",
-            answer: `By median first-year stipend among MD/MS colleges as listed for the counselling, ${top.state} is highest at ${inr(top.median)} a month and ${low.state} lowest at ${inr(low.median)}. A state's government and private colleges often differ widely, so compare the two columns.`,
+            answer: `By median first-year stipend among MD/MS colleges, ${top.state} is highest at ${inr(top.median)} a month and ${low.state} lowest at ${inr(low.median)}. A state's government and private colleges often differ widely, so compare the two columns.`,
           },
         ]
       : []),
@@ -268,7 +269,7 @@ export default async function StipendPage() {
           icon="money"
           eyebrow="State by state"
           title="PG stipend by state"
-          intro="First-year stipend per month as listed for the counselling (not an official notice), median across the state's colleges, highest first. States with fewer than three colleges listed are left out."
+          intro={`First-year stipend per month, median across the state's colleges, highest first: ${stipendBasis(s.colleges, s.official)}. States with fewer than three colleges are left out.`}
         />
         {s.states.length >= 8 && (
           <DataTools

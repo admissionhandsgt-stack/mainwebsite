@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { Download } from "lucide-react";
 import { getStipends } from "@/lib/cutoffHubQueries";
+import { stipendBasis } from "@/lib/collegeStipend";
 import { embedCode, getDataset } from "@/lib/openData";
 import { getContactInfo, resolveMetadata } from "@/lib/content";
 import StructuredData, { breadcrumb } from "@/components/seo/StructuredData";
@@ -47,7 +48,7 @@ export default async function StipendReportPage() {
   ]);
 
   const findings = [
-    `The median first-year MD/MS stipend in India is ${inr(s.median)} a month, across ${s.colleges.toLocaleString("en-IN")} MD/MS colleges as listed for the counselling (not an official notice).`,
+    `The median first-year MD/MS stipend in India is ${inr(s.median)} a month, across ${s.colleges.toLocaleString("en-IN")} MD/MS colleges: ${stipendBasis(s.colleges, s.official)}.`,
     ...(top && low
       ? [`${top.state} pays the most (median ${inr(top.median)}); ${low.state} the least (median ${inr(low.median)}) — a ${(top.median / low.median).toFixed(1)}× difference for the same year of residency.`]
       : []),

@@ -20,6 +20,7 @@ import { unstable_cache } from "next/cache";
 import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { branchSlug } from "@/lib/branchSlug";
+import { getCollegeStipends, medianOf, officialCount, type ResolvedStipend, type StipendSource } from "@/lib/collegeStipend";
 import { logError } from "@/lib/logger";
 import { groupRank } from "@/lib/chance";
 
@@ -163,6 +164,8 @@ export const getPgAiqBranches = unstable_cache(
 export interface StateStipend {
   state: string;
   colleges: number;
+  /** How many of them read from the college's own document or the state's order (lib/collegeStipend.ts). */
+  official: number;
   median: number;
   min: number;
   max: number;
@@ -178,167 +181,82 @@ export interface CollegeStipend {
   y1: number;
   y2: number | null;
   y3: number | null;
+  source: StipendSource;
 }
 
-/**
- * One monthly first-year stipend per PG college: the most recent year listed. Only rows recorded per month — mixing in
- * an annual figure would read as twelve times the stipend. MD/MS and college diplomas only (2026-11-16): DNB / NBEMS
- * rows carry the National Board's rate (₹1,30,653 topped many states' lists), which is not an MD/MS stipend. These are
- * the third-party listing's figures, never official; lib/officialStipend.ts holds the official ones.
- */
-const LATEST_STIPEND = sql`
-  SELECT DISTINCT ON (f.institute_id)
-         f.institute_id, f.stipend_y1_inr AS y1, f.stipend_y2_inr AS y2, f.stipend_y3_inr AS y3
-    FROM fees f
-    JOIN courses c ON c.id = f.course_id
-   WHERE f.level = 'pg' AND f.stipend_y1_inr > 0 AND f.stipend_periodicity = 'per_month'
-     AND c.name !~* '^(dnb|drnb|fnb)' AND c.name NOT ILIKE '%-NBE' AND c.name NOT ILIKE 'Diploma (NBE)%'
-   ORDER BY f.institute_id, f.year DESC NULLS LAST, f.stipend_y1_inr DESC
-`;
+const isPrivate = (o: string) => o === "private" || o === "deemed";
+const summarise = (state: string, list: ResolvedStipend[]): StateStipend => ({
+  state,
+  colleges: list.length,
+  official: officialCount(list),
+  median: medianOf(list.map((c) => c.y1)) ?? 0,
+  min: Math.min(...list.map((c) => c.y1)),
+  max: Math.max(...list.map((c) => c.y1)),
+  govtMedian: medianOf(list.filter((c) => c.ownership === "government").map((c) => c.y1)),
+  privateMedian: medianOf(list.filter((c) => isPrivate(c.ownership)).map((c) => c.y1)),
+});
+const row = (c: ResolvedStipend): CollegeStipend => ({ name: c.name, slug: c.slug, state: c.state, ownership: c.ownership, y1: c.y1, y2: c.y2, y3: c.y3, source: c.source });
 
-export const getStipends = unstable_cache(
-  async (): Promise<{
-    states: StateStipend[];
-    top: CollegeStipend[];
-    colleges: number;
-    median: number;
-    govtMedian: number | null;
-    privateMedian: number | null;
-  }> => {
-    try {
-      const [st, top, all] = await Promise.all([
-        db.execute(sql`
-          WITH s AS (${LATEST_STIPEND})
-          SELECT stt.name AS state, COUNT(*)::int AS colleges,
-                 percentile_cont(0.5) WITHIN GROUP (ORDER BY s.y1) AS median,
-                 MIN(s.y1) AS min, MAX(s.y1) AS max,
-                 percentile_cont(0.5) WITHIN GROUP (ORDER BY s.y1) FILTER (WHERE i.ownership = 'government') AS govt,
-                 percentile_cont(0.5) WITHIN GROUP (ORDER BY s.y1) FILTER (WHERE i.ownership IN ('private', 'deemed')) AS private
-            FROM s JOIN institutes i ON i.id = s.institute_id
-            JOIN states stt ON stt.id = i.state_id
-           WHERE i.is_active = true
-           GROUP BY stt.name
-          HAVING COUNT(*) >= 3
-           ORDER BY median DESC
-        `),
-        db.execute(sql`
-          WITH s AS (${LATEST_STIPEND})
-          SELECT i.name, i.slug, stt.name AS state, i.ownership::text AS ownership, s.y1, s.y2, s.y3
-            FROM s JOIN institutes i ON i.id = s.institute_id
-            LEFT JOIN states stt ON stt.id = i.state_id
-           WHERE i.is_active = true
-           ORDER BY s.y1 DESC, i.name
-           LIMIT 25
-        `),
-        db.execute(sql`
-          WITH s AS (${LATEST_STIPEND})
-          SELECT COUNT(*)::int AS n, percentile_cont(0.5) WITHIN GROUP (ORDER BY s.y1) AS median,
-                 percentile_cont(0.5) WITHIN GROUP (ORDER BY s.y1) FILTER (WHERE i.ownership = 'government') AS govt,
-                 percentile_cont(0.5) WITHIN GROUP (ORDER BY s.y1) FILTER (WHERE i.ownership IN ('private', 'deemed')) AS private
-            FROM s JOIN institutes i ON i.id = s.institute_id
-        `),
-      ]);
-      const a = rows<Record<string, unknown>>(all)[0] ?? {};
-      return {
-        colleges: Number(a.n ?? 0),
-        govtMedian: a.govt == null ? null : Math.round(Number(a.govt)),
-        privateMedian: a.private == null ? null : Math.round(Number(a.private)),
-        median: Math.round(Number(a.median ?? 0)),
-        states: rows<Record<string, unknown>>(st).map((x) => ({
-          state: String(x.state),
-          colleges: Number(x.colleges),
-          median: Math.round(Number(x.median)),
-          min: Math.round(Number(x.min)),
-          max: Math.round(Number(x.max)),
-          govtMedian: x.govt == null ? null : Math.round(Number(x.govt)),
-          privateMedian: x.private == null ? null : Math.round(Number(x.private)),
-        })),
-        top: rows<Record<string, unknown>>(top).map((x) => ({
-          name: String(x.name),
-          slug: String(x.slug),
-          state: (x.state as string) ?? null,
-          ownership: String(x.ownership),
-          y1: Math.round(Number(x.y1)),
-          y2: x.y2 == null ? null : Math.round(Number(x.y2)),
-          y3: x.y3 == null ? null : Math.round(Number(x.y3)),
-        })),
-      };
-    } catch (error) {
-      logError(error, { route: "cutoffHubQueries:stipend" });
-      throw error;
-    }
-  },
-  ["hub-stipend-v3"],
-  { revalidate: 86400, tags: ["seat-data"] },
-);
+/**
+ * The country's PG stipend, state by state — medians over one figure per college, each from the best source held
+ * (lib/collegeStipend.ts: the college's own document, its state's order, a corroborated report, then the listing).
+ */
+export async function getStipends(): Promise<{
+  states: StateStipend[];
+  top: CollegeStipend[];
+  colleges: number;
+  official: number;
+  median: number;
+  govtMedian: number | null;
+  privateMedian: number | null;
+}> {
+  const all = await getCollegeStipends();
+  const byState = new Map<string, ResolvedStipend[]>();
+  for (const c of all) if (c.state) byState.set(c.state, [...(byState.get(c.state) ?? []), c]);
+  const nation = summarise("India", all);
+  return {
+    states: [...byState.entries()]
+      .filter(([, l]) => l.length >= 3)
+      .map(([state, l]) => summarise(state, l))
+      .sort((a, b) => b.median - a.median || a.state.localeCompare(b.state)),
+    top: all.slice(0, 25).map(row),
+    colleges: nation.colleges,
+    official: nation.official,
+    median: nation.median,
+    govtMedian: nation.govtMedian,
+    privateMedian: nation.privateMedian,
+  };
+}
 
 export interface StateStipendPage extends StateStipend {
   /** Medians of the second- and third-year stipends, where colleges publish them. */
   y2Median: number | null;
   y3Median: number | null;
-  /** Every college in the state with a published monthly stipend, highest first. */
+  /** Every college in the state with a monthly stipend, highest first. */
   list: CollegeStipend[];
 }
 
 /**
  * One state's PG stipend, college by college (2026-10-20) — for
  * /md-ms-india/stipend/[state], which answers "rajasthan pg stipend",
- * "gujarat pg stipend" and the rest, queries that until now all landed on the
- * national page. Same rule as the hub: each college's latest published monthly
- * stipend, and a state needs three such colleges to have a page at all.
+ * "gujarat pg stipend" and the rest. The hub's own figures: one per college, and
+ * a state needs three such colleges to have a page at all.
  */
-export const getStateStipend = (state: string) =>
-  unstable_cache(
-    async (): Promise<StateStipendPage | null> => {
-      try {
-        const list = rows<Record<string, unknown>>(
-          await db.execute(sql`
-            WITH s AS (${LATEST_STIPEND})
-            SELECT i.name, i.slug, stt.name AS state, i.ownership::text AS ownership, s.y1, s.y2, s.y3
-              FROM s JOIN institutes i ON i.id = s.institute_id
-              JOIN states stt ON stt.id = i.state_id
-             WHERE i.is_active = true AND stt.name = ${state}
-             ORDER BY s.y1 DESC, i.name
-          `),
-        ).map((x) => ({
-          name: String(x.name),
-          slug: String(x.slug),
-          state: String(x.state),
-          ownership: String(x.ownership),
-          y1: Math.round(Number(x.y1)),
-          y2: x.y2 == null || Number(x.y2) <= 0 ? null : Math.round(Number(x.y2)),
-          y3: x.y3 == null || Number(x.y3) <= 0 ? null : Math.round(Number(x.y3)),
-        }));
-        if (list.length < 3) return null;
-        const median = (xs: number[]) => {
-          if (!xs.length) return null;
-          const s = [...xs].sort((a, b) => a - b);
-          const m = (s.length - 1) / 2;
-          return Math.round((s[Math.floor(m)] + s[Math.ceil(m)]) / 2);
-        };
-        const y1 = list.map((c) => c.y1);
-        const govt = list.filter((c) => c.ownership === "government").map((c) => c.y1);
-        const pvt = list.filter((c) => c.ownership === "private" || c.ownership === "deemed").map((c) => c.y1);
-        return {
-          state,
-          colleges: list.length,
-          median: median(y1) ?? 0,
-          min: Math.min(...y1),
-          max: Math.max(...y1),
-          govtMedian: median(govt),
-          privateMedian: median(pvt),
-          y2Median: median(list.map((c) => c.y2).filter((v): v is number => v != null)),
-          y3Median: median(list.map((c) => c.y3).filter((v): v is number => v != null)),
-          list,
-        };
-      } catch (error) {
-        logError(error, { route: `cutoffHubQueries:stipend:${state}` });
-        return null;
-      }
-    },
-    ["state-stipend-v2", state],
-    { revalidate: 86400, tags: ["seat-data"] },
-  )();
+export async function getStateStipend(state: string): Promise<StateStipendPage | null> {
+  try {
+    const list = (await getCollegeStipends()).filter((c) => c.state === state);
+    if (list.length < 3) return null;
+    return {
+      ...summarise(state, list),
+      y2Median: medianOf(list.map((c) => c.y2)),
+      y3Median: medianOf(list.map((c) => c.y3)),
+      list: list.map(row),
+    };
+  } catch (error) {
+    logError(error, { route: `cutoffHubQueries:stipend:${state}` });
+    return null;
+  }
+}
 
 /* -------------------------------- BDS -------------------------------- */
 

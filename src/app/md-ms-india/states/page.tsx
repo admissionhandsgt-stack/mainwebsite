@@ -27,12 +27,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function PgStatesIndex() {
   const [states, stipends] = await Promise.all([getPgStates(), getStipends()]);
-  const stipendOf = new Map(stipends.states.map((s) => [s.state, s.median]));
+  const stipendOf = new Map(stipends.states.filter((s) => s.govtMedian).map((s) => [s.state, s.govtMedian!]));
   // MD/MS colleges and DNB hospitals counted apart: our PG list has one row per college and one per
   // DNB hospital, and a hospital with both is two rows — never one total of "PG colleges".
   const mdms = states.reduce((a, s) => a + s.mdms, 0);
   const dnb = states.reduce((a, s) => a + s.dnb, 0);
-  const topStipend = stipends.states[0];
+  const topStipend = [...stipends.states].filter((s) => s.govtMedian).sort((a, b) => b.govtMedian! - a.govtMedian!)[0];
   // Words from Admin → Content → Text & numbers ("Page: PG states"); photo from Admin → Media.
   const [copy, heroImage] = await Promise.all([
     pageCopy("page.pg_states.hero", { colleges: mdms.toLocaleString("en-IN"), dnb: dnb.toLocaleString("en-IN"), states: states.length }),
@@ -61,7 +61,7 @@ export default async function PgStatesIndex() {
           { label: "MD/MS colleges", value: mdms.toLocaleString("en-IN") },
           { label: "DNB hospitals", value: dnb.toLocaleString("en-IN") },
           { label: "States & UTs", value: String(states.length) },
-          ...(topStipend ? [{ label: "Highest stipend", value: `₹${topStipend.median.toLocaleString("en-IN")}`, note: `${topStipend.state}, median / month` }] : []),
+          ...(topStipend ? [{ label: "Highest govt stipend", value: `₹${topStipend.govtMedian!.toLocaleString("en-IN")}`, note: `${topStipend.state}, median / month` }] : []),
         ]}
         cta={{ label: copy.cta, href: "/neet-college-predictor?course=pg" }}
         telegram="hero_pg_states"
@@ -80,7 +80,7 @@ export default async function PgStatesIndex() {
                 value: s.mdms,
                 display: `${s.mdms} colleges`,
                 href: `${PATH}/${s.slug}`,
-                note: [s.dnb ? `${s.dnb} DNB hospitals` : "", stipendOf.get(s.name) ? `stipend ₹${stipendOf.get(s.name)!.toLocaleString("en-IN")}/month` : ""]
+                note: [s.dnb ? `${s.dnb} DNB hospitals` : "", stipendOf.get(s.name) ? `govt stipend ₹${stipendOf.get(s.name)!.toLocaleString("en-IN")}/month` : ""]
                   .filter(Boolean)
                   .join(" · ") || undefined,
               }))}
@@ -142,7 +142,7 @@ export default async function PgStatesIndex() {
                     </span>
                     {stipendOf.get(s.name) ? (
                       <span className="tnum block text-[12.5px] text-muted-foreground">
-                        ₹{stipendOf.get(s.name)!.toLocaleString("en-IN")}/month stipend
+                        ₹{stipendOf.get(s.name)!.toLocaleString("en-IN")}/month govt stipend
                       </span>
                     ) : null}
                   </span>

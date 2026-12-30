@@ -11,6 +11,7 @@
 import { unstable_cache } from "next/cache";
 import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
+import { getCollegeStipends } from "@/lib/collegeStipend";
 import { BEST, FAMILY_SQL, KEEP, type Family, type Ownership } from "@/lib/pgFeeMatrix";
 import { seatFamily } from "@/lib/pgSeatData";
 import { branchSlug } from "@/lib/branchSlug";
@@ -212,12 +213,8 @@ async function build(slug: string): Promise<CityPage | null> {
         LEFT JOIN quotas q ON q.id = b.quota_id
        WHERE ${KEEP} AND b.fee_inr > 0 AND b.institute_id IN (${idList})
        GROUP BY b.institute_id, 2`),
-    db.execute(sql`
-      SELECT DISTINCT ON (f.institute_id) f.institute_id, f.stipend_y1_inr AS y1
-        FROM fees f JOIN courses c ON c.id = f.course_id
-       WHERE f.level = 'pg' AND f.stipend_y1_inr > 0 AND f.stipend_periodicity = 'per_month' AND f.institute_id IN (${idList})
-         AND c.name !~* '^(dnb|drnb|fnb)' AND c.name NOT ILIKE '%-NBE' AND c.name NOT ILIKE 'Diploma (NBE)%'
-       ORDER BY f.institute_id, f.year DESC NULLS LAST, f.stipend_y1_inr DESC`),
+    // One stipend per college from the best source held (lib/collegeStipend.ts), as on every other page.
+    getCollegeStipends(),
     db.execute(sql`
       SELECT t.institute_id, t.institute_type, t.seat_type, t.degree, t.bond_years, t.bond_unknown, t.bond_penalty_inr
         FROM pg_seat_terms t WHERE t.institute_id IN (${idList})`),
@@ -256,7 +253,7 @@ async function build(slug: string): Promise<CityPage | null> {
     const own = mine.find((x) => x.id === id)?.ownership as Ownership | undefined;
     if (own) feeMed.set(`${own}:${fam}`, [...(feeMed.get(`${own}:${fam}`) ?? []), med]);
   }
-  const stipendBy = new Map(rows<{ institute_id: number; y1: number }>(stipend).map((r) => [Number(r.institute_id), Number(r.y1)]));
+  const stipendBy = new Map(stipend.map((r) => [r.id, r.y1]));
   const termsBy = new Map<number, { govt: boolean; years: number[]; penalties: number[] }>();
   for (const t of rows<Record<string, unknown>>(terms)) {
     const fam = seatFamily(String(t.seat_type ?? ""), (t.degree as string | null) ?? null);

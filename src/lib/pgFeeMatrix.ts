@@ -26,11 +26,14 @@ const rows = <T,>(r: unknown) => r as unknown as T[];
 const num = (v: unknown) => (v == null ? null : Number(v));
 
 export type Ownership = "government" | "private" | "deemed";
-export type Family = "state" | "aiq" | "management" | "nri";
+export type Family = "state" | "aiq" | "management" | "nri" | "unstated";
 
 /** Which kind of seat a quota label is, for ordering and the summaries. A label counts only when it says so. */
 export const familyOf = (label: string | null): Family => {
-  const l = label ?? "";
+  // A row that names no quota is no kind of seat (2026-12-30): counted as the state quota, an Andhra government college's
+  // ₹29 lakh NRI seat had sat in the middle of its government fees.
+  const l = (label ?? "").trim();
+  if (!l) return "unstated";
   if (/\bNRI\b/i.test(l)) return "nri";
   // "Institutional Preference" is a merit quota for a university's own graduates (Gujarat's government colleges charge
   // it the government fee); Karnataka's "Institutional Quota" and Telangana's "C Cat-Institutional" are management seats.
@@ -44,8 +47,10 @@ export const FAMILY_LABEL: Record<Family, string> = {
   aiq: "All India Quota",
   management: "Management / paid seats",
   nri: "NRI quota",
+  unstated: "Quota not stated",
 };
 const FAMILY_ORDER: Family[] = ["state", "aiq", "management", "nri"];
+const orderOf = (f: Family) => (f === "unstated" ? FAMILY_ORDER.length : FAMILY_ORDER.indexOf(f));
 
 /** Best fee per college × branch × quota (official first, blank official rows kept so they win), yearly only. */
 export const BEST = sql`(
@@ -62,6 +67,7 @@ export const KEEP = sql`(b.fee_inr > 0 OR (b.fee_currency = 'USD' AND b.fee_usd 
   AND c.name !~* '^(DNB|DrNB|FNB|NBE)'
   AND i.ownership IN ('government', 'private', 'deemed')`;
 export const FAMILY_SQL = sql`CASE
+  WHEN btrim(COALESCE(q.label, '')) = '' THEN 'unstated'
   WHEN COALESCE(q.label, '') ~* '\\mNRI\\M' THEN 'nri'
   WHEN COALESCE(q.label, '') ~* 'institutional preference' THEN 'state'
   WHEN COALESCE(q.label, '') ~* '(manag|mgmt|^MNG$|^MM$|institutional|\\mMQ[0-9]|\\m[BC] Cat\\M|\\mpaid\\M)' THEN 'management'
@@ -209,7 +215,7 @@ async function build(stateName: string, slug: string): Promise<StateFeeMatrix | 
         usd,
       });
     }
-    out.sort((a, b) => FAMILY_ORDER.indexOf(a.family) - FAMILY_ORDER.indexOf(b.family) || a.low.inr - b.low.inr);
+    out.sort((a, b) => orderOf(a.family) - orderOf(b.family) || a.low.inr - b.low.inr);
     const n = collegeName(c.name);
     colleges.push({
       slug: cslug,
@@ -320,7 +326,7 @@ export const getStateFeeMatrix = unstable_cache(
     const m = await build(state.name, state.slug);
     return m && m.colleges.length >= MIN_FEE_COLLEGES ? m : null;
   },
-  ["pg-fee-matrix-v1"],
+  ["pg-fee-matrix-v2"],
   { revalidate: 86400, tags: ["seat-data"] },
 );
 
@@ -425,6 +431,6 @@ export const getFeeStates = unstable_cache(
       national: summary(rows<Record<string, unknown>>(all)[0] ?? {}),
     };
   },
-  ["pg-fee-states-v1"],
+  ["pg-fee-states-v2"],
   { revalidate: 86400, tags: ["seat-data"] },
 );

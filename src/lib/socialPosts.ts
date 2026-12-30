@@ -66,7 +66,7 @@ const SOURCES: Record<Topic, string> = {
   seats: "Source: MCC's NEET PG seat matrix and its \"newly added seats\" notices; NMC's college and course register.",
   colleges: "Source: NMC's college and course register (letter-of-permission dates as NMC prints them).",
   fees: "Source: colleges' own 2026-27 fee notices, and last year's counselling listing where a college has none out yet.",
-  stipend: "Source: the first-year stipend colleges publish, as listed for the counselling; a state's figure is the middle of its colleges.",
+  stipend: "Source: first-year stipend from each college's own document or its state's order where read, else as listed for the counselling; a state's figure is the middle of its colleges.",
 };
 const TAGS: Record<Topic, string> = {
   trend: "#NEETPG #NEETPG2026 #Cutoff #MedicalEducation",

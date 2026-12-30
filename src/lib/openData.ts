@@ -9,6 +9,7 @@
  * the gate (CLAUDE.md, "Googlebot reads it, a visitor signs in").
  */
 import { getPgAiqBranches, getPgAiqCuts, getStipends, getUgAiqCuts, type YearCuts } from "@/lib/cutoffHubQueries";
+import { stipendBasis } from "@/lib/collegeStipend";
 import { getPrivatePgFees, getDeemedPg } from "@/lib/pgFeeQueries";
 import { getSsCourses } from "@/lib/ssQueries";
 import { getMdsOverview } from "@/lib/mdsQueries";
@@ -110,7 +111,7 @@ const LOADERS: Record<string, () => Promise<Dataset>> = {
       id: "pg-stipend-by-state",
       title: "NEET PG stipend by state (first year, per month)",
       page: "/md-ms-india/stipend",
-      description: `Median monthly first-year MD/MS stipend in each state, government and private, from ${s.colleges.toLocaleString("en-IN")} colleges' published figures.`,
+      description: `Median monthly first-year MD/MS stipend in each state, government and private, over ${s.colleges.toLocaleString("en-IN")} colleges: ${stipendBasis(s.colleges, s.official)}.`,
       source: "Colleges' published PG stipends, compiled by AdmissionHands",
       columns: ["State", "Colleges", "Median (₹/month)", "Govt median (₹/month)", "Private median (₹/month)", "Lowest (₹/month)", "Highest (₹/month)"],
       rows: s.states.map((x) => [x.state, x.colleges, x.median, x.govtMedian, x.privateMedian, x.min, x.max]),
