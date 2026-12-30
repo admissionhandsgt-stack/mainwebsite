@@ -4452,6 +4452,12 @@ export const PAGE_COPY = {
         was: ["Not yet. On {adv_date} {adv_by} said no decision to reduce the NEET PG {year} counselling percentile has been taken so far, and called the reduction news going round fake. The cut off declared with the result stands: {gen} marks for General/EWS ({gen_pct} percentile), {pwd} for General PwBD and {res} for SC/ST/OBC, out of {out_of}. In {prev_year}, NBEMS lowered it on {prev_date}, for round 3."],
       },
       tile_status_denied: { label: "Tile: denied for now", value: "Not yet" },
+      seo_description_denied: {
+        label:
+          "Search description while no reduction is decided, up to 160 characters (empty = written from the notices) — {year}, {gen}, {res}, {out_of}",
+        value: "",
+        long: true,
+      },
       status_denied: {
         label: "Status line, MCC/NBEMS has denied a reduction — {year}, {adv_by}, {adv_date}, {adv_title}, {prev_year}",
         value:

@@ -58,7 +58,7 @@ export const ALERT_SOURCES: AlertSource[] = [
     label: "NBEMS",
     url: "https://natboard.edu.in/deptnotice",
     medicalOnly: true,
-    require: /neet[\s-]*(pg|ss|mds)|\bdnb\b.*(counsel|admission|seat|post[\s-]*mbbs)/i,
+    require: /neet[\s-]*(pg|ss|mds)|percentil|\bdnb\b.*(counsel|admission|seat|post[\s-]*mbbs)/i,
   },
   { id: "nta-neet", label: "NTA NEET", url: "https://neet.nta.nic.in/", medicalOnly: true },
   { id: "kea", label: "Karnataka KEA", url: "https://cetonline.karnataka.gov.in/kea/" },
@@ -130,6 +130,14 @@ const MEDICAL =
 const CORE = /(neet|mbbs|\bbds\b|\bmds\b|md\s*\/\s*ms|pg medical|medical pg|super[\s-]*special|\bdm\b|m\.?ch|\bdnb\b)/i;
 const EVENT =
   /(counsel|round|allot|seat|merit|schedule|registration|choice|option|mop[\s-]*up|stray|vacan|result|notice|notification|admission|cut[\s-]*off|document|verification|reporting|joining|fee|bulletin|prospectus|extension|revised|corrigendum|list|matrix|instruction|guideline|score|answer key|admit card|eligib|quota|declared)/i;
+/**
+ * More event words, for MCC and NBEMS only — boards whose every line is counselling. Without them the feed dropped MCC's
+ * "On the requests received from candidates, the resignation portal has been extended till 10:00 AM on 31.12.2026"
+ * (29 Dec 2026), and would have dropped "Lowering of qualifying percentile for NEET-PG 2026": the notice the cut off
+ * reduction page and its alarm wait for. The state boards keep the shorter list: they mix many exams.
+ */
+const CENTRAL_EVENT = /(percentil|qualif|resign|surrender|extended|postpon|on hold|further orders)/i;
+const CENTRAL = /^(mcc-|nbems$)/;
 const EXCLUDE =
   /(nursing|post[\s-]*basic|pharm|paramedic|\bgnm\b|\banm\b|physiother|polytechnic|engineering|b\.?\s?tech|b\.?\s?arch|\biti\b|recruit|tender|faculty|walk[\s-]*in|quotation|\brti\b|salary|hostel|ayush|bams|bhms|bums|bsms|b\.?\s?sc|m\.?\s?sc|veterinar|fmge|gpat|dpee|\bfet\b|exit exam|staff|employee|auction|pension|transfer|deputation|\bbpt\b|\bmpt\b|b\.?\s?ed\b|\bllb\b|\bpgcet\b|mba|mca|lateral entry|agricultur|fisheries|horticult|\bbhmct\b)/i;
 
@@ -198,7 +206,7 @@ export function extractItems(html: string, base: string, source: AlertSource, no
     if (EXCLUDE.test(title) && !mentionsCore) continue;
     if (!source.medicalOnly && !MEDICAL.test(title)) continue;
     if (source.require && !source.require.test(title)) continue;
-    if (!EVENT.test(title)) continue;
+    if (!EVENT.test(title) && !(CENTRAL.test(source.id) && CENTRAL_EVENT.test(title))) continue;
 
     // The date a board prints beside a notice usually sits just before it, in
     // the same row. Look back a short way, and no further than the previous link.

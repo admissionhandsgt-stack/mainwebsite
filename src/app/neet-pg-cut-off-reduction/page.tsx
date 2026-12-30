@@ -93,6 +93,7 @@ function sourceOf(url: string): string {
     if (/s3waas\.gov\.in$|mcc\.nic\.in$/.test(h)) return "MCC";
     if (/natboard\.edu\.in$|nbe\.edu\.in$/.test(h)) return "NBEMS";
     if (/medicaldialogues\.in$/.test(h)) return "Medical Dialogues";
+    if (/tribuneindia\.com$/.test(h)) return "PTI, The Tribune";
     if (/newsonair|akashvani/.test(h)) return "Akashvani";
     return h;
   } catch {
@@ -230,6 +231,9 @@ export async function generateMetadata(): Promise<Metadata> {
   // While MCC or NBEMS has said no reduction is decided (2026-12-05: MCC's Notice No. 15 of 3 Dec), the title asks the
   // question and the description answers it with who said so and when.
   const denied = !out && !!d.adv;
+  // The admin's own description while a reduction is reported to be under consideration (2026-12-30: PTI's report of
+  // 25 Dec stood against a snippet that still led with MCC's denial of 3 Dec). Empty: the lines below, from the notices.
+  const seo = (await pageCopy("page.pg_cut_reduction", t)).seo_description_denied;
   const advShort = d.adv?.on ? new Date(`${d.adv.on}T12:00:00+05:30`).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) : "";
   const title = out
     ? fitTitle(`NEET PG Cut Off Reduction ${d.year}: Revised Percentile, Notice Out`, `NEET PG Cut Off Reduction ${d.year}: Notice Out`, `NEET PG Cut Off Reduction ${d.year}`)
@@ -253,6 +257,7 @@ export async function generateMetadata(): Promise<Metadata> {
       )
     : denied
     ? fitDescription(
+        ...(seo ? [seo] : []),
         `No revised cut off for NEET PG ${d.year} yet (${t.adv_by}, ${advShort}). It stands at ${t.gen}/${t.out_of} General/EWS, ${t.pwd} PwBD, ${t.res} SC/ST/OBC. ${d.prevYear}'s was lowered on ${t.prev_date}.`,
         `No revised cut off for NEET PG ${d.year} yet (${t.adv_by}, ${advShort}). It stands at ${t.gen}/${t.out_of} General/EWS, ${t.pwd} PwBD, ${t.res} SC/ST/OBC.`,
         `Will the NEET PG ${d.year} cut off be reduced? Not yet: on ${t.adv_date} ${t.adv_by} said no decision has been taken and called the reduction news fake. ${d.prevYear}'s came on ${t.prev_date}, for round 3.`,

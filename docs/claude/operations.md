@@ -308,6 +308,16 @@ one is `due`, so the alert also expires with it, and a notice whose deadline is 
 `normalise` (Zyn) drops a `published_on` after the approval day. A null `published_on` means "no date printed": readers fall
 back to `first_seen` (IST). Rows corrected by `scripts/sql/notice_dates_2026_12_22.sql`.
 
+**The feed's word list and the reduction notice (2026-12-30).** `extractItems` keeps a title only when it has a word of
+`EVENT` in it. "On the requests received from candidates, the resignation portal has been extended till 10:00 AM on
+31.12.2026" (MCC, 29 Dec) has none and was dropped, and so were "Lowering / Reduction / Relaxation of qualifying percentile
+for NEET-PG 2026" — the notice /neet-pg-cut-off-reduction and its alarm wait for, with NBEMS's own list 403 since October.
+`CENTRAL_EVENT` adds percentile, qualifying, resign, surrender, extended, postponed and on hold for MCC and NBEMS only.
+Test a likely title with `scripts/tmp/feed_titles_1230.ts` whenever either list changes. The same day PTI's report of
+25 Dec (a proposal to lower the percentile; Round 3 on hold) went into the admin's rows
+(`scripts/sql/percentile_proposal_2026_12_30.sql`): attributed and dated, never as MCC's word. When a decision comes, empty
+`page.pg_cut_reduction.seo_description_denied` and check the Round 3 row's `resumed`.
+
 ### In-country edge — LIVE since 2026-10-08 20:04 IST
 
 Free-plan zones are routed abroad by Indian ISPs (this PC: Airtel → **MRS**, 0.70 s first byte for a page the
