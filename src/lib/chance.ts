@@ -133,6 +133,7 @@ export function exactFeeFor(
   const figure = dollars ? `US$ ${Math.round(usd!).toLocaleString("en-IN")}` : exactInr(inr!);
   if (period === "first year") return `${figure} in year 1`;
   if (period === "whole course") return `${figure} for the whole course`;
+  if (period === "per semester") return `${figure} a semester`; // Goa prints it so; never doubled into a year here
   if (period === "not stated") return figure;
   return `${figure} /yr`;
 }

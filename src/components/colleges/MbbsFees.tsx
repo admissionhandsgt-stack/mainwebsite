@@ -7,7 +7,7 @@ import { exactFeeFor, exactInr, feeKind } from "@/lib/chance";
  * Drawn only from official rows; a college without one keeps the bracket in the box under its name and gets no table.
  */
 
-const ORDER = ["All seats", "State quota", "All India Quota", "Minority quota", "Institutional quota", "Management quota", "NRI quota"];
+const ORDER = ["All seats", "State quota", "All India Quota", "Private quota", "Minority quota", "Institutional quota", "Management quota", "NRI quota"];
 const rank = (q: string) => {
   const i = ORDER.findIndex((o) => q.startsWith(o));
   return i < 0 ? 4 : i;
