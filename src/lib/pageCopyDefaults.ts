@@ -582,7 +582,7 @@ export const PAGE_COPY = {
     group: "Page: NEET PG counselling by state (service pages)",
     fields: {
       seo_title: {
-        label: "Search title, when a round's result is out and the authority is known — {state}, {year}, {round_label} (\"Round 2 Result\")",
+        label: "Search title, when a round's result is out and the authority is known — {state}, {year}, {round_label} (\"Round 2 Result\", or \"Round 3 Notice\" once the state has posted one)",
         value: "{state} NEET PG Counselling {year}: {round_label} & Official Site",
         was: ["NEET PG Counselling in {state} {year}: Expert Counsellors"],
       },
@@ -594,7 +594,7 @@ export const PAGE_COPY = {
         was: ["NEET PG Counselling in {state} {year}"],
       },
       seo_description: {
-        label: "Search description — {state}, {year}, {round_line} (\"Round 2 result out, \" or empty), {authority}, {mdms}, {money_part} (\", fees and stipend\" as the page shows them, or empty)",
+        label: "Search description — {state}, {year}, {round_line} (\"Round 3 notice (12 Dec), round 2 result out, \" or empty), {authority}, {mdms}, {money_part} (\", fees and stipend\" as the page shows them, or empty)",
         value: "{state} NEET PG counselling {year}: {round_line}notices and official site of {authority}, {mdms} MD/MS colleges{money_part} — plus expert help.",
         long: true,
         was: [
@@ -3793,8 +3793,8 @@ export const PAGE_COPY = {
     group: "Page: PG branches",
     fields: hero({
       eyebrow: { label: "Hero eyebrow", value: "MD · MS · DNB · Diploma" },
-      title: { label: "Hero title", value: "Every MD/MS branch," },
-      accent: { label: "Hero title, coloured part", value: "and what it closed at" },
+      title: { label: "Hero title", value: "NEET PG branches list:", was: ["Every MD/MS branch,"] },
+      accent: { label: "Hero title, coloured part", value: "every MD, MS and DNB branch, and the rank it closed at", was: ["and what it closed at"] },
       subtitle: {
         label: "Hero line — {count}",
         value: "{count} branches, with the colleges offering each one and the ranks they actually reached. Pick a branch to see where it is within reach.",
@@ -5951,6 +5951,7 @@ export const PAGE_COPY = {
       unit_upgrades: { label: "Under a figure: upgrades", value: "upgrades" },
       unit_colleges: { label: "Under a figure: colleges in the All India Quota", value: "AIQ colleges" },
       other_years: { label: "Line before other years' links", value: "Other years:" },
+      states_title: { label: "Heading: every state's own counselling — {year}", value: "NEET PG counselling {year} by state: notices, rounds and official sites" },
       process_link: { label: "Link: how the rounds work", value: "How the rounds work" },
       chip_live: { label: "Badge: result read", value: "Result out" },
       chip_out: { label: "Badge: result just out", value: "Out — analysis soon", was: ["Out — being read"] },

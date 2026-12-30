@@ -15,6 +15,8 @@ import LeadCapture from "@/components/lead/LeadCapture";
 import TelegramJoin from "@/components/engage/TelegramJoin";
 import TelegramRoundAlert from "@/components/engage/TelegramRoundAlert";
 import ScheduleRevisionNote from "@/components/mcc/ScheduleRevisionNote";
+import { StateChips } from "@/components/counsel/CounselBlocks";
+import { getCounselPgStates } from "@/lib/counselStates";
 
 /**
  * /neet-pg-counselling/<year> (2026-10-21) — the year's NEET PG rounds, each with its state (awaited,
@@ -88,10 +90,11 @@ export default async function CounsellingYearPage(props: { params: Promise<Param
     allotted_so_far: n(allotted),
     live_rounds: live.map((r) => r.spec.label.toLowerCase()).join(", "),
   };
-  const [copy, body, heroImage] = await Promise.all([
+  const [copy, body, heroImage, counselStates] = await Promise.all([
     pageCopy("page.pg_counselling.hero", tokens),
     pageCopy("page.pg_counselling.body", tokens),
     pageHeroImage(`page.pg_counselling.${year}.hero`, "page.pg_counselling.hero"),
+    year === current ? getCounselPgStates().catch(() => []) : [],
   ]);
   const faqs = [
     ...(listed.length ? [{ question: body.faq1_q, answer: body.faq1_a }] : []),
@@ -275,6 +278,9 @@ export default async function CounsellingYearPage(props: { params: Promise<Param
           </div>
         </section>
       )}
+
+      {/* Each state's own counselling: its authority, notices and rounds (2026-12-30: this page linked none of them). */}
+      {year === current && <StateChips title={body.states_title} items={counselStates.map((s) => ({ name: s.name, href: `/counselling/neet-pg/${s.slug}` }))} />}
 
       {years.length > 1 && (
         <section className="container-custom pb-10">

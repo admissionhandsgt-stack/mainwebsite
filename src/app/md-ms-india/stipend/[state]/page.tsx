@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { counsellingYear, getCounselPgStates, sameState } from "@/lib/counselStates";
 import { Info } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { fitDescription, fitTitle } from "@/lib/seoTitle";
@@ -186,6 +187,8 @@ export default async function StateStipendPage(props: { params: Promise<{ state:
     year: bondAll?.year,
     // The listing's bond figures never reach a page (owner, 2026-11-28): no {bond_*} token is filled.
   };
+  // The state's counselling page, by its searched name; this page had no link to it (2026-12-30).
+  const counsel = sameState(await getCounselPgStates().catch(() => []), s.state);
   const [copy, body, oc, heroImage] = await Promise.all([
     pageCopy("page.pg_stipend_state.hero", tokens),
     pageCopy("page.pg_stipend_state.body", tokens),
@@ -563,6 +566,14 @@ export default async function StateStipendPage(props: { params: Promise<{ state:
             MD/MS in {s.state}: colleges, cutoff and fees
           </Link>{" "}
           ·{" "}
+          {counsel && (
+            <>
+              <Link href={`/counselling/neet-pg/${counsel.slug}`} className="font-semibold text-primary-strong hover:underline">
+                {counsel.name} NEET PG counselling {counsellingYear()}
+              </Link>{" "}
+              ·{" "}
+            </>
+          )}
           <Link href="/md-ms-india/stipend" className="font-semibold text-primary-strong hover:underline">
             PG stipend in every state
           </Link>{" "}

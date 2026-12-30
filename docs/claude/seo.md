@@ -577,3 +577,14 @@ site the thing worth citing:
 | Press report | `/reports/neet-pg-stipend-2026` | Every finding computed at render — nothing typed in, so it cannot drift |
 | Outreach kit | `/admin/outreach` (server page, own session check) | Pitch email, share posts, YouTube/Quora drafts from live numbers — sent by a person, one at a time |
 
+
+**2026-12-30 — clicks missing against our own CTR curve (28 days to 28 Dec; `scripts/tmp/gsc_opps_1230.mjs`).** Each page's
+clicks against the site's median CTR at its position. Biggest gaps: /neet-pg-cut-off-reduction (111k impressions, 829
+clicks, -502: the snippet still led with MCC's 3 Dec denial after PTI's report of 25 Dec), /neet-pg-marks-vs-rank (-223,
+584 long-tail score searches at #7-8), /md-ms-india/stipend (-143), /neet-pg-statistics (-94: fact searches Google answers
+itself; left alone). Shipped: the cut off page's news and description; the branches hub's title and H1 say "list, top,
+clinical, rank wise" (its page_seo row blanked so the live title shows); /counselling/neet-pg/<state> titles name the newest
+round the state has posted about (`noticeRound`, `round_label`) and its notices sit right under the hero; those pages are
+linked from every PG stipend and fee state page and from /neet-pg-counselling/<current year>, which linked none of them
+("<state> neet pg counselling" stood at #9-15 in every state). Judge around 20 Jan 2027; Google's January 2027 core update
+is announced, so compare with untouched pages.

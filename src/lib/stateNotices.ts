@@ -125,6 +125,19 @@ export async function getStateNotices(state: string, level: "pg" | "ug", limit =
   }
 }
 
+/**
+ * The counselling round a notice's title is about ("PUBLIC NOTICE FOR ROUND – 3 SCHEDULE", "3rd round", "Round-III"), 1 to 4;
+ * null when it names none, or more than one (a notice on "Round 1 & 2 seats" is no news of a round).
+ */
+export function noticeRound(title: string): number | null {
+  const found = new Set<number>();
+  const words: Record<string, number> = { first: 1, second: 2, third: 3, i: 1, ii: 2, iii: 3 };
+  for (const m of title.matchAll(/\bround\s*[-–—:.]?\s*(?:no\.?\s*)?([1-4]|iii|ii|i)\b/gi)) found.add(words[m[1].toLowerCase()] ?? Number(m[1]));
+  for (const m of title.matchAll(/\b(?:([1-4])\s*(?:st|nd|rd|th)|(first|second|third))\s+(?:round|phase)\b/gi)) found.add(m[1] ? Number(m[1]) : words[m[2].toLowerCase()]);
+  if (/\b(?:round|r)\s*[-–]?\s*[1-4]\s*(?:&|and|,|\/)\s*(?:round\s*[-–]?\s*)?[1-4]\b/i.test(title)) return null;
+  return found.size === 1 ? [...found][0] : null;
+}
+
 /* ------------------------------------------------ every notice, for /neet-counselling-updates */
 
 /** The national bodies' feed sources (lib/alertFeed.ts) and what to call them. */

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { counsellingYear, getCounselPgStates, sameState } from "@/lib/counselStates";
 import { Info } from "lucide-react";
 import Link from "@/components/ui/Link";
 import { fitDescription, fitTitle } from "@/lib/seoTitle";
@@ -186,6 +187,8 @@ export default async function StateFeesPage(props: { params: Promise<{ state: st
     cheapest_mgmt: seatText(m.extremes.private_management?.low),
     dearest_mgmt: seatText(m.extremes.private_management?.high),
   };
+  // The state's counselling page, by its searched name; this page had no link to it (2026-12-30).
+  const counsel = sameState(await getCounselPgStates().catch(() => []), m.state);
   const [copy, body, heroImage, stipend] = await Promise.all([
     pageCopy("page.pg_fees_state.hero", tokens),
     pageCopy("page.pg_fees_state.body", tokens),
@@ -391,6 +394,14 @@ export default async function StateFeesPage(props: { params: Promise<{ state: st
             MD/MS in {m.state}: cut off and seats
           </Link>{" "}
           ·{" "}
+          {counsel && (
+            <>
+              <Link href={`/counselling/neet-pg/${counsel.slug}`} className="font-semibold text-primary-strong hover:underline">
+                {counsel.name} NEET PG counselling {counsellingYear()}
+              </Link>{" "}
+              ·{" "}
+            </>
+          )}
           {stipend && (
             <>
               <Link href={`/md-ms-india/stipend/${m.slug}`} className="font-semibold text-primary-strong hover:underline">

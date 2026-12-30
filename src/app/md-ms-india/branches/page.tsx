@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/ui/Link";
 import { getBranches } from "@/lib/branchQueries";
 import { resolveMetadata } from "@/lib/content";
+import { fitDescription, fitTitle } from "@/lib/seoTitle";
 import StructuredData, { webPage, breadcrumb, faqPage } from "@/components/seo/StructuredData";
 import SectionHead from "@/components/ui/SectionHead";
 import CtaBand from "@/components/ui/CtaBand";
@@ -26,12 +27,19 @@ export const revalidate = 86400;
  * specialisation list", which are real queries on the way to a specific one.
  */
 export async function generateMetadata(): Promise<Metadata> {
+  // As searched (Search Console, 28 days to 28 Dec 2026): "neet pg branches (list)", "top branches in neet pg (rank wise)",
+  // "clinical branches in neet pg", "neet pg cut off rank branch wise": 4,900 impressions at #5, 1% clicked on a title
+  // that named none of them. Admin → SEO's own title for this route, when set, still wins.
+  const [branches, live] = await Promise.all([getBranches(), getLatestLiveRound().catch(() => null)]);
+  const year = live?.year ? ` ${live.year}` : "";
   return resolveMetadata("/md-ms-india/branches", {
-    title: "NEET PG Branches — Cutoffs & Seats by Specialisation",
-    description:
-      "Every MD, MS and diploma branch with its closing ranks, seat count and the colleges offering it, from published counselling results.",
+    title: fitTitle(`NEET PG Branches List${year}: Top, Clinical & Rank Wise Cut Off`, `NEET PG Branches List${year}: Top & Clinical Branches`),
+    description: fitDescription(
+      ...(live ? [`All ${branches.length} NEET PG branches: MD, MS, DNB and diploma, clinical and para-clinical, with top branches rank wise from MCC's ${live.year} ${live.spec.label.toLowerCase()}.`] : []),
+      `All ${branches.length} NEET PG branches: MD, MS, DNB and diploma, clinical and para-clinical, with the cut off rank and the colleges offering each.`,
+    ),
     keywords:
-      "NEET PG branches, MD MS specialisation list, PG branch wise cutoff, NEET PG branch seats, MD branches India",
+      "NEET PG branches list, top branches in NEET PG, clinical branches in NEET PG, NEET PG cut off rank branch wise, MD MS specialisation list, MD branches India",
   });
 }
 

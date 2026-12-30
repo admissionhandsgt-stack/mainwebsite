@@ -17,6 +17,7 @@ import { counsellingYear, getCounselPgStates, getCounselUgStates, sameState } fr
 import DataHero from "@/components/hero/DataHero";
 import StateAuthority from "@/components/states/StateAuthority";
 import StateNotices from "@/components/states/StateNotices";
+import { getStateNotices, noticeRound } from "@/lib/stateNotices";
 import StateRoundLinks from "@/components/states/StateRoundLinks";
 import { getStateRoundLinks } from "@/lib/stateRoundPages";
 import SectionHead from "@/components/ui/SectionHead";
@@ -51,7 +52,7 @@ async function load(slug: string) {
   if (!states.some((s) => s.slug === slug)) return null;
   const p = await getPgStatePage(slug);
   if (!p) return null;
-  const [authority, nmcPg, mcc, stipends, fees, bond, team, contact, round, official, roundLinks] = await Promise.all([
+  const [authority, nmcPg, mcc, stipends, fees, bond, team, contact, round, official, roundLinks, stateNotices] = await Promise.all([
     getPgAuthority(p.name),
     getNmcPgForState(p.name),
     getStateSeatMatrix(p.name),
@@ -63,12 +64,22 @@ async function load(slug: string) {
     getStateRound(slug).catch(() => null),
     getOfficialStateByName(p.name).catch(() => null),
     getStateRoundLinks(p.name).catch(() => ({ year: 0, entries: [] as Awaited<ReturnType<typeof getStateRoundLinks>>["entries"] })),
+    getStateNotices(p.name, "pg", 12),
   ]);
   const year = counsellingYear();
   // The state's latest round whose result is out (its list loaded, or a result notice on its round page) — what people
   // searching "<state> neet pg counselling" look for first (Search Console, Nov–Dec 2026), and linked on this page.
   const latestOut = roundLinks.year === year ? roundLinks.entries.filter((e) => e.results > 0 || e.figures).at(-1) : undefined;
   const roundWord = latestOut ? (latestOut.order === 4 ? "Stray Round" : `Round ${latestOut.order}`) : "";
+  // Once the state has posted about the round after it, that is the news ("haryana neet pg counselling 2026": the title said
+  // "Round 2 Result" while the page's newest notice was Round 3's, 30 Dec 2026). Notices of the last 45 days only.
+  const since = Date.now() - 45 * 864e5;
+  const next = stateNotices
+    .map((x) => ({ on: x.on, round: noticeRound(x.title) }))
+    .filter((x): x is { on: string; round: number } => x.round != null && x.round > (latestOut?.order ?? 0) && Date.parse(x.on) > since)
+    .sort((a, b) => b.round - a.round || b.on.localeCompare(a.on))[0];
+  const nextWord = next ? `Round ${next.round} Notice` : "";
+  const nextOn = next ? new Date(next.on).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }) : "";
   const authorityName = authority?.authority ?? `${p.name}'s counselling authority`;
   const stipend = stipends?.states.find((x) => x.state === p.name) ?? null;
   const fee = fees?.states.find((x) => x.slug === p.slug) ?? null;
@@ -108,8 +119,11 @@ async function load(slug: string) {
     state: p.name,
     year,
     authority: authorityName,
-    round_label: roundWord ? `${roundWord} Result` : "",
-    round_line: roundWord ? `${roundWord.replace("Stray Round", "stray round")} result out, ` : "",
+    round_label: nextWord || (roundWord ? `${roundWord} Result` : ""),
+    round_line: [
+      next ? `Round ${next.round} notice (${nextOn}), ` : "",
+      roundWord ? `${next ? roundWord.toLowerCase() : roundWord.replace("Stray Round", "stray round")} result out, ` : "",
+    ].join(""),
     // Only what the page's money section shows: fee middles, a stipend median.
     money_part: feeParts.length && stipend ? ", fees and stipend" : feeParts.length ? ", fees" : stipend ? ", stipend" : "",
     mdms: n(p.mdmsCount),
@@ -128,7 +142,7 @@ async function load(slug: string) {
       : `${p.name}'s own bond documents are not ones we hold, so no bond figure is quoted: a seat's bond is in the admission papers you sign, so ask for it in writing.`,
   };
   const c = await pageCopy("page.counsel_pg", tokens);
-  return { p, states, authority, nmcSeats, mcc, mccSplit, stipend, fee, b, bondLine, feeParts, c, year, contact, round, official, og, roundWord };
+  return { p, states, authority, nmcSeats, mcc, mccSplit, stipend, fee, b, bondLine, feeParts, c, year, contact, round, official, og, roundLabel: tokens.round_label };
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -140,8 +154,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     // Searched as "<state> neet pg counselling (2026)": the round, the notices and the authority's site lead; the official
     // site is named only where the page shows it (the authority card), and the round only where its result is out.
     title: fitTitle(
-      ...(d.roundWord
-        ? [...(d.authority ? [d.c.seo_title] : []), d.c.seo_title_mid, `${d.c.seo_title_short}: ${d.roundWord} Result`]
+      ...(d.roundLabel
+        ? [...(d.authority ? [d.c.seo_title] : []), d.c.seo_title_mid, `${d.c.seo_title_short}: ${d.roundLabel}`]
         : d.authority
           ? [d.c.seo_title_plain]
           : [`${d.c.seo_title_short}: Rounds, Notices & Expert Help`]),
@@ -150,7 +164,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     ),
     // The official site is named only where the page shows it (the authority card).
     description: d.authority ? fitDescription(d.c.seo_description, d.c.seo_description_short) : fitDescription(d.c.seo_description_noauth),
-    keywords: `${d.p.name} NEET PG counselling ${d.year}, ${d.p.name} NEET PG counselling official website, ${d.p.name} NEET PG counselling ${d.roundWord ? `${d.roundWord.toLowerCase()} result` : "dates"}, best NEET PG counsellor in ${d.p.name}, ${d.p.name} PG admission consultant`,
+    keywords: `${d.p.name} NEET PG counselling ${d.year}, ${d.p.name} NEET PG counselling official website, ${d.p.name} NEET PG counselling ${d.roundLabel ? d.roundLabel.toLowerCase() : "dates"}, best NEET PG counsellor in ${d.p.name}, ${d.p.name} PG admission consultant`,
   });
 }
 
@@ -233,6 +247,10 @@ export default async function CounselPgStatePage(props: Props) {
         topic="map"
         aside={authority ? <StateAuthority a={authority} state={p.name} level="pg" /> : undefined}
       />
+      {/* What "<state> neet pg counselling" is searched for comes first (2026-12-30): the authority's notices, then the
+          state's own rounds, each a page: its notices, result and last year's same round (2026-11-24). */}
+      <StateNotices state={p.name} level="pg" />
+      <StateRoundLinks state={p.name} />
       <FeePdfCta state={p.name} placement="pdf_counsel_pg" />
 
       {round && (
@@ -257,10 +275,6 @@ export default async function CounselPgStatePage(props: Props) {
           </Link>
         </p>
       )}
-
-      <StateNotices state={p.name} level="pg" />
-      {/* The state's own rounds, each a page: its notices, result and last year's same round (2026-11-24). */}
-      <StateRoundLinks state={p.name} />
 
       <RouteCards title={c.routes_title} cards={routeCards}>
         {mccSplit && mcc && (
