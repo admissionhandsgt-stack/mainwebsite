@@ -130,7 +130,8 @@ const sentences = (t: string | null) =>
  * official figure (their words hold press leads), and states whose figure comes from one government college's own NMC
  * disclosure because no order could be read. Basic-pay states are read from the file's own qualifier ("BASIC pay only").
  */
-const NO_FIGURE = new Set(["Assam", "Chhattisgarh", "Karnataka", "Telangana", "Jammu and Kashmir", "Tripura"]);
+// 2026-12-30: Tripura's own memorandum and three government colleges' declarations (Assam, Telangana, Jammu and Kashmir) read.
+const NO_FIGURE = new Set(["Chhattisgarh", "Karnataka"]);
 /**
  * Andhra Pradesh's figures are the state counselling authority's own prospectus quoting "Govt. of AP orders" — neither the
  * order (not read) nor a college's document (zyn-92, 2026-11-16). A press-reported revision (G.O.Ms.No.141, 2026) is a lead:
@@ -140,7 +141,7 @@ const KIND_OVERRIDE: Record<string, string> = {
   "Andhra Pradesh":
     "From the state counselling authority's prospectus (Dr NTR UHS 2026-27), quoting Govt of AP orders; the rate may have been revised since, so ask the college",
 };
-const FROM_DISCLOSURE = new Set(["Maharashtra", "Odisha", "Himachal Pradesh", "Goa", "Uttarakhand", "Punjab", "Andhra Pradesh"]);
+const FROM_DISCLOSURE = new Set(["Assam", "Telangana", "Jammu and Kashmir", "Gujarat", "Maharashtra", "Odisha", "Himachal Pradesh", "Goa", "Uttarakhand", "Punjab", "Andhra Pradesh"]);
 
 function govtOf(g: JsonObject, state = ""): GovtStipend {
   const y: GovtStipend["y"] = [num(g.y1_inr_pm), num(g.y2_inr_pm), num(g.y3_inr_pm)];
@@ -265,7 +266,7 @@ async function load(): Promise<OfficialStipend | null> {
   }
 }
 
-export const getOfficialStipend = unstable_cache(load, ["official-stipend-v10"], { revalidate: 3600, tags: ["official-stipend"] });
+export const getOfficialStipend = unstable_cache(load, ["official-stipend-v11"], { revalidate: 3600, tags: ["official-stipend"] });
 
 export async function getOfficialStipendState(name: string) {
   const all = await getOfficialStipend();
