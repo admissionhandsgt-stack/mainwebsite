@@ -145,6 +145,9 @@ async function load(slug: string) {
   return { p, states, authority, nmcSeats, mcc, mccSplit, stipend, fee, b, bondLine, feeParts, c, year, contact, round, official, og, roundLabel: tokens.round_label };
 }
 
+/** The description without its closing help line, for a state whose round line leaves no room for it. */
+const trim = (t: string) => t.replace(/\s+[—–-]\s+plus expert help\.?$/i, ".");
+
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { state } = await props.params;
   const d = await load(state);
@@ -155,7 +158,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     // site is named only where the page shows it (the authority card), and the round only where its result is out.
     title: fitTitle(
       ...(d.roundLabel
-        ? [...(d.authority ? [d.c.seo_title] : []), d.c.seo_title_mid, `${d.c.seo_title_short}: ${d.roundLabel}`]
+        ? [...(d.authority ? [d.c.seo_title] : []), ...(/notice$/i.test(d.roundLabel) ? [] : [d.c.seo_title_mid]), `${d.c.seo_title_short}: ${d.roundLabel}`]
         : d.authority
           ? [d.c.seo_title_plain]
           : [`${d.c.seo_title_short}: Rounds, Notices & Expert Help`]),
@@ -163,7 +166,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
       `NEET PG Counselling in ${d.p.name}`,
     ),
     // The official site is named only where the page shows it (the authority card).
-    description: d.authority ? fitDescription(d.c.seo_description, d.c.seo_description_short) : fitDescription(d.c.seo_description_noauth),
+    description: d.authority ? fitDescription(d.c.seo_description, d.c.seo_description_short, trim(d.c.seo_description_short)) : fitDescription(d.c.seo_description_noauth, trim(d.c.seo_description_noauth)),
     keywords: `${d.p.name} NEET PG counselling ${d.year}, ${d.p.name} NEET PG counselling official website, ${d.p.name} NEET PG counselling ${d.roundLabel ? d.roundLabel.toLowerCase() : "dates"}, best NEET PG counsellor in ${d.p.name}, ${d.p.name} PG admission consultant`,
   });
 }
