@@ -77,6 +77,12 @@ function weekOrder(path: string): number {
   return h >>> 0;
 }
 
+const FEE_KIND_LABEL: Record<string, string> = {
+  "government-colleges": "Government medical college fees, state wise",
+  "low-fee-private-colleges": "Private MBBS colleges with low fees",
+  "management-quota": "Management quota MBBS fees",
+  "nri-quota": "NRI quota MBBS fees",
+};
 const titleCase = (s: string) => s.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 export interface IndexBoost {
@@ -116,12 +122,14 @@ export async function getIndexBoost(path: string | null): Promise<IndexBoost | n
     if (p === "/top-medical-colleges") return "Top medical colleges in India";
     if ((m = p.match(/^\/counselling\/neet-pg\/([^/]+)$/))) return `NEET PG counselling in ${stateName(m[1])}`;
     if ((m = p.match(/^\/counselling\/mbbs\/([^/]+)$/))) return `MBBS counselling in ${titleCase(m[1])}`;
+    if (p === "/mbbs-india/fees") return "MBBS fees in India";
+    if ((m = p.match(/^\/mbbs-india\/fees\/([^/]+)$/))) return FEE_KIND_LABEL[m[1]] ?? `MBBS fees in ${titleCase(m[1])}`;
     if ((m = p.match(/^\/mbbs-india\/([^/]+)$/))) return `MBBS in ${titleCase(m[1])}`;
     return titleCase(p.split("/").pop() ?? p);
   };
   // The state's or the branch's "top colleges" page comes first while Google has not indexed it (2026-12-31): one page
   // a subject, so it does not wait for its week among a state's hundred colleges.
-  const top = (p: string) => (p.startsWith("/top-medical-colleges") ? 0 : 1);
+  const top = (p: string) => (p.startsWith("/top-medical-colleges") || p.startsWith("/mbbs-india/fees") ? 0 : 1);
   const pick = (cands: string[]) =>
     [...new Set(cands.filter(waiting))].sort((a, b) => top(a) - top(b) || weekOrder(a) - weekOrder(b)).slice(0, MAX);
   const topState = (s: string) => `/top-medical-colleges/${s === "pondicherry" ? "puducherry" : s}`;
@@ -146,7 +154,7 @@ export async function getIndexBoost(path: string | null): Promise<IndexBoost | n
   } else if (d.colleges[path] && path.startsWith("/mbbs-india/colleges/")) {
     const [, state, s] = d.colleges[path];
     topic = `MBBS in ${state}`;
-    cands = [topState(s), `/mbbs-india/${s}`, `/counselling/mbbs/${s}`, ...sameStateColleges("/mbbs-india/colleges/", s)];
+    cands = [topState(s), `/mbbs-india/fees/${s}`, `/mbbs-india/${s}`, `/counselling/mbbs/${s}`, ...sameStateColleges("/mbbs-india/colleges/", s)];
   } else if ((m = path.match(/^\/md-ms-india\/branches\/([^/]+)\/([^/]+)$/))) {
     topic = `${branchName(m[1])} and NEET PG in ${stateName(m[2])}`;
     cands = [
@@ -162,9 +170,12 @@ export async function getIndexBoost(path: string | null): Promise<IndexBoost | n
   } else if ((m = path.match(/^\/(?:md-ms-india\/(?:states|stipend|fees)|counselling\/neet-pg)\/([^/]+)$/))) {
     topic = `NEET PG in ${stateName(m[1])}`;
     cands = [topState(m[1]), ...statePages(m[1]), ...sameStateColleges("/md-ms-india/colleges/", m[1])];
-  } else if ((m = path.match(/^\/(?:mbbs-india|counselling\/mbbs)\/([^/]+)$/)) && !["colleges", "deemed-universities"].includes(m[1])) {
+  } else if (path === "/mbbs-india/fees" || path === "/mbbs-india" || path === "/mbbs-india/deemed-universities" || ((m = path.match(/^\/mbbs-india\/fees\/([^/]+)$/)) && FEE_KIND_LABEL[m[1]])) {
+    topic = "MBBS fees";
+    cands = d.paths.filter((p) => p.startsWith("/mbbs-india/fees"));
+  } else if ((m = path.match(/^\/(?:mbbs-india|mbbs-india\/fees|counselling\/mbbs)\/([^/]+)$/)) && !["colleges", "deemed-universities", "fees"].includes(m[1])) {
     topic = `MBBS in ${titleCase(m[1])}`;
-    cands = [topState(m[1]), `/mbbs-india/${m[1]}`, `/counselling/mbbs/${m[1]}`, ...sameStateColleges("/mbbs-india/colleges/", m[1])];
+    cands = [topState(m[1]), `/mbbs-india/fees/${m[1]}`, `/mbbs-india/${m[1]}`, `/counselling/mbbs/${m[1]}`, ...sameStateColleges("/mbbs-india/colleges/", m[1])];
   } else if (path === "/neet-pg-cutoff" || path === "/md-ms-india/branches" || path === "/md-ms-india") {
     topic = "MD/MS branches";
     cands = d.paths.filter((p) => /^\/md-ms-india\/branches\/[^/]+(\/[^/]+)?$/.test(p));

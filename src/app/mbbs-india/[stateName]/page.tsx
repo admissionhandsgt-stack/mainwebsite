@@ -19,6 +19,7 @@ import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
 
 import SectionHead from "@/components/ui/SectionHead";
 import TopCue from "@/components/top/TopCue";
+import MbbsFeeCue from "@/components/fees/MbbsFeeCue";
 import ExpertPlaybook from "@/components/lead/ExpertPlaybook";
 import DataTools from "@/components/ui/DataTools";
 import { toolLabels } from "@/lib/dataToolLabels";
@@ -403,7 +404,10 @@ export default async function MBBSStatePage(props: Props) {
             </div>
             </>
           )}
-          <TopCue slug={p.state.slug} className="mt-6" />
+          <div className="mt-6 grid gap-3 lg:grid-cols-2">
+            <MbbsFeeCue slug={p.state.slug} />
+            <TopCue slug={p.state.slug} />
+          </div>
         </div>
       </section>
 

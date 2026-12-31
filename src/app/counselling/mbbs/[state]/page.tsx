@@ -7,6 +7,7 @@ import { getContactInfo, resolveMetadata } from "@/lib/content";
 import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
 import { fitTitle, fitDescription } from "@/lib/seoTitle";
 import { CONTACT_INFO, OFFICE } from "@/lib/constants";
+import { feePath, getFeeStatesUg } from "@/lib/mbbsFeeTables";
 import { counsellingYear, getCounselPgStates, getCounselUgStates, sameState } from "@/lib/counselStates";
 import DataHero from "@/components/hero/DataHero";
 import StateAuthority from "@/components/states/StateAuthority";
@@ -78,9 +79,10 @@ export default async function CounselUgStatePage(props: Props) {
   if (!d) notFound();
   const { p, name, nmc, c, authority, contact } = d;
   const path = `/counselling/mbbs/${p.state.slug}`;
-  const [heroImage, pgStates] = await Promise.all([
+  const [heroImage, pgStates, feeStates] = await Promise.all([
     pageHeroImage(`page.ug_state.${p.state.slug}.hero`, "page.ug_state.hero"),
     getCounselPgStates().catch(() => []),
+    getFeeStatesUg().catch((): Awaited<ReturnType<typeof getFeeStatesUg>> => []),
   ]);
   const pg = sameState(pgStates, name);
   const phone = contact?.phoneNumber || CONTACT_INFO.phone;
@@ -96,6 +98,7 @@ export default async function CounselUgStatePage(props: Props) {
 
   const links = [
     { label: `MBBS colleges and seats in ${name}`, href: `/mbbs-india/${p.state.slug}`, note: "Every college, NMC's seats and the cut off band" },
+    ...(feeStates.some((s) => s.slug === p.state.slug) ? [{ label: `MBBS fees in ${name}`, href: feePath(p.state.slug), note: "Government and private colleges, seat by seat" }] : []),
     { label: "NEET UG cut off", href: "/neet-ug-cutoff", note: "All India Quota, category by category" },
     { label: "Deemed universities", href: "/mbbs-india/deemed-universities", note: "MBBS at deemed universities, through MCC" },
     { label: "Check your MBBS colleges", href: "/neet-college-predictor?course=mbbs", note: "Your rank, your chance at each college" },

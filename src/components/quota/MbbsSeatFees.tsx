@@ -2,6 +2,7 @@ import Link from "@/components/ui/Link";
 import { getMbbsStates } from "@/lib/content";
 import type { MbbsFees, MbbsSeat } from "@/lib/mbbsFees";
 import { pageCopy } from "@/lib/pageCopy";
+import MbbsFeeCue from "@/components/fees/MbbsFeeCue";
 
 /**
  * MBBS NRI or management fees, state by state, from the official 2026-27 rows (2026-12-30). It replaces the paragraph that said
@@ -61,6 +62,7 @@ export default async function MbbsSeatFees({ fees, seat, family }: { fees: MbbsF
         </table>
       </div>
       <p className="mt-2 max-w-[90ch] text-[12.5px] leading-relaxed text-muted-foreground">{copy.note}</p>
+      <MbbsFeeCue kind={seat === "nri" ? "nri-quota" : "management-quota"} className="mt-4" />
     </div>
   );
 }

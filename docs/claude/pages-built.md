@@ -481,3 +481,33 @@ ours for them.
 - `siteStateSlug` exists because NMC says Puducherry and the site's older pages say `pondicherry`.
 - Judge it on Search Console from about 20 Jan 2027: impressions for "best / top … colleges", and whether the branch ×
   state pages kept their positions.
+
+## MBBS fees — `/mbbs-india/fees`, its state pages and its four kinds of seat (2027-01-01)
+
+Owner (31 Dec 2026): *"yes build it … follow most of the keywords target right to get the SEO at the right track"*. The words
+people type ("mbbs fees in karnataka", "government medical college fees", "low fee private medical colleges", "management quota
+mbbs fees", "deemed university mbbs fees") had one page each on competitors and none here; our 2026-27 official MBBS fees sat
+only on college pages.
+
+| Page | Answers |
+|---|---|
+| `/mbbs-india/fees` | the middle fee for each kind of seat, state by state |
+| `/mbbs-india/fees/<state>` (23) | every college with an official 2026-27 fee, by kind of seat; the ones without, with last year's bracket (*) |
+| `/mbbs-india/fees/government-colleges`, `low-fee-private-colleges`, `management-quota`, `nri-quota` | one kind of seat across India |
+| `/mbbs-india/deemed-universities` | rewritten on the same tables (was a client page of listing cards) |
+
+- **Data:** `lib/mbbsFeeTables.ts` (`getFeeBase`, cache key `mbbs-fee-base-v5`, tags seat-data + nmc) reads `fees` for the year;
+  official rows only. `lib/mbbsFeeWords.ts` makes the copy tokens. A state gets a page with **three or more** official fees.
+- **A middle figure is said only when it is solid** (`solid()` in the tables module): enough of the state's colleges, one
+  period. Otherwise the range is printed, or nothing. West Bengal is per **semester**, Punjab and Haryana NRI for the **course** —
+  never turned into a year's fee. Course cost = 4½ × this year's fee, labelled as arithmetic.
+- **Columns are kinds of seat**, not ranges across them (one row, one seat). A lettered note under the table when several figures
+  share it, in the cell when it is one college's own.
+- **Phone layout: `dt-stack`** (`styles/components.css`): below 640px a `table.dt.dt-stack` reads as a list — name, then each
+  figure under its `data-l` label; `data-none` leaves an empty cell out, `data-wide` gives a lone figure the full width,
+  `dt-stack-1` puts a single figure beside the name. Rows stay the table's rows, so DataTools works. Use it for any wide table
+  whose figures fall off the right edge.
+- Copy: `page.ug_fees`, `page.ug_fees_state`, `page.ug_fees_kind`, `page.ug_deemed_fees`. Menu: `scripts/sql/nav_mbbs_fees_2027_01_01.sql`.
+- Linked from the MBBS hub, state and college pages, MBBS counselling pages, the top-colleges state pages, llms.txt; fee searches
+  go to them in `hunt.ts` / `serpResearch.ts`.
+- **After a fee import:** `revalidate_tags.sh --purge seat-data nmc sitemap content`, then `notify_change.sh` for the states touched.

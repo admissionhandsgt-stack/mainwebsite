@@ -108,6 +108,29 @@ const NAMED: Record<string, string> = {
   "rimt-gobindgarh-ug": "RIMT Medical College",
 };
 
+/** NMC's own typing, where a college has no page of ours: "ESIC MEDICAL COLLEGE", "Goverment medical College", "Medical; College". */
+const tidyShort = (s: string) =>
+  s
+    .replace(/[;]/g, "")
+    .replace(/\bGoverment\b/g, "Government")
+    .replace(/\bMEDICAL COLLEGE\b/g, "Medical College")
+    .replace(/\bmedical\b/g, "Medical")
+    .replace(/\bcollege\b/g, "College")
+    .replace(/\binstitute\b/g, "Institute")
+    .replace(/^Aspl's Csmss\b/, "ASPL's CSMSS")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+
+/** A place as the registers spell it → the name people use; "" where the register's word is no place. */
+const PLACE: Record<string, string> = {
+  "north. dhubri": "Dhubri", muzzafarpur: "Muzaffarpur", gayaji: "Gaya", vijaywada: "Vijayawada", rajamahendravaram: "Rajahmundry",
+  "baridih jameshedpur": "Jamshedpur", "dighi dumka": "Dumka", tumkur: "Tumakuru", bijapur: "Vijayapura", tiruvalla: "Thiruvalla", alleppey: "Alappuzha",
+  "m.p": "", mp: "", kashmir: "", "buldhana.": "Buldhana", ahmednagar: "Ahilyanagar", "kudal sindhudurg": "Sindhudurg", puducherry: "Pondicherry",
+  karuali: "Karauli", tiruvallur: "Thiruvallur", mehboobnagar: "Mahabubnagar", bhatinda: "Bathinda", "purba burdwan": "Burdwan", "purba midanpore": "Purba Medinipur",
+  srinivasnagar: "Mangaluru", "surendra nagar": "Surendranagar", "dharpur patan": "Patan",
+};
+const placeOf = (s: string | null | undefined) => (s ? (PLACE[s.trim().toLowerCase()] ?? s.trim()) || null : null);
+
 /** What NMC's register says of every college, with our page for it. Read once a day, and parsed once a request. */
 export const getTopBase = cache(unstable_cache(
   async (): Promise<TopCollege[]> => {
@@ -147,6 +170,7 @@ export const getTopBase = cache(unstable_cache(
     for (const s of rows<{ name: string }>(states)) if (!ours.has(stateKey(s.name))) ours.set(stateKey(s.name), s.name);
     const stateName = (s: string) => (/^(pondicherry|puducherry)$/i.test(s.trim()) ? "Puducherry" : ours.get(stateKey(s)) ?? s.trim());
 
+    const full = new Map<string, string>();
     const all = rows<Record<string, unknown>>(nmc).flatMap((r): TopCollege[] => {
       const code = String(r.code);
       const pg = best.get(`${code}|pg`) ?? null;
@@ -162,13 +186,15 @@ export const getTopBase = cache(unstable_cache(
         for (const p of new Set(parts)) seats[p] = (seats[p] ?? 0) + Number(n);
       }
       if (!mdms && !r.mbbs) return []; // a DM / MCh-only institute, or a public-health bureau
+      full.set(code, name);
       const nm = collegeName(name);
       const state = stateName(mine?.state ?? String(r.state ?? ""));
       const since = num(r.since);
       return [{
         code,
-        short: (pg && NAMED[pg.slug]) || (ug && NAMED[ug.slug]) || nm.short.replace(/\bGoverment\b/g, "Government").replace(/\bcollege\b/g, "College").trim(),
-        city: cityOf(name, mine?.city, state)?.name ?? nm.place ?? null,
+        short: (pg && NAMED[pg.slug]) || (ug && NAMED[ug.slug]) || tidyShort(nm.short),
+        // Without the state's own name in it: "…, Udhampur, Jammu and Kashmir" is not in Jammu.
+        city: placeOf(cityOf(name.replace(new RegExp(`,?\\s*${state}\\s*$`, "i"), ""), mine?.city, state)?.name ?? nm.place),
         state,
         type: deemed.has(code) ? "deemed" : /govern/i.test(String(r.mgmt ?? "")) ? "government" : "private",
         // NMC restarts the year when a college is re-registered (Sharda, 142 MD/MS seats, "2024"): no college has a
@@ -187,12 +213,21 @@ export const getTopBase = cache(unstable_cache(
     const key = (c: TopCollege) => c.short.toLowerCase().replace(/[^a-z]/g, "");
     const shared = new Map<string, number>();
     for (const c of all) shared.set(key(c), (shared.get(key(c)) ?? 0) + 1);
-    return all.map((c) => {
+    const named = all.map((c) => {
       const place = c.city ?? c.state;
       return shared.get(key(c))! > 1 && !c.short.toLowerCase().includes(place.toLowerCase()) ? { ...c, short: `${c.short}, ${place}` } : c;
     });
+    // Two of one name in one city (GMERS Sola and Gandhinagar, MGM Kamothe and Nerul): the parts of the full name tell them apart.
+    const twice = new Map<string, number>();
+    for (const c of named) twice.set(key(c), (twice.get(key(c)) ?? 0) + 1);
+    return named.map((c) => {
+      if (twice.get(key(c))! < 2) return c;
+      const [first, ...rest] = (full.get(c.code) ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+      const local = rest.filter((x) => x.toLowerCase() !== c.state.toLowerCase());
+      return first && local.length ? { ...c, short: tidyShort([first, ...local].join(", ")) } : c;
+    });
   },
-  ["top-colleges-base-v4"],
+  ["top-colleges-base-v6"],
   { revalidate: DAY, tags: ["nmc", "seat-data"] },
 ));
 

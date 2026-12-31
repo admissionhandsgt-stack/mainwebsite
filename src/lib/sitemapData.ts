@@ -17,6 +17,7 @@ import { sql } from "drizzle-orm";
 import { getThinDnbSlugs } from "@/lib/thinPages";
 import { getCityIndex, getCityPage } from "@/lib/cityQueries";
 import { getTopIndex, getTopUpdated, topPath, TOP_KIND_SLUGS } from "@/lib/topColleges";
+import { FEE_KINDS, feePath, getFeeStatesUg } from "@/lib/mbbsFeeTables";
 import { getOfficialBond } from "@/lib/officialBond";
 import { getOfficialStipend } from "@/lib/officialStipend";
 
@@ -51,7 +52,7 @@ const STATIC: { path: string; priority: number; freq: SitemapEntry["changeFreque
   { path: "/neet-college-predictor", priority: 1.0, freq: "weekly" },
   { path: "/mbbs-india", priority: 0.9, freq: "weekly" },
   { path: "/mbbs-india/colleges", priority: 0.8, freq: "weekly" },
-  { path: "/mbbs-india/deemed-universities", priority: 0.7, freq: "monthly" },
+  { path: "/mbbs-india/deemed-universities", priority: 0.9, freq: "monthly" },
   { path: "/mbbs-india/new-medical-colleges", priority: 0.8, freq: "weekly" },
   { path: "/neet-counselling-updates", priority: 0.9, freq: "daily" },
   { path: "/md-ms-india", priority: 0.9, freq: "weekly" },
@@ -472,6 +473,19 @@ async function buildSitemapGroups(): Promise<Record<SitemapGroup, SitemapEntry[]
     }
   } catch (error) {
     console.error("[sitemap] fee states could not be listed", error);
+  }
+  // MBBS fees (2027-01-01): the hub, the kinds of seat and each state with three or more official fees, dated by the
+  // newest change to an MBBS fee.
+  try {
+    const states = await getFeeStatesUg();
+    const day = states[0]?.updated ?? undefined;
+    const add = (group: "hubs" | "states", slug: string | undefined, priority: number) =>
+      out[group].push({ url: BASE + feePath(slug), lastModified: day, changeFrequency: "monthly", priority });
+    add("hubs", undefined, 0.9);
+    for (const k of FEE_KINDS) add("hubs", k, 0.9);
+    for (const s of states) add("states", seg(s.slug), 0.9);
+  } catch (error) {
+    console.error("[sitemap] MBBS fee pages could not be listed", error);
   }
   // Medical colleges by city (2026-11-11): indexed cities only (5+ MD/MS colleges, 3+ with a yearly fee), dated by the
   // newest change to their colleges or fees; the index is dated by the newest of them.

@@ -1,6 +1,7 @@
 import React from "react";
 import { jsonLd } from "@/lib/jsonLd";
 import TopCue from "@/components/top/TopCue";
+import MbbsFeeCue from "@/components/fees/MbbsFeeCue";
 export const revalidate = 0;
 import { Metadata } from "next";
 import dynamic from "next/dynamic";
@@ -103,7 +104,8 @@ export default async function MBBSIndiaPage() {
               node: (
                 <>
                   <StatesIndex states={states} />
-                  <div className="container-custom pb-10">
+                  <div className="container-custom grid gap-3 pb-10 lg:grid-cols-2">
+                    <MbbsFeeCue />
                     <TopCue />
                   </div>
                 </>

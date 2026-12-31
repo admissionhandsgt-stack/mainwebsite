@@ -14,3 +14,5 @@ export const PGCollegesList = dynamic(() => import("@/components/md-ms/PGCollege
 });
 
 export const PGStickyMobileBar = dynamic(() => import("@/components/md-ms/PGStickyMobileBar").then((m) => m.PGStickyMobileBar), { ssr: false });
+
+export const DeemedCollegesListing = dynamic(() => import("@/components/mbbs/DeemedCollegesListing").then((m) => m.DeemedCollegesListing), { ssr: false, loading: () => null });

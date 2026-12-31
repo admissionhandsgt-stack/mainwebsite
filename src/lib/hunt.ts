@@ -155,10 +155,12 @@ const TOPICS: { re: RegExp; path: string }[] = [
   { re: /upgrad|freeze|float|choice fill|lock(ing)? (my )?choices|choice (list|order)/i, path: "/neet-pg-choice-filling" },
   { re: /marks? (vs|and|to|se) rank|score.{0,20}rank|rank.{0,20}score|kitne marks/i, path: "/neet-pg-marks-vs-rank" },
   { re: /\bnri\b/i, path: "/nri-quota" },
+  { re: /(mbbs|neet ug).{0,40}deemed|deemed.{0,40}(mbbs|neet ug)/i, path: "/mbbs-india/deemed-universities" },
   { re: /deemed/i, path: "/md-ms-india/deemed-universities" },
   { re: /(mbbs|neet ug|bds).{0,40}(cut ?off|closing rank)|(cut ?off|closing rank).{0,40}(mbbs|neet ug|bds)/i, path: "/neet-ug-cutoff" },
   { re: /cut ?off|closing rank|which (college|branch)|kaunsa college|kaun sa college|college milega|branch milega/i, path: "/neet-pg-cutoff" },
-  { re: /(pg|md|ms|mbbs).{0,30}fee|fee.{0,30}(pg|md|ms|mbbs)/i, path: "/md-ms-india/fees" },
+  { re: /mbbs.{0,40}fee|fee.{0,40}mbbs/i, path: "/mbbs-india/fees" },
+  { re: /(pg|md|ms).{0,30}fee|fee.{0,30}(pg|md|ms)/i, path: "/md-ms-india/fees" },
 ];
 /** Rotated across days, about twelve searches a day (~360 of Tavily's 1,000 free credits a month). */
 const WEB_QUERIES: { q: string; forums?: boolean; range: "week" | "month" }[] = [

@@ -14,7 +14,7 @@ import { getLiveFigures } from "@/lib/liveFigures";
  * Every insight is a way of working or a counted fact — never a promise of a seat, never an invented student.
  * Words: Admin → Content → "Site: counsellor's playbook" (four lines per page type, "title | text").
  */
-export type PlaybookKind = "branch" | "state" | "mbbs_state" | "stipend" | "fees" | "quota" | "cutoff" | "marks" | "college_pg" | "college_ug";
+export type PlaybookKind = "branch" | "state" | "mbbs_state" | "mbbs_fees" | "stipend" | "fees" | "quota" | "cutoff" | "marks" | "college_pg" | "college_ug";
 
 export default async function ExpertPlaybook({
   kind,
@@ -29,7 +29,7 @@ export default async function ExpertPlaybook({
   bare?: boolean;
 }) {
   const [facts, team, live] = await Promise.all([getCounsellingFacts().catch(() => null), pageCopy("page.services.figures"), getLiveFigures()]);
-  const ug = kind === "mbbs_state" || kind === "college_ug";
+  const ug = kind === "mbbs_state" || kind === "mbbs_fees" || kind === "college_ug";
   const tokens = {
     name: name ?? (ug ? "MBBS" : "MD/MS"),
     moved_pct: facts ? (ug ? facts.movedAfterR1.ug : facts.movedAfterR1.pg) : undefined,

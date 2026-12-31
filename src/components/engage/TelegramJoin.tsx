@@ -28,6 +28,7 @@ export default function TelegramJoin({
   body,
   className,
   unlessRound = false,
+  general = false,
 }: {
   /** Which copy of the invite this is, for the click event. */
   placement: string;
@@ -41,6 +42,8 @@ export default function TelegramJoin({
   /** The page also carries a TelegramRoundAlert that follows the round cue: while a round result is next that box is
    *  the invite, and this one would say the same thing again (2026-11-13 organise pass), so it steps aside. */
   unlessRound?: boolean;
+  /** Keep the channel's own heading: a page about MBBS does not offer the NEET PG round result. */
+  general?: boolean;
 }) {
   const copy = useTelegram();
   if (unlessRound && copy.round) return null;
@@ -61,7 +64,7 @@ export default function TelegramJoin({
         <p className="text-[11.5px] font-bold uppercase tracking-wide text-primary-strong">Telegram channel · free to join</p>
         {/* While a NEET PG round's result is next, the heading names it (2026-10-23). */}
         <h2 className="font-heading mt-1 text-lg font-bold leading-snug text-foreground [text-wrap:balance] md:text-xl">
-          {heading ?? (copy.round ? fillRound(copy.roundCopy.title, copy.round) : copy.heading)}
+          {heading ?? (copy.round && !general ? fillRound(copy.roundCopy.title, copy.round) : copy.heading)}
         </h2>
         <p className="mt-1 max-w-[68ch] text-[14px] leading-relaxed text-muted-foreground">{body ?? copy.body}</p>
       </div>

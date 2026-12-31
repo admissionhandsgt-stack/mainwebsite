@@ -100,7 +100,10 @@ async function build(slug: string) {
           : "";
   const bondParts = ob ? [yearsText(ob.years, ob.yearsMax), rangeText(ob.min, ob.max) ? `${rangeText(ob.min, ob.max)} if not served` : null].filter(Boolean) : [];
   const bondCard =
-    ob && !ob.flag && bondParts.length
+    // A state whose rules set no bond (Delhi, J&K, Puducherry): "0 years" read as a slip.
+    ob && !ob.flag && ob.years === 0 && !ob.yearsMax
+      ? `<div class="card"><b>No service bond</b><span>at government colleges in ${esc(m.state)}, by the state's own 2026-27 rules</span></div>`
+      : ob && !ob.flag && bondParts.length
       ? `<div class="card"><b>${esc(bondParts[0])}</b><span>government colleges' service bond${bondParts[1] ? ` · ${esc(bondParts[1])}` : ""} · the state's own 2026-27 rules</span></div>`
       : ob?.flag === "not_notified"
         ? `<div class="card"><b>Not notified yet</b><span>${esc(m.state)} has not notified a government service bond for 2026-27</span></div>`
@@ -269,7 +272,7 @@ ul{margin:6px 0 0;padding-left:16px}li{margin:3px 0}
   </div>
   ${contactBox("Start with a free call today", "WhatsApp your NEET PG rank now — counselling rounds do not wait.")}
   <p class="honest">${svg(ICON.pin, 11)} ${esc(CONTACT_INFO.address)} · ${esc(CONTACT_INFO.email)}<br>
-  No one can promise a seat: counselling allots it. Your counsellor tells you the service fee before anything starts.</p>
+  Your counsellor tells you the service fee before anything starts.</p>
 </section>
 </body></html>`;
   return { m, html, date, phone };

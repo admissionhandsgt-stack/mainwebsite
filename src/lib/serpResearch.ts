@@ -400,6 +400,11 @@ const HUBS: [RegExp, "pg" | "ug" | "any", string][] = [
   // "jk neet pg website": the answer names the state's own site and goes on its counselling page (lib/searchFaq.ts).
   [/\b(website|portal|official site|login)\b/i, "any", "/neet-counselling-updates"],
   [/\b(registration|schedule|notice|date|dates|result)\b/i, "any", "/neet-counselling-updates"],
+  [/\bdeemed\b/i, "ug", "/mbbs-india/deemed-universities"],
+  [/\bmanagement\b.*\bfees?\b|\bfees?\b.*\bmanagement\b/i, "ug", "/mbbs-india/fees/management-quota"],
+  [/\bnri\b.*\bfees?\b|\bfees?\b.*\bnri\b/i, "ug", "/mbbs-india/fees/nri-quota"],
+  [/\b(low|lowest|cheap|cheapest|sasta|budget)\b.*\bfees?\b|\bfees?\b.*\b(low|lowest)\b/i, "ug", "/mbbs-india/fees/low-fee-private-colleges"],
+  [/\bfees?\b/i, "ug", "/mbbs-india/fees"],
   [/\bfees?\b/i, "pg", "/md-ms-india/fees"],
   [/\bseat matrix|seats\b/i, "pg", "/neet-pg-seat-matrix"],
   [/\bdnb\b/i, "pg", "/md-vs-dnb"],

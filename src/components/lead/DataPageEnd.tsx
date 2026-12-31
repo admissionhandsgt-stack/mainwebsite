@@ -31,8 +31,8 @@ export default function DataPageEnd({
   children,
 }: {
   cite?: ComponentProps<typeof CiteThis>;
-  /** `round: false` for a page that should never carry the round alert (UG and non-PG pages). */
-  telegram?: { placement: string; round?: boolean };
+  /** `round: false` for a page that should never carry the round alert; `ug` where the heading must not name a NEET PG round either. */
+  telegram?: { placement: string; round?: boolean; ug?: boolean };
   playbook?: ComponentProps<typeof ExpertPlaybook>;
   counsel?: ComponentProps<typeof DataPageCounsel>;
   /** The counsellor band, used only where there is no PG counsellor card. */
@@ -48,7 +48,7 @@ export default function DataPageEnd({
         </section>
       )}
       {telegram && roundAlert && <TelegramRoundAlert placement={`round_alert_${telegram.placement}`} className="pt-10 md:pt-14" />}
-      {telegram && <TelegramJoin placement={telegram.placement} unlessRound={roundAlert} className="!pb-0" />}
+      {telegram && <TelegramJoin placement={telegram.placement} general={telegram.ug} unlessRound={roundAlert} className="!pb-0" />}
       {(playbook || counsel) && (
         <section className="container-custom pt-10 md:pt-14" id="counsellor">
           {playbook && <ExpertPlaybook bare {...playbook} />}

@@ -190,3 +190,71 @@ table.dt tbody tr {
 table.dt tbody tr:hover {
   background: hsl(var(--primary-soft) / 0.7);
 }
+/* `dt-stack`: on a phone a fee table reads as a list — the name, then each figure under its own label (`data-l`) — because
+   the figures people open the page for were off the right edge (2026-12-31). `--stack` is how many figures stand side by
+   side, `dt-stack-1` puts a single figure beside the name, and a cell with `data-none` has nothing to say on a phone.
+   The rows stay the table's own rows, so the data tools work on them unchanged. */
+@media (max-width: 639.98px) {
+  table.dt.dt-stack,
+  table.dt.dt-stack tbody {
+    display: block;
+    min-width: 0;
+  }
+  table.dt.dt-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  table.dt.dt-stack tbody tr {
+    display: grid;
+    grid-template-columns: repeat(var(--stack, 2), minmax(0, 1fr));
+    gap: 0.5rem 0.875rem;
+    padding: 0.8rem 1rem;
+  }
+  table.dt.dt-stack tbody tr > * {
+    display: block;
+    width: auto;
+    padding: 0;
+    text-align: left;
+  }
+  table.dt.dt-stack tbody tr > th {
+    grid-column: 1 / -1;
+  }
+  table.dt.dt-stack tbody tr > td[data-l]::before {
+    content: attr(data-l);
+    display: block;
+    font-size: 12px;
+    line-height: 1.35;
+    color: hsl(var(--muted-foreground));
+  }
+  table.dt.dt-stack tbody tr > td .ml-auto {
+    margin-left: 0;
+  }
+  table.dt.dt-stack tbody tr > td[data-wide] {
+    grid-column: 1 / -1;
+  }
+  table.dt.dt-stack tbody tr > td[data-wide] .ml-auto {
+    max-width: none;
+  }
+  table.dt.dt-stack.dt-stack-1 tbody tr {
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+  }
+  table.dt.dt-stack.dt-stack-1 tbody tr > th {
+    grid-column: auto;
+  }
+  table.dt.dt-stack.dt-stack-1 tbody tr > td {
+    max-width: 46vw;
+    text-align: right;
+  }
+  table.dt.dt-stack.dt-stack-1 tbody tr > td[data-l]::before {
+    content: none;
+  }
+  table.dt.dt-stack.dt-stack-1 tbody tr > td .ml-auto {
+    margin-left: auto;
+  }
+  table.dt.dt-stack tbody tr > td[data-none] {
+    display: none;
+  }
+}

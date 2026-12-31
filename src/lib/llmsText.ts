@@ -28,6 +28,8 @@ import { getTopIndex } from "@/lib/topColleges";
 import { SEARCH_NAME } from "@/lib/branchStateQueries";
 import { getStateRound } from "@/lib/stateRoundQueries";
 import { getNmcUgIndex } from "@/lib/nmcData";
+import { bandText, feePath, solid, type FeeBand } from "@/lib/mbbsFeeTables";
+import { nationalFees } from "@/lib/mbbsFeeWords";
 import { CONTACT_INFO } from "@/lib/constants";
 
 export const SITE = "https://www.admissionhands.com";
@@ -79,6 +81,8 @@ async function mdmsColleges(): Promise<{ name: string; slug: string; state: stri
   return r.map((x) => ({ name: String(x.name), slug: String(x.slug), state: x.state ? String(x.state) : null, seats: x.seats == null ? null : Number(x.seats) }));
 }
 
+const bareYear = (v: string | number | undefined) => String(v ?? "not known").replace(/ a year$/, "");
+
 export async function llmsText(full: boolean): Promise<string> {
   const [settings, stats, matrix, stipends, contact, current, years, mbbsStates, pgStates, branches] = await Promise.all([
     getSettings(),
@@ -94,6 +98,7 @@ export async function llmsText(full: boolean): Promise<string> {
   ]);
   const bond = await getOfficialBond().catch(() => null);
   // This year's round to point at: the latest one with a result, else the next one awaited.
+  const fees = await nationalFees().catch(() => null);
   const top = await getTopIndex().catch((): Awaited<ReturnType<typeof getTopIndex>> => ({ states: [], branches: [] }));
   const states = await Promise.all(ROUNDS.map((r) => getRoundState(current, r.round)));
   const liveIdx = states.map((s, i) => (s.status === "live" ? i : -1)).filter((i) => i >= 0).pop();
@@ -242,6 +247,25 @@ export async function llmsText(full: boolean): Promise<string> {
     link("NEET UG cutoff", "/neet-ug-cutoff", "All India Quota MBBS and BDS by category"),
     link("MBBS in India", "/mbbs-india", mbbsTotal.seats ? `${n(mbbsTotal.seats)} MBBS seats at ${n(mbbsTotal.colleges)} colleges on NMC's register, state by state` : "state by state, with every MBBS college"),
     link("MBBS colleges", "/mbbs-india/colleges"),
+    ...(fees
+      ? [
+          link(`MBBS fees in India ${fees.tokens.session}, state by state`, feePath(), `official figures of ${fees.tokens.official} colleges; middle fee a year: government ${bareYear(fees.tokens.govt_fee)}, private merit seat ${bareYear(fees.tokens.merit_fee)}, private management ${bareYear(fees.tokens.mgmt_fee)}, private NRI ${bareYear(fees.tokens.nri_fee)}, deemed ${bareYear(fees.tokens.deemed_fee)}`),
+          link("Government medical college MBBS fees, state wise", feePath("government-colleges"), `middle fee from ${fees.tokens.cheap_govt} to ${fees.tokens.dear_govt}`),
+          link("Private MBBS colleges with low fees", feePath("low-fee-private-colleges"), `outside the state quotas the lowest is ${fees.tokens.low_open}; ${fees.tokens.under15} colleges under ₹15 lakh a year`),
+          link("Management quota MBBS fees", feePath("management-quota"), `from ${fees.tokens.mgmt_low} to ${fees.tokens.mgmt_high}`),
+          link("NRI quota MBBS fees", feePath("nri-quota"), "state by state and college by college"),
+          link("Deemed university MBBS fees", "/mbbs-india/deemed-universities", `${fees.dmd.length} colleges; the lowest paid seat is ${fees.tokens.deemed_low}`),
+          ...fees.states.map((s) =>
+            link(
+              `MBBS fees in ${s.state}`,
+              feePath(s.slug),
+              [["government", s.government], ["private, state quota or one fee", s.merit], ["private, management", s.management]]
+                .flatMap(([k, b]) => (solid(b as FeeBand | null) ? [`${k} ${bandText(b as FeeBand, true)}`] : []))
+                .join("; ") || `official fees of ${s.official} colleges`,
+            ),
+          ),
+        ]
+      : []),
     link("BDS colleges", "/bds-india"),
     link("BAMS, BHMS and AYUSH colleges", "/ayush-colleges"),
     link("NEET UG counselling process", "/neet-ug-process"),

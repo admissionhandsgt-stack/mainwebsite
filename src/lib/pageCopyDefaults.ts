@@ -399,6 +399,17 @@ export const PAGE_COPY = {
         ].join("\n"),
         long: true,
       },
+      mbbs_fees_title: { label: "Heading — MBBS fees pages", value: "Before you pay an MBBS fee: what our counsellors check" },
+      mbbs_fees_points: {
+        label: "Four points, one per line: title | text — MBBS fees pages",
+        value: [
+          "The seat first, then the college | One college can charge three or four different fees. We work out which kind of seat your rank and home state allow, and only then compare colleges on price.",
+          "The whole bill, in writing | Tuition is one line of it. We ask the college for hostel, mess, development fee, deposit and the yearly rise, and get the answer in writing.",
+          "State rounds and MCC rounds together | The same budget can reach a management seat in one state and a deemed university through MCC. We plan both counsellings side by side.",
+          "Refund and exit rules | What you lose by leaving a seat grows with each round. We read that round's notice with you before any money goes out.",
+        ].join("\n"),
+        long: true,
+      },
       quota_title: { label: "Heading — quota pages", value: "Management and NRI seats: where experience matters most" },
       quota_points: {
         label: "Four points, one per line: title | text — quota pages",
@@ -2816,6 +2827,318 @@ export const PAGE_COPY = {
         label: "Enquiry form line",
         value: "Tell us your rank and what you can pay a year. A counsellor will shortlist the seats that fit, with the bond and stipend that come with each.",
         long: true,
+      },
+    },
+  },
+  "page.ug_fees": {
+    group: "Page: MBBS fees in India (hub)",
+    fields: {
+      eyebrow: { label: "Eyebrow — {session}", value: "MBBS fees · {session}" },
+      title: { label: "Title", value: "MBBS fees in India," },
+      accent: { label: "Accent words after the title", value: "state by state" },
+      answer: {
+        label: "Lines under the title, one sentence a line; a line whose figure is missing is left out — {govt_fee}, {merit_fee}, {mgmt_fee}, {nri_fee}, {deemed_fee}, {official}, {colleges}",
+        long: true,
+        value:
+          "The middle MBBS fee at a government college is {govt_fee}.\n" +
+          "At a private college it is {merit_fee} on a merit seat and {mgmt_fee} on a management seat.\n" +
+          "At a deemed university it is {deemed_fee}.\n" +
+          "These are official {session} figures from {official} of India's {colleges} MBBS colleges.",
+      },
+      cta: { label: "Hero button", value: "See the colleges your rank reaches" },
+      source: {
+        label: "Source line",
+        long: true,
+        value: "Fees are the {session} figures in each state's fee order, prospectus or board notice, or in the college's own notice. Hostel, mess, deposit and other charges are extra unless a note says otherwise. College list and seats: National Medical Commission.",
+      },
+      states_title: { label: "States — heading", value: "MBBS fees in each state" },
+      states_intro: { label: "States — line", long: true, value: "The middle fee a year for each kind of seat, one figure a college. The small number is how many of the state's colleges it covers. Open a state for every college." },
+      kinds_title: { label: "Kinds of seat — heading", value: "MBBS fees by kind of seat" },
+      kinds: {
+        label: "Kinds of seat — one 'page | heading | line' per line. Pages: government-colleges, low-fee-private-colleges, management-quota, nri-quota, deemed",
+        long: true,
+        value:
+          "government-colleges | Government medical colleges | From a few thousand rupees to over a lakh a year. Each state sets its own.\n" +
+          "low-fee-private-colleges | Private colleges with the lowest fees | The least costly private seats in India, college by college.\n" +
+          "management-quota | Management quota | The middle fee is {mgmt_fee} at private colleges. See the lowest and highest in each state.\n" +
+          "nri-quota | NRI quota | The middle fee is {nri_fee}. Several states print it in US dollars, for the year or the whole course.\n" +
+          "deemed | Deemed universities | The middle fee is {deemed_fee} for a paid seat, which MCC fills on an All India Rank.",
+      },
+      low_title: { label: "Lowest fees — heading", value: "Ten private MBBS colleges with the lowest fees" },
+      low_intro: { label: "Lowest fees — line", long: true, value: "By the fee of a management seat, or the college's one fee where every seat costs the same. A state-quota seat can cost less, and goes to that state's own students in most states." },
+      low_link: { label: "Lowest fees — the link", value: "All low-fee private colleges" },
+      cue_hub: { label: "Links from other pages — to this page — {session}", value: "MBBS fees in India {session}, state by state" },
+      cue_state: { label: "Links from other pages — to a state — {state}, {session}", value: "MBBS fees in {state} {session}: private and government colleges" },
+      cue_management: { label: "Links from other pages — management quota — {session}", value: "Management quota MBBS fees {session}, college by college" },
+      cue_nri: { label: "Links from other pages — NRI quota — {session}", value: "NRI quota MBBS fees {session}, college by college" },
+      extra_title: { label: "Course cost — heading", value: "What the whole MBBS course costs" },
+      extra: {
+        label: "Course cost — one paragraph a line; a line whose figure is missing is left out — {total_govt}, {total_merit}, {total_mgmt}, {total_deemed}",
+        long: true,
+        value:
+          "MBBS is 4½ years of study and then a one-year internship. At this year's middle fee, 4½ years of tuition come to about {total_govt} at a government college, {total_merit} on a private college's merit seat, {total_mgmt} on a management seat and {total_deemed} at a deemed university.\n" +
+          "That is arithmetic on one year's fee. Many colleges raise the fee every year, and some bill five yearly instalments. Ask for the full schedule before you pay, along with hostel, mess, university fees and the deposit.",
+      },
+      faq_title: { label: "FAQ — heading", value: "MBBS fees: common questions" },
+      faq: {
+        label: "FAQ — one 'Question | Answer' per line; a line whose figure is missing is left out — {session}, {official}, {colleges}, {govt_fee}, {merit_fee}, {mgmt_fee}, {nri_fee}, {deemed_fee}, {total_*}, {low_open}, {cheap_states}, {cheap_govt}, {dear_mgmt}",
+        long: true,
+        value:
+          "What is the fee for MBBS in India? | It depends on the seat. The middle {session} fee is {govt_fee} at a government college, {merit_fee} on a private college's merit seat, {mgmt_fee} on a management seat and {deemed_fee} at a deemed university. Hostel and other charges are extra.\n" +
+          "What is the MBBS fee in a government medical college? | The middle fee is {govt_fee}. Each state fixes its own, and among the lowest is {cheap_govt}. The page on government colleges lists every state.\n" +
+          "What is the MBBS fee in a private medical college? | The middle fee is {merit_fee} on a seat filled on the state's merit list, {mgmt_fee} on a management seat and {nri_fee} on an NRI seat.\n" +
+          "Which private medical college has the lowest MBBS fee in India? | Among the official figures we hold, {low_open} for a seat outside the state quota. A state-quota seat can cost less, down to {low_quota}. The page on low-fee private colleges lists the next ones.\n" +
+          "Which state has the lowest private MBBS fees? | By the middle fee of a seat outside the state quota, {cheap_states}. A state-quota seat in a private college can be cheaper still, but most states keep it for their own students.\n" +
+          "What is the total MBBS fee for the whole course? | At this year's middle fee, 4½ years of tuition come to about {total_govt} at a government college, {total_mgmt} on a private management seat and {total_deemed} at a deemed university, before hostel and any yearly rise.\n" +
+          "Do MBBS colleges charge a fee in the internship year? | The internship is a year of hospital work after the final exam. Fee sheets differ on how many yearly instalments they bill, so ask the college for its full fee schedule in writing before you join.\n" +
+          "MBBS ki fees kitni hai? | Government college mein beech ki fees {govt_fee_hi} hai. Private college ki management seat {mgmt_fee_hi} aur deemed university {deemed_fee_hi}. Hostel aur baaki kharche alag hain. Apne state ka page kholiye, har college ki fees wahan hai.\n" +
+          "Sarkari medical college ki MBBS fees kitni hoti hai? | Har state ki alag hai, aur beech ki fees {govt_fee_hi} hai. Kuch states mein ye kuch hazaar rupaye hi hai.",
+      },
+    },
+  },
+  "page.ug_fees_state": {
+    group: "Page: MBBS fees in one state",
+    fields: {
+      eyebrow: { label: "Eyebrow — {state}, {session}", value: "MBBS fees · {session}" },
+      title: { label: "Title — {state}", value: "MBBS fees in {state}," },
+      accent: { label: "Accent words after the title", value: "college by college" },
+      answer: {
+        label: "Lines under the title, one sentence a line; a line whose figure is missing is left out — {state}, {govt_fee}, {one_lo}, {one_hi}, {merit_fee}, {private_fee}, {mgmt_fee}, {merit_only}, {deemed_fee}, {official_of}, {waiting}, {colleges}, {session}",
+        long: true,
+        value:
+          "A government MBBS seat in {state} costs {govt_fee}.\n" +
+          "Private colleges charge one fee on every seat, from {one_lo} to {one_hi} a year.\n" +
+          "Private colleges charge {merit_fee} on a state-quota seat and {mgmt_fee} on a management seat (middle figures).\n" +
+          "The middle fee of a state-quota seat at a private college is {merit_only}.\n" +
+          "Below are the official {session} fees of {official_of} MBBS colleges.\n" +
+          "For the other {waiting}, the page gives last year's listed bracket.",
+      },
+      cta: { label: "Hero button — {state}", value: "See the colleges your rank reaches" },
+      source: {
+        label: "Source line — {state}",
+        long: true,
+        value: "Fees are printed as the state's {session} order or the college's own notice gives them. Hostel, mess, deposit and other charges are extra unless a note says otherwise. College list and seats: National Medical Commission. Confirm the fee for your seat before you pay.",
+      },
+      govt_title: { label: "Government — heading — {state}", value: "Government medical college fees in {state}" },
+      private_title: { label: "Private — heading — {state}", value: "Private medical college fees in {state}" },
+      deemed_title: { label: "Deemed — heading — {state}", value: "Deemed university MBBS fees in {state}" },
+      govt_intro: { label: "Government — line", long: true, value: "Lowest fee first." },
+      private_intro: { label: "Private — line", long: true, value: "Lowest fee first. Each column is a different kind of seat in the same college." },
+      private_intro_one: { label: "Private — line where a college charges one fee", long: true, value: "Lowest fee first. The state fixes one fee a college, the same on every seat below." },
+      deemed_intro: { label: "Deemed — line", long: true, value: "Lowest fee first. MCC fills the paid seats on an All India Rank, so a student of any state can apply." },
+      waiting_title: { label: "No official fee yet — heading — {state}", value: "Colleges in {state} without a published {session} fee" },
+      waiting_intro: {
+        label: "No official fee yet — line — {session}",
+        long: true,
+        value: "We have not found an official {session} fee for these. The bracket is last year's, as listed for the counselling, with every kind of seat together (*). Ask the college for this year's fee.",
+      },
+      waiting_govt: { label: "No official fee yet — a note where the state's government fee is known — {state}, {govt_fee}, {govt_n}", long: true, value: "The {govt_n} government colleges in the table above charge {govt_fee}." },
+      cities_title: { label: "Cities — heading — {state}", value: "MBBS fees in {state} by city" },
+      extra_title: { label: "Course cost — heading — {state}", value: "What the whole course costs in {state}" },
+      extra: {
+        label: "Course cost — one paragraph a line; a line whose figure is missing is left out — {total_govt}, {total_one}, {total_merit}, {total_mgmt}, {total_deemed}",
+        long: true,
+        value:
+          "Government college: about {total_govt} for 4½ years of study at this year's fee.\n" +
+          "Private college: about {total_one} for 4½ years at the middle fee.\n" +
+          "Private college, state-quota seat: about {total_merit} for 4½ years at the middle fee.\n" +
+          "Private college, management seat: about {total_mgmt} for 4½ years at the middle fee.\n" +
+          "Deemed university, paid seat: about {total_deemed} for 4½ years at the middle fee.",
+      },
+      extra_note: {
+        label: "Course cost — the line under it",
+        long: true,
+        value: "This is arithmetic on one year's fee. Many colleges raise the fee each year and some bill five yearly instalments, so ask for the full schedule. Hostel, mess, university fees and the deposit come on top.",
+      },
+      sources_title: { label: "Sources — heading", value: "Where these fees come from" },
+      faq_title: { label: "FAQ — heading — {state}", value: "MBBS fees in {state}: common questions" },
+      faq: {
+        label: "FAQ — one 'Question | Answer' per line; a line whose figure is missing is left out — {state}, {session}, {govt_fee}, {govt_of}, {one_fee}, {one_lo}, {one_hi}, {private}, {merit_fee}, {merit_low}, {private_fee}, {mgmt_fee}, {mgmt_low}, {mgmt_high}, {nri_fee}, {nri_low}, {deemed_fee}, {deemed_low}, {total_*}, {colleges}, {official}, and each *_hi",
+        long: true,
+        value:
+          "What is the MBBS fee in a government medical college in {state}? | {govt_fee} for {session}, from the official figures of {govt_of} government colleges. Hostel, mess and deposit are extra.\n" +
+          "How much does MBBS cost in a private college in {state}? | Between {one_lo} and {one_hi} a year for {session}, with a middle fee of {one_fee}. Hostel and other charges are extra.\n" +
+          "How much does MBBS cost in a private college in {state}? | On a state-quota seat the middle {session} fee is {merit_fee}, and on a management seat {mgmt_fee}. The two seats can be in the same college.\n" +
+          "How much does MBBS cost in a private college in {state}? | On a state-quota seat the middle {session} fee is {merit_only}. Hostel and other charges are extra.\n" +
+          "What is the private quota MBBS fee in {state}? | The middle fee is {private_fee}. These are merit seats in private colleges that the state's counselling also fills, dearer than a government-quota seat and cheaper than a management one.\n" +
+          "Which private medical college in {state} has the lowest MBBS fee? | {one_low}, among the official {session} figures.\n" +
+          "Which private medical college in {state} has the lowest MBBS fee? | On a state-quota seat, {merit_low}. On a management seat, {mgmt_low}.\n" +
+          "Which private medical college in {state} has the lowest MBBS fee? | On a state-quota seat, {merit_low}. A management seat costs the same everywhere, {mgmt_flat}.\n" +
+          "Which private medical college in {state} has the lowest MBBS fee? | {only_low}, on a state-quota seat.\n" +
+          "What is the management quota MBBS fee in {state}? | From {mgmt_low} to {mgmt_high}. The middle is {mgmt_fee}.\n" +
+          "What is the management quota MBBS fee in {state}? | {mgmt_flat}, the same at every private college with an official {session} figure.\n" +
+          "What is the NRI quota MBBS fee in {state}? | The middle figure is {nri_fee}, and the lowest is {nri_low}. NRI seats need an NRI sponsor's documents.\n" +
+          "What is the MBBS fee at deemed universities in {state}? | The middle fee of a paid seat is {deemed_fee}, and the lowest is {deemed_low}. MCC fills these seats.\n" +
+          "{state_hi} mein MBBS ki fees kitni hai? | Government college mein {govt_fee_hi}. Private college mein {one_lo} se {one_hi} saal ki, college ke hisab se. Hostel ka kharcha alag hai.\n" +
+          "{state_hi} mein MBBS ki fees kitni hai? | Government college mein {govt_fee_hi}. Private college ki state quota seat {merit_fee_hi} aur management seat {mgmt_fee_hi} (beech ki fees). Hostel ka kharcha alag hai.\n" +
+          "{state_hi} mein MBBS ki fees kitni hai? | Government college mein {govt_fee_hi}. Private college ki state quota seat {merit_only_hi} (beech ki fees). Hostel ka kharcha alag hai.\n" +
+          "{state_hi} ka sabse sasta private medical college kaunsa hai? | Official {session} fees ke hisab se: {one_low_hi}.\n" +
+          "{state_hi} ka sabse sasta private medical college kaunsa hai? | State quota seat par: {merit_low_hi}. Management seat par: {mgmt_low_hi}.\n" +
+          "{state_hi} ka sabse sasta private medical college kaunsa hai? | State quota seat par: {only_low_hi}.",
+      },
+      others_title: { label: "Other states — heading", value: "MBBS fees in other states" },
+    },
+  },
+  "page.ug_fees_kind": {
+    group: "Pages: MBBS fees by kind of seat",
+    fields: {
+      eyebrow: { label: "Eyebrow — {session}", value: "MBBS fees · {session}" },
+      cta: { label: "Hero button", value: "See the colleges your rank reaches" },
+      source: {
+        label: "Source line",
+        long: true,
+        value: "Official {session} figures from the states' fee orders and the colleges' own notices. Hostel, mess, deposit and other charges are extra unless a note says otherwise. Confirm the fee for your seat before you pay.",
+      },
+      govt_title: { label: "Government — title", value: "Government medical college fees," },
+      govt_accent: { label: "Government — accent", value: "MBBS, state by state" },
+      govt_answer: {
+        label: "Government — lines under the title — {govt_fee}, {cheap_govt}, {dear_govt}, {govt_n}, {govt_states}",
+        long: true,
+        value:
+          "The middle MBBS fee at a government medical college is {govt_fee}, and each state sets its own.\n" +
+          "A state's own fee runs from {cheap_govt} to {dear_govt}.\n" +
+          "These are official {session} figures from {govt_n} colleges in {govt_states} states and territories.",
+      },
+      govt_table: { label: "Government — table heading", value: "MBBS fee at government colleges in each state" },
+      govt_intro: { label: "Government — table line", long: true, value: "Every fee the state's government colleges print, with how many colleges charge it. ESIC colleges and municipal colleges have fees of their own." },
+      govt_faq: {
+        label: "Government — FAQ, one 'Question | Answer' per line — {govt_fee}, {cheap_govt}, {dear_govt}, {total_govt}, {govt_n}, {govt_fee_hi}",
+        long: true,
+        value:
+          "What is the MBBS fee in government medical colleges in India? | The middle fee is {govt_fee} for {session}. Each state sets its own, from {cheap_govt} to {dear_govt}. A few municipal and society-run colleges charge more.\n" +
+          "Which state has the lowest government MBBS fee? | {cheap_govt}, among the official {session} figures we hold.\n" +
+          "What is the total fee for MBBS in a government college? | About {total_govt} for 4½ years of study at this year's middle fee. Hostel, mess, books and any yearly rise come on top.\n" +
+          "Do All India Quota students pay the same fee? | Usually. Most notices print one fee for the college and no separate All India Quota figure. Where a college prints two, its state's page shows both.\n" +
+          "Is there a bond after MBBS from a government college? | Many states ask for a period of service after MBBS, or a payment instead. It is written in the admission papers of that state, so read them before you join.\n" +
+          "Sarkari college mein MBBS ki fees kitni hai? | Beech ki fees {govt_fee_hi} hai, aur har state ki alag hai. Upar ki table mein apna state dekhiye.",
+      },
+      low_title: { label: "Low fee — title", value: "Private MBBS colleges with low fees" },
+      low_accent: { label: "Low fee — accent", value: "in India" },
+      low_answer: {
+        label: "Low fee — lines under the title — {low_open}, {low_quota}, {under15}, {mgmt_fee}",
+        long: true,
+        value:
+          "Outside the state quotas, the lowest private MBBS fee in India is {low_open}.\n" +
+          "A state-quota seat at a private college can cost less, down to {low_quota}.\n" +
+          "{under15} private colleges charge under ₹15 lakh a year on a management seat, or on every seat where the college has one fee.\n" +
+          "All figures are official and for {session}.",
+      },
+      low_table: { label: "Low fee — table heading — {shown}", value: "The {shown} lowest private and deemed MBBS fees" },
+      low_intro: { label: "Low fee — table line", long: true, value: "In order of the management-seat fee, or the college's one fee where every seat costs the same. The state-quota column is the fee for seats the state's own counselling fills." },
+      low_states: { label: "Low fee — by state heading", value: "The lowest private fee in each state" },
+      low_states_intro: { label: "Low fee — by state line", long: true, value: "The first figure is a state-quota or merit seat, the second a management seat. Most states keep state-quota seats for their own students." },
+      low_faq: {
+        label: "Low fee — FAQ — {low_open}, {low_second}, {under15}, {mgmt_fee}, {cheap_states}, {low_open_hi}",
+        long: true,
+        value:
+          "Which private medical college has the lowest fees for MBBS in India? | Outside the state quotas, {low_open}. After it come {low_second}. A state-quota seat can cost less still, down to {low_quota}.\n" +
+          "Can I do MBBS in a private college under ₹15 lakh a year? | Yes. {under15} private colleges in the official {session} figures charge under ₹15 lakh a year on a management seat or on every seat. State-quota seats at private colleges often cost less.\n" +
+          "Which state has low MBBS fees in private colleges? | By the middle fee of a seat outside the state quota, {cheap_states}.\n" +
+          "Why is a state-quota seat cheaper than a management seat? | The state fixes the fee of the seats it fills on merit. The college charges more on its management seats, usually within a limit set by the state or its fee committee.\n" +
+          "Does a low-fee college cost more in other ways? | It can. Compare hostel, mess, development fee, deposit and the yearly rise as well as tuition, and ask for all of them in writing.\n" +
+          "Sabse kam fees wala private MBBS college kaunsa hai? | State quota ke bahar: {low_open_hi}. State quota ki seat {low_quota_hi} tak bhi hai. Poori list upar ki table mein hai.",
+      },
+      mgmt_title: { label: "Management — title", value: "Management quota MBBS fees," },
+      mgmt_accent: { label: "Management — accent", value: "state and college wise" },
+      mgmt_answer: {
+        label: "Management — lines under the title — {mgmt_fee}, {mgmt_low}, {mgmt_high}, {mgmt_n}, {deemed_fee}",
+        long: true,
+        value:
+          "The middle fee of a management-quota MBBS seat at a private college is {mgmt_fee}.\n" +
+          "The lowest is {mgmt_low}, and the highest {mgmt_high}.\n" +
+          "A deemed university's paid seat costs {deemed_fee}. All figures are official and for {session}.",
+      },
+      mgmt_states: { label: "Management — by state heading", value: "Management quota MBBS fees in each state" },
+      mgmt_states_intro: { label: "Management — by state line", long: true, value: "Private colleges only, one figure a college. States that charge one fee on every seat, such as Uttar Pradesh and Bihar, have no separate management fee; their state pages list it." },
+      mgmt_table: { label: "Management — table heading — {shown}", value: "The {shown} lowest management quota fees" },
+      mgmt_intro: { label: "Management — table line", long: true, value: "Lowest first, with the state-quota and NRI fee of the same college beside it. The rest are on their state's page." },
+      mgmt_faq: {
+        label: "Management — FAQ — {mgmt_fee}, {mgmt_low}, {mgmt_high}, {cheap_mgmt}, {deemed_fee}, {total_mgmt}, {mgmt_fee_hi}",
+        long: true,
+        value:
+          "What is the management quota fee for MBBS in India? | The middle fee at private colleges is {mgmt_fee} for {session}. It runs from {mgmt_low} to {mgmt_high}.\n" +
+          "Which state has the lowest management quota MBBS fees? | By the middle fee, {cheap_mgmt}.\n" +
+          "Do I need NEET for a management quota MBBS seat? | Yes. You must qualify in NEET UG and register for the counselling that fills the seat: the state's own for private colleges, MCC's for deemed universities.\n" +
+          "Is management quota different from NRI quota? | Yes. A management seat is open to Indian candidates by the counselling's rules. An NRI seat needs an NRI candidate or sponsor with documents, and usually costs more.\n" +
+          "What does MBBS cost in total on a management seat? | About {total_mgmt} for 4½ years of study at this year's middle fee, before hostel and any yearly rise.\n" +
+          "Management quota se MBBS ki fees kitni hai? | Private college mein beech ki fees {mgmt_fee_hi} hai. Har state aur college ki alag hai, upar ki table dekhiye. NEET UG qualify karna aur counselling mein register karna zaroori hai.",
+      },
+      nri_title: { label: "NRI — title", value: "NRI quota MBBS fees," },
+      nri_accent: { label: "NRI — accent", value: "state and college wise" },
+      nri_answer: {
+        label: "NRI — lines under the title — {nri_fee}, {nri_low}, {nri_deemed}, {nri_n}",
+        long: true,
+        value:
+          "The middle fee of an NRI-quota MBBS seat is {nri_fee} at a private college and {nri_deemed} at a deemed university.\n" +
+          "The lowest is {nri_low}.\n" +
+          "Punjab, most Haryana colleges and some elsewhere print one US-dollar figure for the whole course. All figures are official and for {session}.",
+      },
+      nri_states: { label: "NRI — by state heading", value: "NRI quota MBBS fees in each state" },
+      nri_states_intro: { label: "NRI — by state line", long: true, value: "Private colleges only, one figure a college, in the period the state prints. Dollar fees are shown in rupees at ₹95.98 a dollar." },
+      nri_table: { label: "NRI — table heading — {shown}", value: "The {shown} lowest NRI quota fees" },
+      nri_intro: { label: "NRI — table line", long: true, value: "Lowest yearly fee first, with the management fee of the same college beside it. The rest are on their state's page." },
+      nri_faq: {
+        label: "NRI — FAQ — {nri_fee}, {nri_deemed}, {nri_low}, {total_nri}, {nri_fee_hi}",
+        long: true,
+        value:
+          "What is the NRI quota fee for MBBS in India? | The middle fee is {nri_fee} at private colleges and {nri_deemed} at deemed universities, for {session}.\n" +
+          "Which medical college has the lowest NRI quota MBBS fee? | {nri_low}, among the official yearly figures.\n" +
+          "Is the NRI fee charged in dollars? | Many colleges print it in US dollars and accept the rupee value on the day you pay. Punjab and most Haryana colleges print one dollar figure for the whole course.\n" +
+          "Who can take an NRI quota MBBS seat? | An NRI, OCI or PIO candidate, or an Indian student with an eligible NRI sponsor. The counselling authority's rules decide which relatives count, and NEET UG must be qualified.\n" +
+          "NRI quota se MBBS ki fees kitni hai? | Private college mein beech ki fees {nri_fee_hi} aur deemed university mein {nri_deemed_hi} hai. Kuch states poore course ki fees dollar mein likhte hain.",
+      },
+      more_title: { label: "Link list — heading", value: "MBBS fees by state" },
+    },
+  },
+  "page.ug_deemed_fees": {
+    group: "Page: deemed universities for MBBS",
+    fields: {
+      eyebrow: { label: "Eyebrow — {session}", value: "MBBS · deemed universities · {session}" },
+      title: { label: "Title", value: "Deemed university MBBS fees," },
+      accent: { label: "Accent words after the title", value: "college by college" },
+      cta: { label: "Hero button", value: "See the colleges your rank reaches" },
+      source: {
+        label: "Source line — {session}",
+        long: true,
+        value: "Fees are the {session} figures in each university's own fee notice, or in the state's order where the state fixes them. Hostel, mess, deposit and other charges are extra unless a note says otherwise. College list and seats: National Medical Commission. Confirm the fee for your seat before you pay.",
+      },
+      table_title: { label: "Table — heading — {session}", value: "MBBS fees at deemed universities in {session}" },
+      table_intro: { label: "Table — line", long: true, value: "Lowest paid-seat fee first. The paid seat is the general one MCC fills; the NRI seat has its own fee." },
+      states_title: { label: "By state — heading", value: "Deemed university MBBS fees by state" },
+      how_title: { label: "How admission works — heading", value: "How admission to a deemed university works" },
+      how: {
+        label: "How admission works — one step a line",
+        long: true,
+        value:
+          "Qualify in NEET UG. Every MBBS seat at a deemed university needs it.\n" +
+          "Register on MCC's website for the deemed universities, which is a separate choice from the All India Quota and has its own security deposit.\n" +
+          "Fill your choices college by college. The paid seats go by All India Rank, whatever state you come from.\n" +
+          "If you are allotted a seat, report to the college with your documents and the first year's fee, usually by demand draft or online.\n" +
+          "NRI and minority seats need their own certificates before the choices close. Check MCC's notice for the dates.",
+      },
+      waiting_title: { label: "Without a fee — heading — {session}", value: "Deemed colleges without a {session} fee yet" },
+      cards_title: { label: "College cards — heading", value: "Browse the deemed colleges with photos" },
+      answer: {
+        label: "Lines under the title — {deemed_fee}, {deemed_low}, {deemed_high}, {deemed_n}, {deemed}, {nri_deemed}",
+        long: true,
+        value:
+          "The middle MBBS fee at a deemed university is {deemed_fee} for a paid seat.\n" +
+          "It runs from {deemed_low} to {deemed_high}.\n" +
+          "An NRI seat is {nri_deemed}.\n" +
+          "These are the {session} figures of {deemed_n} of the {deemed} deemed medical colleges on NMC's register, from their own notices.",
+      },
+      waiting: { label: "Without a fee — line — {session}", long: true, value: "We have not found a readable {session} fee notice for these. The bracket is last year's, as listed for the counselling, with every kind of seat together (*)." },
+      faq_title: { label: "FAQ — heading", value: "Deemed university MBBS fees: common questions" },
+      faq: {
+        label: "FAQ — one 'Question | Answer' per line — the same words, and {total_deemed}, {deemed_fee_hi}",
+        long: true,
+        value:
+          "What is the MBBS fee at deemed universities? | The middle fee of a paid seat is {deemed_fee} for {session}. It runs from {deemed_low} to {deemed_high}. Hostel, mess and deposit are extra.\n" +
+          "Which deemed university has the lowest MBBS fee? | {deemed_low}, among the {session} notices we have read.\n" +
+          "What is the total MBBS cost at a deemed university? | About {total_deemed} for 4½ years of study at the middle fee, before hostel and any yearly rise.\n" +
+          "What is the NRI fee at deemed universities? | The middle fee is {nri_deemed}. Most print it in US dollars.\n" +
+          "Who fills MBBS seats at deemed universities? | MCC, on the All India Rank, with no home-state rule for the paid seats. A few deemed universities also give some seats to their state's counselling at a lower fee.\n" +
+          "Deemed university mein MBBS ki fees kitni hai? | Paid seat ki beech ki fees {deemed_fee_hi} hai. Hostel alag hai. Seat MCC ki counselling se All India Rank par milti hai.",
       },
     },
   },

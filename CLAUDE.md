@@ -21,7 +21,7 @@ to rules and pointers.
 | The gate's history, accounts, what the gate asks for, the document vault | `docs/claude/gate-accounts-documents.md` |
 | WhatsApp (WAHA, Cloud API, templates, follow-ups, OTP, outages), lead alerts, the counsellors' Google Sheet / AH Counselor app, the fee PDF on WhatsApp | `docs/claude/whatsapp-and-leads.md` |
 | Titles, snippets, sitemaps and lastmod, Search Console studies, cannibalisation, indexing audits, canonical host, backlinks, the reviewer line | `docs/claude/seo.md` |
-| Page families built for search (branch × state, cut off reduction, qualifying marks, Hinglish guide, cities, journey pages, ads landing page, counselling by state, NIRF, login, low score, statistics, PG state / fee / SS pages) | `docs/claude/pages-built.md` |
+| Page families built for search (branch × state, cut off reduction, qualifying marks, Hinglish guide, cities, journey pages, ads landing page, counselling by state, NIRF, login, low score, statistics, PG state / fee / SS pages, top colleges, **MBBS fees** and the `dt-stack` phone tables) | `docs/claude/pages-built.md` |
 | The research bot and on-page search answers (guards, Gemini official answers, audits), title test, quick form, taps, datasets, outreach email + Telegram, OCR bridge | `docs/claude/bot-and-outreach.md` |
 | Deploy detail, Caddy, images, Cloudflare, Oracle, the in-country edge, page watch / notify, Google Cloud alarms and backups, checking the work, analytics, audit history, known gaps | `docs/claude/operations.md` |
 

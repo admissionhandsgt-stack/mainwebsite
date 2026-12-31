@@ -7,6 +7,7 @@ import { branchImage } from "@/lib/branchImage";
 import { faqLines } from "@/lib/hinglishFaq";
 import { pageModified } from "@/lib/pageChanged";
 import { getNirfRows, getTopBranch, getTopDnb, getTopIndex, getTopState, getTopType, getTopUpdated, hrefOf, siteStateSlug, topPath, TOP_KIND_SLUGS, type TopRow, type TopType } from "@/lib/topColleges";
+import { getFeeStatesUg } from "@/lib/mbbsFeeTables";
 import { bare, say, sayNirf, sayPlace, topSession, topTokens } from "@/lib/topWords";
 import { topBand } from "@/lib/topEnd";
 import TopCollegesView, { leaderCards, MoreLine } from "@/components/top/TopCollegesView";
@@ -220,6 +221,7 @@ async function StatePage({ data: { state, page: p } }: { data: NonNullable<Await
     ini: p.ini.length ? p.ini.map((i) => i.short).join(", ").replace(/, ([^,]*)$/, " and $1") : undefined,
   };
   const old = siteStateSlug(state.slug);
+  const hasFees = (await getFeeStatesUg().catch((): Awaited<ReturnType<typeof getFeeStatesUg>> => [])).some((x) => x.slug === old);
   const [c, raw, s, image, band] = await Promise.all([
     pageCopy("page.top_state", tokens),
     pageCopy("page.top_state"),
@@ -311,6 +313,7 @@ async function StatePage({ data: { state, page: p } }: { data: NonNullable<Await
           title: `More on ${state.state}`,
           links: [
             { href: `/mbbs-india/${old}`, label: `MBBS in ${state.state}` },
+            ...(hasFees ? [{ href: `/mbbs-india/fees/${old}`, label: `MBBS fees in ${state.state}` }] : []),
             { href: `/md-ms-india/states/${old}`, label: `MD/MS in ${state.state}` },
             { href: `/md-ms-india/fees/${old}`, label: `PG fees in ${state.state}` },
             { href: `/md-ms-india/stipend/${old}`, label: `PG stipend in ${state.state}` },

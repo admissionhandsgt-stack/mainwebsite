@@ -19,6 +19,7 @@ import CollegeRankCheck from "@/components/colleges/CollegeRankCheck";
 import { generalBands } from "@/lib/cutoffBands";
 import CutoffBands from "@/components/colleges/CutoffBands";
 import MbbsFees from "@/components/colleges/MbbsFees";
+import MbbsFeeCue from "@/components/fees/MbbsFeeCue";
 import CounsellorEdge from "@/components/home/CounsellorEdge";
 import TelegramJoin from "@/components/engage/TelegramJoin";
 import TelegramStrip from "@/components/engage/TelegramStrip";
@@ -235,6 +236,7 @@ export default async function UgCollegePage(props0: { params: Promise<{ slug: st
 
         {/* ---------------- the official fees, seat by seat ---------------- */}
         <MbbsFees fees={fees} name={s.short} course={courseLabel} />
+        {courseLabel === "MBBS" && <MbbsFeeCue slug={stateSlug} className="mt-4" />}
 
         {/* ---------------- NMC's own record ---------------- */}
         <NmcRecord nmc={nmc} level="ug" />
