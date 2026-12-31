@@ -857,8 +857,8 @@ Ordered by what would hurt first.
 8. Global `cache: 'no-store'` fetch override means no client caching anywhere.
 9. ESLint config is still the Vite-era flat config (`react-refresh` plugin, `dist` ignore) and does not
     cover Next.js rules.
-10. **UG fees carry no quota** (see above) and only 2026 UG rows carry a per-seat fee, because that is
-   the only place the source published one. The predictor shows a fee where it has one.
+10. **BDS fees carry no quota**, and about a third of MBBS seats still have none in the predictor: colleges with no official
+   2026-27 fee, a fee printed per semester, and seats whose label is not certain (migration 0071).
 11. 7 possibly-unused images in `public/assets/images/` (`hero/neet-hero.avif`, `hero/dy-patil-mumbai.avif`,
     `hero/india-medical-college-campus.avif`, `hero/medical-admission-counselling-session.avif`,
     `hero/neet-counselling-students.avif`, `hero/services_hero_counselor.avif`, `exam/neet-exam.avif`).

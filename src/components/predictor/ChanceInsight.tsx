@@ -213,7 +213,7 @@ export default function ChanceInsight({
             <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground">
               <b className="font-heading text-2xl font-extrabold text-foreground">{data.shape.fee}</b>
               <br />
-              the spread of tuition across these options. Two seats a rank apart can differ by lakhs a year.
+              what most of these seats cost a year. Two seats a rank apart can differ by lakhs.
             </p>
           </div>
         ) : rounds && rounds.tightenedTotal > 0 ? (

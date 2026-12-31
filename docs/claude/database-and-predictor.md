@@ -242,9 +242,9 @@ Three page families, all from `seat_options` so they cannot disagree with the pr
 - The quota families are drawn **conservatively**: a seat counts only when its label says so
   (`%NRI%`, `%management%`, exactly `MNG`). That excludes "Karnataka Private Seats - GMP Quota",
   which is a government-merit seat inside a private college. NRI wins ties.
-- **UG carries a rank and no fee**, and the page says why: `fees.quota_id` is null for every UG row
-  because the source publishes unlabelled fee blocks per college. A guessed NRI fee is the most
-  expensive kind of guess to get wrong.
+- **The UG overview carries a rank and no fee** (the counselling results print none). The MBBS fees beside it are the official
+  2026-27 ones, by state (`MbbsSeatFees`, since 2026-12-30 — `mcc-nmc-data.md`, "MBBS fees by kind of seat"). BDS has none: the
+  listing's rows name no quota, and a guessed NRI fee is the most expensive kind of guess to get wrong.
 - `seat_options` column is `latest_year`, not `year`. Cost a deploy.
 
 ### The rank lens on the college directories

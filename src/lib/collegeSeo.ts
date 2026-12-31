@@ -268,7 +268,7 @@ export function collegeFaqs(
           ? `The 2026-27 ${what} is ${exactInr(lo.feeInr!)} a year on ${seat(lo)}.`
           : lo.quota === hi.quota && lo.course === hi.course && level === "ug"
             // One seat, two prices: Assam's income slabs, Uttarakhand with and without the service bond. The notes say which.
-            ? `The 2026-27 ${what} on ${seat(lo)} runs from ${exactInr(lo.feeInr!)}${noted(lo)} to ${exactInr(hi.feeInr!)}${noted(hi)} a year.`
+            ? `The 2026-27 ${what} on ${seat(lo)} runs from ${exactInr(lo.feeInr!)} a year${noted(lo)} to ${exactInr(hi.feeInr!)} a year${noted(hi)}.`
             : `The 2026-27 ${what} runs from ${exactInr(lo.feeInr!)} a year on ${seat(lo)} to ${exactInr(hi.feeInr!)} a year on ${seat(hi)}.`) +
         ` These are the figures the 2026-27 notices print${tuition ? " — the tuition alone; development, university and hostel charges are extra" : ""}. ` +
         (rest ? `The fee table on this page gives every ${level === "ug" ? "seat type" : "branch and quota"}, including fees charged in dollars or for the whole course. ` : "") +

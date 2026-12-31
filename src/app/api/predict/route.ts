@@ -207,8 +207,9 @@ export async function GET(request: Request) {
           COUNT(DISTINCT st.id)::int AS states,
           COUNT(DISTINCT c.id)::int AS branches,
           COUNT(NULLIF(so.fee_inr, 0))::int AS priced,
-          MIN(NULLIF(so.fee_inr, 0)) AS fee_min,
-          MAX(NULLIF(so.fee_inr, 0)) AS fee_max
+          -- The middle 80%, as every fee range on the site: the two extremes are one seat each.
+          PERCENTILE_CONT(0.1) WITHIN GROUP (ORDER BY NULLIF(so.fee_inr, 0)) AS fee_min,
+          PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY NULLIF(so.fee_inr, 0)) AS fee_max
         ${fromWhere}
       `),
       db.execute(sql`
@@ -309,7 +310,7 @@ export async function GET(request: Request) {
       colleges: tn("colleges"),
       branches: tn("branches"),
       // Only when enough of the seats publish a fee for the spread to mean
-      // something: UG publishes per-seat fees for one year only.
+      // something: BDS has none, MBBS has them since migration 0071.
       fee:
         tn("priced") >= Math.max(5, tn("total") * 0.3)
           ? approxFee(Number(t.fee_min), Number(t.fee_max))

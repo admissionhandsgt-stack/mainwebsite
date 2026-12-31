@@ -633,6 +633,39 @@ undo with `apply_official_fees.mjs --restore <f>`). Backups: `D:/Admisson Hands/
   Sri Guru Ram Das (Amritsar) and Adesh fees are disputed in court; Loni's NRI fee is unverified.
 - A low fee is not an error by itself: token fees of 8,500–40,000 are printed by MP, UP, Zydus and KEA. Never blank one without proof.
 
+## MBBS fees by kind of seat (2026-12-30 / 31)
+
+Every MBBS fee held until now (3,433 rows) was one listing's, of 2025, naming no quota: a college showed one bracket over a state
+seat and an NRI seat. Eight research agents read each state's own 2026-27 order, prospectus or board sheet, or the college's
+notice; every amount was checked against the document, and scans were read by eye.
+- **Loaded: 1,179 rows at 597 colleges, 32 states and territories and the deemed universities** (325 of 359 private and deemed MBBS
+  colleges, 265 of 440 government). `scripts/load_ug_fees.mjs <rows.json> --backup <f> --apply`, one file a state;
+  backups `D:/Admisson Hands/fee_backups/ug_fees_before_2026_12_30_<state>.json`. The rows sit on their own quota rows,
+  `MBBS-FEE-STATE | PRIVATE | MANAGEMENT | NRI | INSTITUTIONAL | AIQ | MINORITY | ALL | PAID | NONNRI | GENERAL`. "Private quota" is
+  Karnataka's merit seat; "Non-NRI" is a notice with one Indian fee beside an NRI one; a government college's "Institutional
+  quota" is ESIC's, for wards of insured persons.
+- **The listing's rows stay in the table** and are read only at a college with no official row (`getCollegeFees`).
+- **Periods:** West Bengal, Goa, Tripura and Port Blair print a semester's fee; Punjab's NRI is dollars for the whole course.
+  Neither becomes a year's fee: they are in no median, and the FAQ and the summary say them in their own period.
+- **One seat, two prices** (Assam's income slabs, Uttarakhand with and without the bond): both rows, each with its note; the FAQ
+  names both, and `seat_options` gives that seat no fee.
+- **Provisional:** Kerala's private colleges (last year's fee continues), Rajasthan's private (as declared; the committee has
+  yet to decide), some Maharashtra NRI and institutional fees, two Bihar proposals, Adesh (interim court order). The label says so.
+- **Figures over many colleges** (`lib/mbbsFees.ts`, one figure per college per kind of seat): the hub's medians, the state
+  tables on `/nri-quota/fees` and `/management-quota`, the NRI cards on `/nri-quota`, and the NRI fee on each card of
+  `/nri-quota/colleges`. Those pages had said no MBBS fee per quota could be printed.
+- **The predictor** (migration 0071, `ug_fee_quota_map`): 466 → 11,647 of 17,939 MBBS seats carry a fee, each the official fee of
+  its own kind of seat. Labels whose meaning is not certain are left out; the migration's header lists them. After a new load:
+  `REFRESH MATERIALIZED VIEW CONCURRENTLY seat_options`, then purge `seat-data`.
+- **Against the listing (nearest figure, same college):** NRI was higher at 144 of 224 colleges, lower at 19, median +10%;
+  management higher at 118 of 239, lower at 36, median +2%. Consistency test: at no college is an NRI seat cheaper than its
+  management seat, or a management seat cheaper than its state seat.
+- **Dollar listing rows at an old ₹86** (six GMERS colleges, three in Chhattisgarh): now at 95.9832, as for MD/MS. Sri
+  Ramachandra's NRI ₹1.29 crore contradicted its own listed fees and was blanked.
+- **Still on the listing:** about 34 UP, 31 Telangana, 23 West Bengal and 11 Bihar government colleges, MAMC / LHMC / VMMC, J&K,
+  GMERS other than Gotri, three private colleges in Chhattisgarh, and deemed universities with no readable 2026-27 sheet (KIMS,
+  SRM, JSS, Santosh, DMIHER, Sri Ramachandra, Saveetha, Vels, Symbiosis). Kashibai Navale's 2026-27 batch is unverified.
+
 ## NEET PG marks vs rank, and the live round on search pages (2026-10-26)
 
 Autocomplete's biggest cluster with no page ("neet pg 450 marks rank", "marks vs rank 2026", "neet pg rank for
