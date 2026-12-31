@@ -152,7 +152,7 @@ async function BranchPage({ data: { branch, page: p } }: { data: NonNullable<Awa
           { icon: "college", label: "Colleges teaching it", value: n(p.colleges), note: `${n(p.counts.government)} government` },
           { icon: "people", label: "Seats on NMC's register", value: n(p.branchSeats), note: "all colleges together" },
           ...(l.lowMeritFee[0] ? [{ icon: "down" as const, label: "Lowest private fee", value: lakh(l.lowMeritFee[0].value), note: "a year, state quota" }] : []),
-          ...(l.stipend[0] ? [{ icon: "up" as const, label: "Highest stipend", value: `₹${n(l.stipend[0].value)}`, note: "a month in year 1" }] : []),
+          ...(l.stipend[0] ? [{ icon: "up" as const, label: "Highest stipend", value: `₹${n(l.stipend[0].value)}${l.stipend[0].official ? "" : "*"}`, note: l.stipend[0].official ? "a month in year 1" : "a month in year 1, as listed" }] : []),
         ],
         visual: <TopCard title={s.card_title} rows={p.ranked.slice(0, 5).map((r) => ({ mark: `#${r.nirf}`, name: r.short, sub: seatsSub(r, true, r.state), href: hrefOf(r, "pg") }))} note={s.ini_line} />,
       }}
@@ -371,7 +371,7 @@ async function TypePage({ type, slug }: { type: TopType; slug: string }) {
           ...((type === "private" ? l.lowMeritFee[0] : l.lowPaidFee[0]) && type !== "government"
             ? [{ icon: "down" as const, label: "Lowest MBBS fee", value: lakh((type === "private" ? l.lowMeritFee[0] : l.lowPaidFee[0]).value), note: type === "private" ? "a year, state quota" : "a year, paid seat" }]
             : l.stipend[0]
-              ? [{ icon: "up" as const, label: "Highest PG stipend", value: `₹${n(l.stipend[0].value)}`, note: "a month in year 1" }]
+              ? [{ icon: "up" as const, label: "Highest PG stipend", value: `₹${n(l.stipend[0].value)}${l.stipend[0].official ? "" : "*"}`, note: l.stipend[0].official ? "a month in year 1" : "a month in year 1, as listed" }]
               : []),
         ],
         visual: <TopCard title={s.card_title} rows={own.map((r) => ({ mark: `#${r.rank}`, name: r.short, sub: [r.state, r.outside ? "MD/MS through INI-CET" : r.mdms ? `${n(r.mdms)} MD/MS seats` : null].filter(Boolean).join(" · "), href: r.href }))} />,

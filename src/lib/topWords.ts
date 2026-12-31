@@ -59,7 +59,7 @@ export function topTokens(p: TopPage, o: { nirf: { year: number; rows: NirfRow[]
     low_merit_at: stepAt(l.lowMeritFee[0], o.national),
     low_paid: l.lowPaidFee[0] && lakh(l.lowPaidFee[0].value),
     low_paid_at: stepAt(l.lowPaidFee[0], o.national),
-    stipend: l.stipend[0] && `₹${inr(l.stipend[0].value)}`,
+    stipend: l.stipend[0] && `₹${inr(l.stipend[0].value)}${l.stipend[0].official ? "" : "*"}`,
     stipend_at: stepAt(l.stipend[0], false),
     oldest: l.oldest[0]?.value,
     oldest_at: stepAt(l.oldest[0], false),
