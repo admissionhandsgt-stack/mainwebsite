@@ -5,7 +5,7 @@ import { fitTitle, fitDescription } from "@/lib/seoTitle";
 import { resolveMetadata } from "@/lib/content";
 import { getScoreTables, type ScoreTable } from "@/lib/scoreRank";
 import { CUT_CATS, getLatestLiveRound, roundPath } from "@/lib/mccResults";
-import { NEET_PG_QUALIFYING } from "@/lib/neetPgQualifying";
+import { getMarksInForce } from "@/lib/neetPgQualifyingLive";
 import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
 import StructuredData, { breadcrumb, faqPage, webPage } from "@/components/seo/StructuredData";
 import DataHero from "@/components/hero/DataHero";
@@ -98,7 +98,7 @@ export default async function NeetPgMarksVsRankPage() {
   }
   const open = cuts.Open ?? [];
   const tens = (t: ScoreTable) => t.rows.filter((r) => r.score % 10 === 0);
-  const q = NEET_PG_QUALIFYING.find((x) => x.year === cur.year) ?? NEET_PG_QUALIFYING[0];
+  const { now: q, result: qResult, lowered: qLowered } = await getMarksInForce(cur.year);
   const radio = open.find(([b]) => b === "MD Radio Diagnosis");
   const medicine = open.find(([b]) => b === "MD General Medicine");
 
@@ -143,7 +143,9 @@ export default async function NeetPgMarksVsRankPage() {
     },
     {
       question: `What is the NEET PG ${q.year} qualifying score?`,
-      answer: `NBEMS set it at ${q.rows.map((r) => `${r.score} for ${r.category}`).join(", ")} (out of ${q.outOf}), notified on ${q.date}. Clearing it makes you eligible for counselling; the rank decides the seat.`,
+      answer: qLowered
+        ? `${q.rows.map((r) => `${r.score} for ${r.category}`).join(", ")} (out of ${q.outOf}), as NBEMS lowered it on ${q.date}. With the result it was ${qResult.rows.map((r) => r.score).join(", ")}. Clearing it makes you eligible for counselling; the rank decides the seat.`
+        : `NBEMS set it at ${q.rows.map((r) => `${r.score} for ${r.category}`).join(", ")} (out of ${q.outOf}), notified on ${q.date}. Clearing it makes you eligible for counselling; the rank decides the seat.`,
     },
   ];
 
@@ -194,7 +196,7 @@ export default async function NeetPgMarksVsRankPage() {
           { label: "Ranked candidates", value: n(cur.ranked), note: `NEET PG ${cur.year}` },
           { label: "Top score", value: `${cur.maxScore}/${cur.outOf}`, note: "AIR 1" },
           { label: "450 marks", value: `AIR ${n(at(cur, 450)?.rankMin)}+`, note: `to ${n(at(cur, 450)?.rankMax)}` },
-          { label: "Qualifying, general", value: `${q.rows[0]?.score ?? "—"}/${q.outOf}`, note: `NEET PG ${q.year}` },
+          { label: "Qualifying, general", value: `${q.rows[0]?.score ?? "—"}/${q.outOf}`, note: `NEET PG ${q.year}${qLowered ? `, was ${qResult.rows[0]?.score}` : ""}` },
         ]}
         cta={{ label: copy.cta, href: "/neet-college-predictor?course=pg" }}
         telegram="hero_neet_pg_marks_rank"
@@ -341,7 +343,9 @@ export default async function NeetPgMarksVsRankPage() {
         </div>
         <p className="mt-4 text-[14px]">
           <Link href="/neet-pg-cut-off-reduction" className="font-semibold text-primary-strong hover:underline dark:text-primary">
-            Just below the NEET PG {q.year} qualifying score? Whether the cut off has been reduced, from NBEMS's notices →
+            {qLowered
+              ? `NEET PG ${q.year} cut off reduction: check whether your score is eligible now →`
+              : `Just below the NEET PG ${q.year} qualifying score? Whether the cut off has been reduced, from NBEMS's notices →`}
           </Link>
         </p>
       </section>

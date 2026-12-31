@@ -21,9 +21,29 @@ export type QualifyingNotice = {
   date: string;
   source: string;
   rows: QualifyingRow[];
+  /** YYYY-MM-DD and the notice's own title: on a lowered table, so the page can show the notice without the feed. */
+  on?: string;
+  title?: string;
 };
 
 export const NEET_PG_QUALIFYING: QualifyingNotice[] = [
+  {
+    // Read from NBEMS's notice itself (natboard.edu.in, 31-12-2026), "Pursuant to the MoHFW Letter No
+    // U-110011/02/2026-MEC {FTS No. 8436819} dated 30.12.2026": every category 10 percentile lower, session 2026-2027,
+    // "no change in the NEET-PG 2026 rank". It names no round and gives no counselling date.
+    year: 2026,
+    label: "NEET PG 2026 — lowered",
+    outOf: 720,
+    date: "31 December 2026",
+    on: "2026-12-31",
+    title: "Revised cut-off scores for NEET-PG 2026 after lowering of qualifying percentiles",
+    source: "https://natboard.edu.in/viewNotice.php?NBE=QjFpWFptS3NkL0ZYRDFHVXVDeUtQdz09",
+    rows: [
+      { category: "General / EWS", percentile: "40th", score: 226 },
+      { category: "General PwBD", percentile: "35th", score: 209 },
+      { category: "SC / ST / OBC (incl. their PwBD)", percentile: "30th", score: 191 },
+    ],
+  },
   {
     year: 2026,
     label: "NEET PG 2026 — result declared",

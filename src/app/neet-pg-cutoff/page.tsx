@@ -1,6 +1,6 @@
 import PageDatasets from "@/components/seo/PageDatasets";
 import { NEET_PG_QUALIFYING } from "@/lib/neetPgQualifying";
-import { getQualifyingNotices } from "@/lib/neetPgQualifyingLive";
+import { getMarksInForce, getQualifyingNotices } from "@/lib/neetPgQualifyingLive";
 import type { Metadata } from "next";
 import { fitTitle, fitDescription } from "@/lib/seoTitle";
 import Link from "@/components/ui/Link";
@@ -64,7 +64,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   // "NEET PG Cutoff 2026 Round 1 & 2025": the running round first, the complete year beside it.
   const lead = live && live.year !== year?.year ? ` ${live.year} ${live.spec.label} &` : "";
   const leadD = live && live.year !== year?.year ? ` ${live.year} ${live.spec.label.toLowerCase()} (MCC's ${live.final ? "final " : ""}result) and${y}` : y;
-  const q = NEET_PG_QUALIFYING[0];
+  const { now: q } = await getMarksInForce();
   const scores = q.rows.map((r) => r.score).join("/");
   const base = await resolveMetadata(PATH, {
     title: fitTitle(
@@ -118,7 +118,8 @@ export default async function NeetPgCutoffPage(props: Props) {
   const radiology = branches.find((b) => /radio ?diagnosis/i.test(b.branch) && b.branch.startsWith("MD"));
   const medicine = branches.find((b) => b.branch === "MD General Medicine");
 
-  const latestQ = NEET_PG_QUALIFYING[0];
+  // The marks in force: the lowered ones once NBEMS has lowered them, with the result's beside them.
+  const { now: latestQ, result: resultQ, lowered: loweredQ } = await getMarksInForce();
   // NBEMS's notices, with this year's lowered table as typed in the admin the day NBEMS posts it.
   const quals = await getQualifyingNotices();
   const branchLabels = await toolLabels("branch_search");
@@ -197,7 +198,10 @@ export default async function NeetPgCutoffPage(props: Props) {
     {
       question: `What is the NEET PG ${latestQ.year} qualifying cutoff score?`,
       answer:
-        `NBEMS set it at the ${latestQ.rows.map((r) => `${r.percentile} percentile for ${r.category} (${r.score} out of ${latestQ.outOf})`).join(", ")}, ` +
+        loweredQ
+          ? `It is now ${latestQ.rows.map((r) => `${r.score} for ${r.category} (${r.percentile} percentile)`).join(", ")}, out of ${latestQ.outOf}, by NBEMS's notice of ${latestQ.date}. ` +
+            `With the result on ${resultQ.date} it was ${resultQ.rows.map((r) => r.score).join(", ")}. The ranks do not change.`
+          : `NBEMS set it at the ${latestQ.rows.map((r) => `${r.percentile} percentile for ${r.category} (${r.score} out of ${latestQ.outOf})`).join(", ")}, ` +
         `notified on ${latestQ.date}. In 2025 the percentile was later lowered for round 3 — to ` +
         `${lowered2025.rows.map((r) => `${r.percentile} (${r.score})`).join(", ")} — so it can change after the result.`,
     },
@@ -327,12 +331,14 @@ export default async function NeetPgCutoffPage(props: Props) {
         </div>
         <p className="mt-4 text-[14px]">
           <Link href="/neet-pg-cut-off-reduction" className="font-semibold text-primary-strong hover:underline dark:text-primary">
-            Has the NEET PG {NEET_PG_QUALIFYING[0].year} cut off been reduced? Every NBEMS reduction notice →
+            {loweredQ
+              ? `NEET PG ${latestQ.year} cut off reduction: the revised marks, who is eligible now, and every earlier year →`
+              : `Has the NEET PG ${latestQ.year} cut off been reduced? Every NBEMS reduction notice →`}
           </Link>
         </p>
         <p className="mt-2 text-[14px]">
           <Link href="/neet-pg-qualifying-marks" className="font-semibold text-primary-strong hover:underline dark:text-primary">
-            NEET PG {NEET_PG_QUALIFYING[0].year} qualifying marks, category wise, and what to do if you are below them →
+            NEET PG {latestQ.year} qualifying marks, category wise, and what to do if you are below them →
           </Link>
         </p>
       </section>

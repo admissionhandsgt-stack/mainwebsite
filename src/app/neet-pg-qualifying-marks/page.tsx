@@ -7,7 +7,7 @@ import { CONTACT_INFO } from "@/lib/constants";
 import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
 import { getScoreTables, type ScoreTable } from "@/lib/scoreRank";
 import { NEET_PG_QUALIFYING, type QualifyingNotice } from "@/lib/neetPgQualifying";
-import { getQualifyingNotices } from "@/lib/neetPgQualifyingLive";
+import { getQualifyingNotices, withLoweredCopy } from "@/lib/neetPgQualifyingLive";
 import { getCutReduction } from "@/lib/cutoffReduction";
 import { getAfterReduction } from "@/lib/cutoffReductionSeats";
 import { hinglishFaqs } from "@/lib/hinglishFaq";
@@ -22,6 +22,7 @@ import RefundPromise from "@/components/counsel/RefundPromise";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import EligibilityCheck from "@/components/reduction/EligibilityCheck";
 import ReadinessCheck from "@/components/reduction/ReadinessCheck";
+import RevisedMarks from "@/components/reduction/RevisedMarks";
 
 /**
  * /neet-pg-qualifying-marks (2026-12-02, owner: "not eligible candidates jo eligible hona chahte hai unke liye personalised
@@ -80,6 +81,11 @@ function tokensOf(d: Loaded) {
     pwd_pct: row(r, 1)?.percentile ?? "",
     res: row(r, 2)?.score ?? "",
     res_pct: row(r, 2)?.percentile ?? "",
+    // The marks declared with the result, once {gen}/{pwd}/{res} are the lowered ones.
+    o_gen: row(d.result, 0)?.score ?? "",
+    o_pwd: row(d.result, 1)?.score ?? "",
+    o_res: row(d.result, 2)?.score ?? "",
+    o_date: d.result?.date ?? "",
     below_all: d.t && reachLowest != null ? n(d.t.ranked - reachLowest) : "",
     prev_year: d.prevYear,
     prev_date: d.prevLowered?.date ?? "",
@@ -98,11 +104,12 @@ function markFaqs(d: Loaded): { question: string; answer: string }[] {
   return [200, 250].map((s) => {
     const ok = r.rows.filter((x) => s >= x.score).map((x) => x.category);
     const no = r.rows.filter((x) => s < x.score).map((x) => `${x.category} (${x.score})`);
+    const by = d.lowered ? ` These are the revised marks in NBEMS's notice of ${d.lowered.date}.` : "";
     const answer = !ok.length
-      ? `No: ${s} is below every category's NEET PG ${d.year} qualifying mark. The lowest was ${Math.min(...r.rows.map((x) => x.score))} out of ${r.outOf}. Your way into this year's counselling is a reduction of the qualifying percentile.`
+      ? `No: ${s} is below every category's NEET PG ${d.year} qualifying mark. The lowest is ${Math.min(...r.rows.map((x) => x.score))} out of ${r.outOf}.${d.lowered ? "" : " Your way into this year's counselling is a reduction of the qualifying percentile."}`
       : !no.length
-        ? `Yes, in every category: ${s} is at or above each NEET PG ${d.year} qualifying mark.`
-        : `It depends on your category: ${s} qualifies ${ok.join(" and ")}, but not ${no.join(" or ")}, out of ${r.outOf}.`;
+        ? `Yes, in every category: ${s} is at or above each NEET PG ${d.year} qualifying mark.${by}`
+        : `It depends on your category: ${s} qualifies ${ok.join(" and ")}, but not ${no.join(" or ")}, out of ${r.outOf}.${by}`;
     return { question: `Is ${s} marks qualified in NEET PG ${d.year}?`, answer };
   });
 }
@@ -118,11 +125,18 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = tokensOf(d);
   return resolveMetadata(PATH, {
     title: fitTitle(
+      ...(d.lowered ? [`NEET PG Qualifying Marks ${d.year}: Revised, Category Wise`] : []),
       `NEET PG Qualifying Marks ${d.year}: Category Wise & Eligibility`,
       `NEET PG ${d.year} Qualifying Marks: Category Wise`,
       `NEET PG Qualifying Marks ${d.year}`,
     ),
     description: fitDescription(
+      ...(d.lowered
+        ? [
+            `NEET PG ${d.year} qualifying marks, revised by NBEMS on ${t.date}: General/EWS ${t.gen}, General PwBD ${t.pwd}, SC/ST/OBC ${t.res} out of ${t.out_of}. Earlier ${t.o_gen}, ${t.o_pwd}, ${t.o_res}.`,
+            `NEET PG ${d.year} qualifying marks, now revised: General/EWS ${t.gen}, General PwBD ${t.pwd}, SC/ST/OBC ${t.res} out of ${t.out_of}. Earlier ${t.o_gen}, ${t.o_pwd}, ${t.o_res}.`,
+          ]
+        : []),
       `NEET PG ${d.year} qualifying marks: General/EWS ${t.gen}, General PwBD ${t.pwd}, SC/ST/OBC ${t.res} out of ${t.out_of}. Below them? What to do now, and why no seat comes without qualifying.`,
       `NEET PG ${d.year} qualifying marks: General/EWS ${t.gen}, General PwBD ${t.pwd}, SC/ST/OBC ${t.res} out of ${t.out_of}.`,
     ),
@@ -133,13 +147,14 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function NeetPgQualifyingMarksPage() {
   const d = await load();
   const t = tokensOf(d);
+  const low = d.lowered;
   const [c, red, heroImage, contact, quick, hinglish] = await Promise.all([
-    pageCopy("page.pg_qualifying", { ...t, adv_by: d.adv?.by ?? "", adv_date: advDay(d.adv?.on) }),
-    pageCopy("page.pg_cut_reduction", t),
+    pageCopy("page.pg_qualifying", { ...t, adv_by: d.adv?.by ?? "", adv_date: advDay(d.adv?.on) }).then((x) => withLoweredCopy(x, !!low)),
+    pageCopy("page.pg_cut_reduction", { ...t, l_date: low?.date ?? "" }).then((x) => withLoweredCopy(x, !!low)),
     pageHeroImage("page.pg_qualifying.hero", "page.neet_pg_marks_rank.hero"),
     getContactInfo().catch(() => null),
     pageCopy("site.quick_form", { college: "Qualifying marks", topic: "Qualifying marks" }),
-    hinglishFaqs("qualifying", t).catch(() => []),
+    hinglishFaqs(low ? "qualifying_low" : "qualifying", t).catch(() => []),
   ]);
   const r = d.lowered ?? d.result;
   const waNumber = (contact?.whatsappNumber || CONTACT_INFO.whatsapp).replace(/\D/g, "");
@@ -206,6 +221,7 @@ export default async function NeetPgQualifyingMarksPage() {
             year={d.year}
             outOf={r.outOf}
             cutoffs={r.rows.map((x) => ({ label: x.category, score: x.score }))}
+            before={low && d.result ? d.result.rows.map((x) => x.score) : undefined}
             rows={(d.t?.rows ?? []).map((x) => [x.score, x.rankMin, x.rankMax] as [number, number, number])}
             waNumber={waNumber}
             copy={{
@@ -224,6 +240,7 @@ export default async function NeetPgQualifyingMarksPage() {
               wa_eligible: c.check_wa_eligible,
               wa_below: c.check_wa_below,
               note: c.check_note,
+              ...(low ? { newly: c.check_newly_low, wa_newly: c.check_wa_newly_low } : {}),
             }}
           />
         </section>
@@ -233,6 +250,25 @@ export default async function NeetPgQualifyingMarksPage() {
       {r && (
         <section className="container-custom pt-10 md:pt-14" id="marks">
           <SectionHead icon="chart" title={c.marks_title} intro={c.marks_intro} />
+          {low && d.result ? (
+            <div className="mt-5">
+              <RevisedMarks
+                lowered={low}
+                result={d.result}
+                reach={(s) => atOrAbove(d.t, s)}
+                labels={{ category: red.rev_category, now: red.rev_now, before: red.rev_before, reach: red.rev_reach, more: red.rev_more }}
+                caption={`NEET PG ${d.year}, marks out of ${low.outOf}`}
+              />
+              <p className="mt-2 text-[13px]">
+                <a href={low.source} target="_blank" rel="noopener noreferrer" data-placement="qualifying_notice" className="mr-3 inline-block font-semibold text-primary-strong hover:underline dark:text-primary">
+                  {red.rev_link}
+                </a>
+                <a href={d.result.source} target="_blank" rel="noopener noreferrer" className="inline-block font-semibold text-primary-strong hover:underline dark:text-primary">
+                  {red.rev_link_result}
+                </a>
+              </p>
+            </div>
+          ) : (
           <div className="mt-5 overflow-x-auto rounded-2xl border border-border bg-card">
             <table className="w-full min-w-[460px] text-left text-sm">
               <thead className="border-b border-border bg-surface-1 text-[12px] uppercase tracking-wide text-muted-foreground">
@@ -255,6 +291,7 @@ export default async function NeetPgQualifyingMarksPage() {
               </tbody>
             </table>
           </div>
+          )}
           {d.prevLowered && d.prevResult && (
             <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground">
               {c.prev_line}{" "}

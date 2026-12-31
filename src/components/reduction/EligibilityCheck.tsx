@@ -33,9 +33,12 @@ export interface CheckCopy {
   pct?: string;
   /** Below the cut off: the lowest percentile that would include the score — {need}. Optional. */
   pct_below?: string;
+  /** Eligible only since the cut off was lowered (needs `before`) — {score}, {cat}, {was}, {cut}. Optional. */
+  newly?: string;
+  wa_newly?: string;
 }
 
-const fill = (t: string, v: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+const fill = (t: string, v: Record<string, string | number>) => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)).replace(/\b1 marks\b/g, "1 mark");
 const n = (v: number) => v.toLocaleString("en-IN");
 
 export default function EligibilityCheck({
@@ -45,6 +48,7 @@ export default function EligibilityCheck({
   rows,
   waNumber,
   copy,
+  before,
 }: {
   year: number;
   outOf: number;
@@ -52,6 +56,8 @@ export default function EligibilityCheck({
   rows: Row[];
   waNumber: string;
   copy: CheckCopy;
+  /** The marks declared with the result, category by category, once `cutoffs` are the lowered ones. */
+  before?: number[];
 }) {
   const [score, setScore] = useState("");
   const [cat, setCat] = useState(0);
@@ -78,13 +84,14 @@ export default function EligibilityCheck({
     const c = cutoffs[shown.cat];
     const r = byScore.get(shown.score) ?? null;
     const rank = r ? (r[1] === r[2] ? n(r[1]) : `${n(r[1])} – ${n(r[2])}`) : "";
-    const v = { score: shown.score, cat: c.label, cut: c.score, gap: c.score - shown.score, rank, year };
+    const v = { score: shown.score, cat: c.label, cut: c.score, gap: c.score - shown.score, rank, year, was: before?.[shown.cat] ?? "" };
     const ok = shown.score >= c.score;
+    const newly = ok && !!copy.newly && before?.[shown.cat] != null && shown.score < before[shown.cat];
     // Percentile = share who scored the same or less (the rule that gives back NBEMS's own cut offs; lib/percentileMarks.ts).
     const sharePct = r && ranked ? (100 * (ranked - r[1] + 1)) / ranked : null;
     const pv = sharePct == null ? null : { pct: ordinal(Math.floor(sharePct)), share: sharePct.toFixed(2), need: ordinal(Math.floor(sharePct)) };
-    const wa = `https://wa.me/${waNumber}?text=${encodeURIComponent(fill(ok ? copy.wa_eligible : copy.wa_below, v))}`;
-    return { ok, v, wa, rank, pv };
+    const wa = `https://wa.me/${waNumber}?text=${encodeURIComponent(fill(newly && copy.wa_newly ? copy.wa_newly : ok ? copy.wa_eligible : copy.wa_below, v))}`;
+    return { ok, newly, v, wa, rank, pv };
   })() : null;
 
   return (
@@ -136,7 +143,7 @@ export default function EligibilityCheck({
             ) : (
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" />
             )}
-            <span>{fill(res.ok ? copy.eligible : copy.below, res.v)}</span>
+            <span>{fill(res.newly ? copy.newly! : res.ok ? copy.eligible : copy.below, res.v)}</span>
           </p>
           {res.rank && <p className="mt-2 pl-7 text-[14px] text-muted-foreground">{fill(copy.rank, res.v)}</p>}
           {res.pv && copy.pct && <p className="mt-1 pl-7 text-[14px] text-muted-foreground">{fill(copy.pct, { ...res.v, ...res.pv })}</p>}

@@ -1719,6 +1719,26 @@ export const PAGE_COPY = {
           "Cut off kam hone par kya karna chahiye? | Notice aate hi MCC aur apne state me registration karein, aur choice list pehle se taiyar rakhein: branch, college, fees aur bond apne rank ke hisaab se. Yeh plan hum aapke saath banate hain.",
         ].join("\n"),
       },
+      // Used in place of `qualifying` / `cut_reduction` once NBEMS has lowered the year's marks (2026-12-31).
+      qualifying_low: {
+        label: "Qualifying marks page, once the marks are lowered — {year}, {gen}, {pwd}, {res}, {out_of}, {date}, {o_gen}, {o_pwd}, {o_res}",
+        long: true,
+        value: [
+          "NEET PG {year} me qualify karne ke liye kitne marks chahiye? | Ab General/EWS ke liye {gen}, General PwBD ke liye {pwd} aur SC/ST/OBC ke liye {res}, {out_of} me se. NBEMS ne {date} ke notice se ye kam kiye; pehle {o_gen}, {o_pwd} aur {o_res} the.",
+          "Revised cut off se qualify hua hoon, ab kya kare? | MCC aur apne state ki website par registration ki date dekhte rahein, aur uske khulne se pehle college list, fees, stipend, bond aur documents taiyar rakhein.",
+          "Bina qualify kiye management quota se seat mil sakti hai kya? | Nahi. Management aur NRI seat bhi counselling se hi milti hai, sirf qualify kiye candidates ko. Jo bina counselling seat dene ki baat kare, usse bachein.",
+        ].join("\n"),
+      },
+      cut_reduction_low: {
+        label: "Cut off reduction page, once the marks are lowered — {year}, {l_gen}, {l_pwd}, {l_res}, {l_date}, {gen}, {pwd}, {res}, {out_of}, {prev_year}, {after_seats}, {after_clinical}",
+        long: true,
+        value: [
+          "NEET PG {year} ka cut off kitna kam hua? | General/EWS {gen} se {l_gen}, General PwBD {pwd} se {l_pwd} aur SC/ST/OBC {res} se {l_res} marks, {out_of} me se. NBEMS ka notice {l_date} ka hai. Rank me koi badlav nahi hai.",
+          "Kya ab main NEET PG {year} counselling ke liye eligible hoon? | Agar aapka score apni category ke naye cut off ke barabar ya upar hai, to haan: General/EWS {l_gen}, General PwBD {l_pwd}, SC/ST/OBC {l_res}. Upar apna score daal kar check karein.",
+          "Cut off kam hone ke baad Round 3 kab hoga? | NBEMS ke notice me koi date nahi hai. Registration, choice filling aur result ki date MCC apni website mcc.nic.in par deta hai, aur har state apni.",
+          "Cut off kam hone ke baad seat milti hai kya? | {prev_year} me reduction ke baad eligible hue candidates ko MCC ke round 3 aur stray round me {after_seats} seats mili, jinme {after_clinical} clinical branch ki thi.",
+        ].join("\n"),
+      },
       choice_filling: {
         label: "Choice filling (and the Hinglish counselling guide) — MCC's 2026 rules, no tokens",
         long: true,
@@ -1800,9 +1820,17 @@ export const PAGE_COPY = {
         value: [
           "No seat after Round 2 | Round 3, your state's next round and the stray vacancy round are still ahead. The seat is out there; the right list and the right timing win it. | Hi, I did not get a seat in Round 2. I need a plan for Round 3 and the stray round. My rank: ",
           "Holding a seat, want better | Round 3 is your last upgrade. Join a Round 3 seat and you can neither resign nor upgrade, so every choice must be right the first time. | Hi, I hold a Round 2 seat but want an upgrade. I need a Round 3 strategy. My rank: ",
-          "Waiting on eligibility or a cut-off | If the qualifying cut-off changes or your documents clear, choice filling opens fast. Have your list ready before it does. | Hi, I am waiting on NEET PG eligibility or a cut-off change and want a plan ready. My score / rank: ",
+          "Newly eligible after the revised cut-off | Round 3 and the states' later rounds are where newly eligible candidates get their seats. Registration and choice filling move fast once the dates are posted, so have your list ready before then. | Hi, I became eligible with the revised NEET PG cut-off and want a plan for Round 3. My score / rank: ",
           "Torn between budget, bond and state | Deemed paid seats, state mop-ups, management quota: we weigh fee, bond and stipend so you lock a seat you will not regret. | Hi, I need help choosing a NEET PG college by budget and bond. My rank: ",
         ].join("\n"),
+        was: [
+          [
+            "No seat after Round 2 | Round 3, your state's next round and the stray vacancy round are still ahead. The seat is out there; the right list and the right timing win it. | Hi, I did not get a seat in Round 2. I need a plan for Round 3 and the stray round. My rank: ",
+            "Holding a seat, want better | Round 3 is your last upgrade. Join a Round 3 seat and you can neither resign nor upgrade, so every choice must be right the first time. | Hi, I hold a Round 2 seat but want an upgrade. I need a Round 3 strategy. My rank: ",
+            "Waiting on eligibility or a cut-off | If the qualifying cut-off changes or your documents clear, choice filling opens fast. Have your list ready before it does. | Hi, I am waiting on NEET PG eligibility or a cut-off change and want a plan ready. My score / rank: ",
+            "Torn between budget, bond and state | Deemed paid seats, state mop-ups, management quota: we weigh fee, bond and stipend so you lock a seat you will not regret. | Hi, I need help choosing a NEET PG college by budget and bond. My rank: ",
+          ].join("\n"),
+        ],
       },
       situation_button: { label: "Situation card button", value: "Discuss my case" },
       traps_title: { label: "Mistakes — heading", value: "Six mistakes that cost candidates their seat" },
@@ -1860,10 +1888,18 @@ export const PAGE_COPY = {
           "Can I leave a Round 3 seat after joining? | No. A joined Round 3 seat cannot be resigned or upgraded. Not joining forfeits the security deposit and takes you out of further MCC rounds.",
           "Who can take part in the stray vacancy round? | Only candidates holding no seat in AIQ, state or deemed counselling. A stray-round seat must be joined, or the deposit is forfeited.",
           "Do you guarantee a seat? | Seats are allotted by counselling, on merit. What we commit to is the work: a strategy and choice list that leave no opportunity on the table, round by round. And if no seat is allotted to you in the counsellings we handle, our counselling charges are refunded in full.",
-          "Will the NEET PG cut-off be lowered? | Only NBEMS's notice can say. If it is lowered, choice filling moves fast, so we prepare your list with you in advance.",
+          "Has the NEET PG {year} cut-off been lowered? | Yes. By NBEMS's notice of {cut_date} it is {cut_gen} marks for General/EWS, {cut_pwd} for General PwBD and {cut_res} for SC/ST/OBC, out of {cut_of}. Newly eligible candidates register on MCC's and each state's dates, so we prepare your list with you in advance.",
           "What does Expert Counselling cost? | The first conversation is free. Your counsellor tells you the fee before any work begins, and it is refunded in full if no seat is allotted to you in the counsellings we handle.",
         ].join("\n"),
         was: [
+          [
+            "I did not get a seat in Round 2. What now? | Round 3, your state's next rounds and the stray vacancy round are still ahead (MCC adds a special stray round only if MoHFW or a court directs). First confirm which rounds you are eligible for, then build the choice list; your counsellor does both for your case.",
+            "Can I leave a Round 3 seat after joining? | No. A joined Round 3 seat cannot be resigned or upgraded. Not joining forfeits the security deposit and takes you out of further MCC rounds.",
+            "Who can take part in the stray vacancy round? | Only candidates holding no seat in AIQ, state or deemed counselling. A stray-round seat must be joined, or the deposit is forfeited.",
+            "Do you guarantee a seat? | Seats are allotted by counselling, on merit. What we commit to is the work: a strategy and choice list that leave no opportunity on the table, round by round. And if no seat is allotted to you in the counsellings we handle, our counselling charges are refunded in full.",
+            "Will the NEET PG cut-off be lowered? | Only NBEMS's notice can say. If it is lowered, choice filling moves fast, so we prepare your list with you in advance.",
+            "What does Expert Counselling cost? | The first conversation is free. Your counsellor tells you the fee before any work begins, and it is refunded in full if no seat is allotted to you in the counsellings we handle.",
+          ].join("\n"),
           [
             "I did not get a seat in Round 2. What now? | Round 3, your state's next rounds and the stray vacancy round are still ahead (MCC adds a special stray round only if MoHFW or a court directs). First confirm which rounds you are eligible for, then build the choice list; your counsellor does both for your case.",
             "Can I leave a Round 3 seat after joining? | No. A joined Round 3 seat cannot be resigned or upgraded. Not joining forfeits the security deposit and takes you out of further MCC rounds.",
@@ -5381,6 +5417,256 @@ export const PAGE_COPY = {
         value:
           "अभी नहीं। {adv_date} को {adv_by} ने कहा कि नीट पीजी {year} काउंसलिंग के लिए परसेंटाइल घटाने का कोई फैसला अब तक नहीं हुआ है, और कट ऑफ घटने की खबर को फर्जी बताया। कट ऑफ घटाने का फैसला स्वास्थ्य मंत्रालय करता है और NBEMS उसका नोटिस जारी करता है। 2021 से {prev_year} तक हर साल काउंसलिंग शुरू होने के बाद कट ऑफ घटाया गया था; {year} के लिए यह NBEMS के नोटिस से ही पता चलेगा, और नोटिस आते ही इस पेज पर दिखेगा।",
       },
+      // 2026-12-31: NBEMS lowered NEET PG 2026's cut off. A `<field>_low` line replaces its plain twin on the page as soon as
+      // lowered marks for the year exist (lib/neetPgQualifyingLive.ts withLoweredCopy); the plain ones wait for the next year.
+      // Tokens: {l_*} the revised marks, {gen}/{pwd}/{res} the ones declared with the result.
+      accent_out_low: { label: "LOWERED MARKS OUT · Hero title, coloured part — {year}, {l_gen}, {l_pwd}, {l_res}", value: "{year}: revised cut off {l_gen}, {l_pwd} and {l_res} marks" },
+      subtitle_out_low: {
+        label: "LOWERED MARKS OUT · Hero line — {l_gen}, {l_gen_pct}, {l_pwd}, {l_pwd_pct}, {l_res}, {l_res_pct}, {l_date}, {l_by}, {out_of}, {session}",
+        long: true,
+        value:
+          "Yes, it is reduced. NBEMS's notice of {l_date} lowers the NEET PG {year} qualifying percentile{l_by}. The revised cut off is {l_gen} marks for General/EWS ({l_gen_pct} percentile), {l_pwd} for General PwBD ({l_pwd_pct}) and {l_res} for SC/ST/OBC including their PwBD ({l_res_pct}), out of {out_of}. Ranks do not change.",
+      },
+      source_low: {
+        label: "LOWERED MARKS OUT · Source line",
+        long: true,
+        value:
+          "From NBEMS's notice revising the cut off, its NEET PG result notice, and the counselling authorities' notices as published. Counts of candidates are read from NBEMS's published scores and ranks.",
+      },
+      tile_status_out_low: { label: "LOWERED MARKS OUT · Tile: reduction", value: "Reduced" },
+      tile_low_gen: { label: "LOWERED MARKS OUT · Tile: General/EWS", value: "General / EWS, revised" },
+      tile_low_pwd: { label: "LOWERED MARKS OUT · Tile: General PwBD", value: "General PwBD, revised" },
+      tile_low_res: { label: "LOWERED MARKS OUT · Tile: SC/ST/OBC", value: "SC / ST / OBC, revised" },
+      status_out_low: {
+        label: "LOWERED MARKS OUT · Status line — {l_gen}, {l_gen_pct}, {l_pwd}, {l_pwd_pct}, {l_res}, {l_res_pct}, {l_date}, {gen}, {pwd}, {res}, {out_of}, {session}",
+        long: true,
+        value:
+          "Yes. By NBEMS's notice of {l_date}, issued on the Health Ministry's letter, the cut off for the {session} session moves from {gen} to {l_gen} marks for General/EWS, from {pwd} to {l_pwd} for General PwBD, and from {res} to {l_res} for SC/ST/OBC including their PwBD, out of {out_of}. The rank on your scorecard stays the same, and candidature stays provisional. The notice gives no counselling dates: it asks candidates to follow MCC's website, mcc.nic.in.",
+      },
+      latest_intro_low: {
+        label: "LOWERED MARKS OUT · Latest updates — line under the heading — {year}",
+        long: true,
+        value:
+          "MCC's and NBEMS's own notices on the {year} counselling, newest first, each linked to the official file. The newest ones on Round 3 dates will be here too.",
+      },
+      cur_title_low: { label: "LOWERED MARKS OUT · Marks table — heading — {year}", value: "NEET PG {year} revised cut off, category wise: before and after the reduction" },
+      cur_intro_low: {
+        label: "LOWERED MARKS OUT · …line — {date}, {l_date}, {year}",
+        long: true,
+        value:
+          "The revised marks are from NBEMS's notice of {l_date}, the earlier ones from its result notice of {date}. Qualifying makes a candidate eligible to take part in counselling; it is not a seat.",
+      },
+      cur_note_low: {
+        label: "LOWERED MARKS OUT · …under the table — {year}, {l_gen}, {l_gen_reach}, {gen}, {gen_reach}",
+        long: true,
+        value:
+          "“Candidates at or above” counts the ranks at that score in NBEMS's NEET PG {year} result, every category together: {l_gen_reach} candidates scored {l_gen} or more, against {gen_reach} at {gen}.",
+      },
+      rev_category: { label: "Revised marks table: category column", value: "Category" },
+      rev_now: { label: "Revised marks table: revised column", value: "Revised cut off" },
+      rev_before: { label: "Revised marks table: with-the-result column", value: "With the result" },
+      rev_reach: { label: "Revised marks table: candidates column", value: "Candidates at or above" },
+      rev_more: { label: "Revised marks table: more candidates — {more}", value: "{more} more" },
+      rev_link: { label: "Revised marks table: link to NBEMS's lowering notice — {l_date}", value: "NBEMS's notice of {l_date} →" },
+      rev_link_result: { label: "Revised marks table: link to NBEMS's result notice", value: "NBEMS's result notice →" },
+      check_title_low: { label: "LOWERED MARKS OUT · Eligibility check — heading — {year}", value: "Am I eligible under the revised NEET PG {year} cut off?" },
+      check_intro_low: {
+        label: "LOWERED MARKS OUT · …line — {year}",
+        long: true,
+        value:
+          "Enter your NEET PG {year} score and category. See in seconds where you stand against NBEMS's revised cut off, and the rank your score held.",
+      },
+      check_eligible_low: {
+        label: "LOWERED MARKS OUT · …result: eligible — {score}, {cat}, {cut}",
+        long: true,
+        value:
+          "You're eligible: {score} is at or above the revised {cat} cut off of {cut}. Now the order of your choices decides which seat you get, and that is where a better seat is won or lost.",
+      },
+      check_newly_low: {
+        label: "LOWERED MARKS OUT · …result: eligible only since the reduction — {score}, {cat}, {was}, {cut}",
+        long: true,
+        value:
+          "You're eligible now. {score} was below the {cat} cut off of {was} declared with the result, and it clears the revised {cut}. Registration and choice filling will move fast, so have your choice list ready before they open.",
+      },
+      check_wa_newly_low: {
+        label: "LOWERED MARKS OUT · …WhatsApp when newly eligible — {year}, {score}, {cat}",
+        long: true,
+        value:
+          "Hi, my NEET PG {year} score is {score} ({cat}). I became eligible with the revised cut off and want a plan for Round 3.",
+      },
+      check_below_low: {
+        label: "LOWERED MARKS OUT · …result: below — {gap}, {cat}, {cut}",
+        long: true,
+        value:
+          "You're {gap} marks below the revised {cat} cut off of {cut}, so this score cannot take part in counselling under the notice as it stands. A counsellor can go through what you can do from here.",
+      },
+      check_pct_below_low: {
+        label: "LOWERED MARKS OUT · …below: the percentile that would include the score — {need}",
+        long: true,
+        value:
+          "A qualifying cut off at the {need} percentile or lower would include this score. NBEMS's revised cut off does not.",
+      },
+      check_cta_below_low: { label: "LOWERED MARKS OUT · …button when below", value: "Ask a counsellor about my options" },
+      check_wa_below_low: {
+        label: "LOWERED MARKS OUT · …WhatsApp when below — {year}, {score}, {cat}, {gap}",
+        long: true,
+        value:
+          "Hi, my NEET PG {year} score is {score} ({cat}), {gap} marks below the revised cut off. What can I do from here?",
+      },
+      check_note_low: {
+        label: "LOWERED MARKS OUT · …note — {l_date}",
+        long: true,
+        value:
+          "Checked against the revised cut off in NBEMS's notice of {l_date}. Your score is not stored or sent anywhere unless you message us.",
+      },
+      plan_title_low: { label: "LOWERED MARKS OUT · Personal plan — heading", value: "Eligible under the revised cut off? Have your choice list ready before Round 3 opens." },
+      plan_intro_low: {
+        label: "LOWERED MARKS OUT · Personal plan — line",
+        long: true,
+        value:
+          "Newly eligible candidates get their seats in the late rounds: round 3, the stray round and the states' later rounds. The window to register and fill choices is short, and the students who gain most are the ones whose list is ready before it opens.",
+      },
+      plan_points_low: {
+        label: "LOWERED MARKS OUT · Personal plan — points, one per line \"title | text\"",
+        long: true,
+        value: [
+          "Specialists in the late rounds | {after_seats} seats in MCC's {prev_year} round 3 and stray round went to candidates who were below every category's original cut off. Planning these late rounds has been part of our counsellors' work for {years} years.",
+          "Your list before the round opens | Branches, colleges, fee, stipend and bond for your rank band, worked out in advance, so you register and lock choices on day one, not day three.",
+          "Clinical seats do go | {after_clinical} of those {prev_year} seats were clinical branches, among them {top_clinical}. Which ones fit your rank, budget and bond is the plan we build with you.",
+          "MCC, deemed and every state | In {prev_year}, {state_count} states' later rounds also admitted ranks beyond the original cut off ({state_options} seat options). We follow every counselling you can enter.",
+          "The rules that cost money | From round 2 a seat you do not join costs the security deposit, and a round 3 seat cannot be resigned. We tell you which seat to take and which to let go.",
+        ].join("\n"),
+      },
+      plan_wa_low: { label: "LOWERED MARKS OUT · Personal plan — WhatsApp button", value: "Get my Round 3 plan" },
+      plan_wa_text_low: {
+        label: "LOWERED MARKS OUT · Personal plan — WhatsApp message — {year}",
+        long: true,
+        value:
+          "Hi, I want a personal NEET PG plan after the revised cut off. My NEET PG {year} score / rank: ",
+      },
+      pct_intro_low: {
+        label: "LOWERED MARKS OUT · Percentile table — line",
+        long: true,
+        value:
+          "NBEMS declares the qualifying cut off as a percentile and prints it as marks. Worked out from NBEMS's own {year} result ({ranked} candidates ranked): the lowest score at each percentile, and the last All India Rank at that score, which is also how many candidates scored at or above it. The same arithmetic gives back every cut off NBEMS has printed: {gen}, {pwd} and {res} with the {year} result, {l_gen}, {l_pwd} and {l_res} after the reduction, and {prev_year}'s lowered {p_gen_to}, {p_pwd_to} and {p_res_to}. So you can check it.",
+      },
+      ready_title_low: { label: "LOWERED MARKS OUT · Readiness — heading", value: "Round 3 readiness: could you move the day registration opens?" },
+      ready_wa_low: {
+        label: "LOWERED MARKS OUT · Readiness — WhatsApp — {gaps}",
+        long: true,
+        value:
+          "Hi, I want help getting ready for NEET PG Round 3 after the revised cut off. Still open for me: {gaps}",
+      },
+      vs_rows_low: {
+        label: "LOWERED MARKS OUT · Alone vs expert — rows, one per line \"what | alone | with us\"",
+        long: true,
+        value: [
+          "Knowing the Round 3 dates are out | Check MCC and your state's site yourself, every day | We follow every authority and tell you as soon as they are posted",
+          "Registering in time | Find each counselling's window, fee and form on your own | We tell you where to register, and by when",
+          "Filling choices | Guess an order from last year's numbers | An order built for your rank, category, budget and bond",
+          "Checking a college before you lock it | Fee, stipend, bond and penalties from a dozen PDFs | Read for you, from the official documents",
+          "Deciding each round | Join, upgrade, freeze or float, on your own | Decided with a counsellor who knows each round's rules",
+          "Reporting at the college | Hope your documents pass | Checked against the list before you travel",
+        ].join("\n"),
+      },
+      final_title_low: { label: "LOWERED MARKS OUT · Closing — heading", value: "The notice makes you eligible. The plan gets you the right seat." },
+      final_wa_low: { label: "LOWERED MARKS OUT · Closing — WhatsApp button", value: "Get my Round 3 plan" },
+      lead_title_low: { label: "LOWERED MARKS OUT · Counsellor band — heading", value: "Newly eligible, or just above the revised cut off?" },
+      lead_body_low: {
+        label: "LOWERED MARKS OUT · Counsellor band — line",
+        long: true,
+        value:
+          "A counsellor reads your score and rank against MCC's and the states' rounds, and works out the order to fill in Round 3 and after.",
+      },
+      hist_intro_low: {
+        label: "LOWERED MARKS OUT · History — line — {year}",
+        long: true,
+        value:
+          "Every NEET PG from 2021 to {year} had its qualifying percentile lowered after counselling had begun. NBEMS notifies it on the Health Ministry's direction; the ranks do not change.",
+      },
+      hist_row_now: {
+        label: "LOWERED MARKS OUT · History — this year's row, \"exam | when | lowered to | for\" — {year}, {l_gen}, {l_gen_pct}, {l_pwd}, {l_pwd_pct}, {l_res}, {l_res_pct}, {l_date}, {out_of}, {session}",
+        long: true,
+        value:
+          "NEET PG {year} | {l_date} | General/EWS {l_gen_pct} percentile ({l_gen}/{out_of}), General PwBD {l_pwd_pct} ({l_pwd}), SC/ST/OBC {l_res_pct} ({l_res}) | {session} session",
+      },
+      faq_will_q_low: { label: "LOWERED MARKS OUT · FAQ: is it reduced — {year}", value: "Is the NEET PG {year} cut off reduced?" },
+      faq_will_out_a_low: {
+        label: "LOWERED MARKS OUT · …answer",
+        long: true,
+        value:
+          "Yes. NBEMS's notice of {l_date} lowers the qualifying percentile{l_by}: {l_gen_pct} percentile for General/EWS, {l_pwd_pct} for General PwBD and {l_res_pct} for SC/ST/OBC including their PwBD. It applies to the {session} session, and the notice is linked on this page.",
+      },
+      faq_revised_a_low: {
+        label: "LOWERED MARKS OUT · FAQ: the revised cut off — answer",
+        long: true,
+        value:
+          "{l_gen} marks for General/EWS, {l_pwd} for General PwBD and {l_res} for SC/ST/OBC including their PwBD, out of {out_of}, by NBEMS's notice of {l_date}. The cut off declared with the result on {date} was {gen}, {pwd} and {res}.",
+      },
+      faq_more_q_low: { label: "LOWERED MARKS OUT · FAQ: how many more — {year}", value: "How many more candidates qualify after the NEET PG {year} cut off reduction?" },
+      faq_more_a_low: {
+        label: "LOWERED MARKS OUT · …answer — {gen_reach}, {l_gen_reach}, {l_gen_more}, {res_reach}, {l_res_reach}",
+        long: true,
+        value:
+          "NBEMS's notice gives no count. In its published result, {l_gen_reach} candidates scored {l_gen} or more, against {gen_reach} who scored {gen} or more: {l_gen_more} more at the General/EWS mark. At the SC/ST/OBC mark it is {l_res_reach} at {l_res} or more, against {res_reach} at {res}. These counts put every category's ranks together, so they are not the number newly eligible in one category.",
+      },
+      faq_round_q_low: { label: "LOWERED MARKS OUT · FAQ: Round 3 dates — {year}", value: "When does NEET PG {year} Round 3 start after the cut off reduction?" },
+      faq_round_a_low: {
+        label: "LOWERED MARKS OUT · …answer",
+        long: true,
+        value:
+          "NBEMS's notice gives no date; it asks candidates to follow mcc.nic.in. MCC sets the dates for registration, choice filling and the result, and each state sets its own. Our Round 3 page carries MCC's dates as they are posted.",
+      },
+      faq_again_q_low: { label: "LOWERED MARKS OUT · FAQ: again? — {year}", value: "Will the NEET PG {year} cut off be reduced again?" },
+      faq_again_a_low: {
+        label: "LOWERED MARKS OUT · …answer — {year}",
+        long: true,
+        value:
+          "NBEMS has announced nothing further. It has happened once in recent years: NEET PG 2024's was lowered in January 2025 and again on 25 February 2025. Any change for {year} would come by a notice on natboard.edu.in.",
+      },
+      faq_register_a_low: {
+        label: "LOWERED MARKS OUT · FAQ: does registration reopen — answer",
+        long: true,
+        value:
+          "MCC and each state announce it on their own sites. In {prev_year} newly eligible candidates registered and took part from round 3, on MCC's and each state's own dates, and in 2023 MCC reopened registration and choice filling for round 3 after the zero-percentile notice. The window is short, so keep your choice list and documents ready.",
+      },
+      faq_rank_a_low: {
+        label: "LOWERED MARKS OUT · FAQ: does it change the rank — answer",
+        long: true,
+        value:
+          "No. NBEMS's notice of {l_date} says there is no change in the NEET PG {year} rank published with the result. A reduction changes who is eligible to take part in counselling.",
+      },
+      faq_who_a_low: {
+        label: "LOWERED MARKS OUT · FAQ: who becomes eligible — answer",
+        long: true,
+        value:
+          "Candidates whose NEET PG {year} score is at or above {l_gen} (General/EWS), {l_pwd} (General PwBD) or {l_res} (SC/ST/OBC including their PwBD). NBEMS says candidature is provisional: the information bulletin's eligibility conditions still apply, and Face ID or biometric verification where it is required.",
+      },
+      faq_history_a_low: {
+        label: "LOWERED MARKS OUT · FAQ: how much earlier — answer",
+        long: true,
+        value:
+          "{year}: to the {l_gen_pct} percentile for General/EWS, {l_pwd_pct} for General PwBD and {l_res_pct} for SC/ST/OBC. {prev_year}: to the {p_gen_pct_to} percentile for General/EWS, 5th for General PwBD and 0th for SC/ST/OBC. 2024: to the 15th and 10th percentile in January 2025, then the 5th for every category in February 2025. 2023: to zero for every category. 2021: 15 percentile lower for every category.",
+      },
+      faq_zero_a_low: {
+        label: "LOWERED MARKS OUT · FAQ: zero percentile — answer",
+        long: true,
+        value:
+          "Not for NEET PG {year}: the revised cut off is the {l_gen_pct} percentile for General/EWS, {l_pwd_pct} for General PwBD and {l_res_pct} for SC/ST/OBC. It went to zero for NEET PG 2023 in every category (20 September 2023), and for NEET PG {prev_year} to the 0th percentile ({p_res_to} marks) for SC/ST/OBC, with General/EWS at the {p_gen_pct_to} percentile ({p_gen_to} marks).",
+      },
+      faq_court_a_low: {
+        label: "LOWERED MARKS OUT · FAQ: the Supreme Court case — answer",
+        long: true,
+        value:
+          "Yes, for NEET PG 2025's reduction. The Supreme Court sought the Centre's response in February 2026, as Akashvani reported, and on 2 Dec 2026 a bench of Justices P.S. Narasimha and Alok Aradhe said it would issue directions to stop recurring litigation rather than deliver a judgment, as Medical Dialogues reported.",
+      },
+      faq_hindi_q_low: { label: "LOWERED MARKS OUT · FAQ in Hindi — {year}", value: "नीट पीजी {year} का कट ऑफ कितना कम हुआ?" },
+      faq_hindi_a_low: {
+        label: "LOWERED MARKS OUT · …answer in Hindi — {l_date_hi}, {gen}, {pwd}, {res}, {out_of}",
+        long: true,
+        value:
+          "NBEMS ने {l_date_hi} के नोटिस में नीट पीजी {year} का क्वालिफाइंग परसेंटाइल सभी श्रेणियों के लिए घटा दिया है। नया कट ऑफ General/EWS के लिए {l_gen} अंक, General PwBD के लिए {l_pwd} और SC/ST/OBC (उनके PwBD सहित) के लिए {l_res} है, {out_of} में से। पहले यह {gen}, {pwd} और {res} था। रैंक में कोई बदलाव नहीं है।",
+      },
     },
   },
   // Typed by the team the day NBEMS lowers the year's qualifying percentile (owner, 2026-12-02), so the reduction and
@@ -5535,6 +5821,118 @@ export const PAGE_COPY = {
         ].join("\n"),
       },
       links_title: { label: "Links heading", value: "More on NEET PG cut off and counselling" },
+      // 2026-12-31: used once the year's marks are lowered, in place of the same field without `_low`. Here {gen}/{pwd}/{res} are the
+      // marks in force (the revised ones) and {o_*} the ones declared with the result.
+      accent_low: { label: "LOWERED MARKS OUT · Hero title, coloured part", value: "revised, category wise" },
+      subtitle_low: {
+        label: "LOWERED MARKS OUT · Hero line — {gen}, {gen_pct}, {pwd}, {pwd_pct}, {res}, {res_pct}, {out_of}, {date}, {o_gen}, {o_pwd}, {o_res}",
+        long: true,
+        value:
+          "{gen} for General/EWS ({gen_pct} percentile), {pwd} for General PwBD ({pwd_pct}) and {res} for SC/ST/OBC including their PwBD ({res_pct}), out of {out_of}. NBEMS lowered them by its notice of {date}; with the result they were {o_gen}, {o_pwd} and {o_res}.",
+      },
+      source_low: {
+        label: "LOWERED MARKS OUT · Source line",
+        long: true,
+        value:
+          "From NBEMS's notice revising the cut off, its NEET PG result notice and published scores and ranks, and MCC's NEET PG counselling bulletin.",
+      },
+      tile_below_low: { label: "LOWERED MARKS OUT · Tile: below every mark", value: "Below every revised mark" },
+      marks_title_low: { label: "LOWERED MARKS OUT · Marks — heading — {year}", value: "NEET PG {year} qualifying marks, category wise: revised and original" },
+      marks_intro_low: {
+        label: "LOWERED MARKS OUT · Marks — line — {date}, {o_date}",
+        long: true,
+        value:
+          "The revised marks are from NBEMS's notice of {date}, the original ones from its result notice of {o_date}. Qualifying makes you eligible to take part in counselling; it is not a seat. “Candidates at or above” counts the ranks at that score in NBEMS's published result.",
+      },
+      check_intro_low: {
+        label: "LOWERED MARKS OUT · Check — line",
+        long: true,
+        value:
+          "Enter your score and category. See at once whether you qualify under the revised marks, the rank your score held, and the next step either way.",
+      },
+      check_eligible_low: {
+        label: "LOWERED MARKS OUT · Check — qualified — {score}, {cat}, {cut}",
+        long: true,
+        value:
+          "You qualify: {score} is at or above the revised {cat} mark of {cut}. Now your choice order decides which seat you get, and that is where a better seat is won or lost.",
+      },
+      check_newly_low: {
+        label: "LOWERED MARKS OUT · Check — qualified only since the reduction — {score}, {cat}, {was}, {cut}",
+        long: true,
+        value:
+          "You qualify now. {score} was below the {cat} mark of {was} declared with the result, and it clears the revised {cut}. Have your choice list ready before Round 3 registration opens.",
+      },
+      check_wa_newly_low: {
+        label: "LOWERED MARKS OUT · Check — WhatsApp when newly qualified — {year}, {score}, {cat}",
+        long: true,
+        value:
+          "Hi, my NEET PG {year} score is {score} ({cat}). I qualify under the revised cut off and want a plan for Round 3.",
+      },
+      check_below_low: {
+        label: "LOWERED MARKS OUT · Check — below — {gap}, {cat}, {cut}",
+        long: true,
+        value:
+          "You're {gap} marks below the revised {cat} mark of {cut}, so this score cannot take part in counselling under the notice as it stands. A counsellor can go through what you can do from here.",
+      },
+      check_pct_below_low: {
+        label: "LOWERED MARKS OUT · Check — below: the percentile — {need}",
+        long: true,
+        value:
+          "A qualifying cut off at the {need} percentile or lower would include this score. NBEMS's revised cut off does not.",
+      },
+      check_cta_below_low: { label: "LOWERED MARKS OUT · Check — button when below", value: "Ask a counsellor about my options" },
+      check_wa_below_low: {
+        label: "LOWERED MARKS OUT · Check — WhatsApp when below — {year}, {score}, {cat}, {gap}",
+        long: true,
+        value:
+          "Hi, my NEET PG {year} score is {score} ({cat}), {gap} marks below the revised qualifying mark. What can I do from here?",
+      },
+      check_note_low: {
+        label: "LOWERED MARKS OUT · Check — note — {date}",
+        long: true,
+        value:
+          "Revised qualifying marks from NBEMS's notice of {date}. Your score is not stored or sent anywhere unless you message us.",
+      },
+      below_eyebrow_low: { label: "LOWERED MARKS OUT · Plan block — eyebrow", value: "Newly qualified, or still below" },
+      below_title_low: { label: "LOWERED MARKS OUT · Plan block — heading", value: "Qualified after the reduction? Plan your seat before Round 3 opens." },
+      below_intro_low: {
+        label: "LOWERED MARKS OUT · Plan block — line",
+        long: true,
+        value:
+          "Newly qualified candidates get a short window to register and fill choices in Round 3 and the states' rounds. We get the right list, the right budget and the right documents ready before it opens. Still below the revised mark? A counsellor will go through your options for this year and the next with you.",
+      },
+      below_points_low: {
+        label: "LOWERED MARKS OUT · Plan block — points, one per line \"title | text\"",
+        long: true,
+        value: [
+          "Personal counselling, one to one | A senior counsellor on your case: your score, category, budget and states, and what to do at each step of the late rounds.",
+          "Expert seat strategy and analysis | We map the branches, colleges and seat types your rank band reached in the late rounds, with fee, stipend and bond, so your list is ready before choice filling opens.",
+          "The late rounds do admit | In {prev_year}, after that year's reduction, {after_seats} seats in MCC's round 3 and stray round went to candidates below every category's original mark, {after_clinical} of them clinical.",
+          "College fee terms, talked through | We speak with college offices about instalments, a lump-sum or early-payment discount where the college offers one, and hostel and deposit terms. The seat itself comes only through counselling.",
+          "Your documents, checked in advance | MBBS, internship, registration and category certificates checked against MCC's and your state's lists, so nothing stops you on the day.",
+        ].join("\n"),
+      },
+      below_wa_low: { label: "LOWERED MARKS OUT · Plan block — WhatsApp button", value: "Get my Round 3 plan" },
+      below_wa_text_low: {
+        label: "LOWERED MARKS OUT · Plan block — WhatsApp message — {year}",
+        long: true,
+        value:
+          "Hi, I want personal NEET PG counselling after the revised cut off. My NEET PG {year} score: ",
+      },
+      faq_low: {
+        label: "LOWERED MARKS OUT · FAQ, one per line \"question | answer\" — {gen}, {gen_pct}, {pwd}, {pwd_pct}, {res}, {res_pct}, {out_of}, {date}, {o_gen}, {o_pwd}, {o_res}, {o_date}",
+        long: true,
+        value: [
+          "What are the NEET PG {year} qualifying marks for General and EWS? | {gen} out of {out_of}, the {gen_pct} percentile, by NBEMS's notice of {date}. With the result on {o_date} it was {o_gen}.",
+          "What are the NEET PG {year} qualifying marks for OBC, SC and ST? | {res} out of {out_of}, the {res_pct} percentile, for SC, ST and OBC candidates and their PwBD candidates. With the result it was {o_res}.",
+          "What are the NEET PG {year} qualifying marks for PwBD (PwD)? | {pwd} out of {out_of} ({pwd_pct} percentile) for General PwBD, lowered from {o_pwd}; {res} for SC, ST and OBC PwBD.",
+          "What are the passing marks of NEET PG? | NEET PG has no pass mark: it has a qualifying percentile. For {year} the marks are now {gen} for General/EWS, {pwd} for General PwBD and {res} for SC/ST/OBC, out of {out_of}.",
+          "Were the NEET PG {year} qualifying marks reduced? | Yes, by NBEMS's notice of {date}. The ranks published with the result do not change. The cut off reduction page has the notice, the earlier years and what happens next.",
+          "I qualify only under the revised marks. What should I do? | Follow mcc.nic.in and your state's site for the registration dates, and get ready before they open: a shortlist for your rank band with fee, stipend and bond checked, and your documents in order. In {prev_year}, {after_seats} seats went to candidates who became eligible only after that year's reduction.",
+          "Can I get an MD, MS or DNB seat without qualifying NEET PG? | No. Every PG seat, including management and NRI seats, is allotted through counselling among candidates who qualified, and NMC's regulations bar a college from admitting anyone on its own.",
+          "Is direct admission in MD/MS possible through management quota? | No. Management, NRI and deemed seats are allotted in counselling too. Anyone offering a PG seat without counselling is offering something no college can legally give.",
+        ].join("\n"),
+      },
     },
   },
   "page.pg_bond_state": {

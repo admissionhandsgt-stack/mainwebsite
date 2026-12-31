@@ -22,6 +22,7 @@ import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { CONTACT_INFO } from "@/lib/constants";
 import { getContactInfo, resolveMetadata } from "@/lib/content";
 import { pageCopy } from "@/lib/pageCopy";
+import { getMarksInForce } from "@/lib/neetPgQualifyingLive";
 import { getPgProcessContent } from "@/lib/pgProcessContent";
 import { PG_COUNSELLING_YEAR as YEAR } from "@/lib/pgRoundNow";
 import { fitDescription, fitTitle } from "@/lib/seoTitle";
@@ -70,8 +71,13 @@ const WIN_ICON = [Stethoscope, Building2, Landmark, Wallet];
 const WHY_ICON = [MapPinned, Handshake, ShieldCheck, UserRound];
 
 export default async function NeetPgRound3Page() {
+  // {cut_*}: the year's lowered qualifying marks. A question naming them is dropped while nothing has been lowered.
+  const { lowered } = await getMarksInForce(YEAR);
+  const cut = lowered && lowered.year === YEAR
+    ? { cut_gen: lowered.rows[0]?.score, cut_pwd: lowered.rows[1]?.score, cut_res: lowered.rows[2]?.score, cut_of: lowered.outOf, cut_date: lowered.date }
+    : {};
   const [c, quick, contact, { schedule }] = await Promise.all([
-    pageCopy("page.pg_round3", { year: YEAR }),
+    pageCopy("page.pg_round3", { year: YEAR, ...cut }),
     pageCopy("site.quick_form", { college: "Round 3", topic: "Round 3" }),
     getContactInfo().catch(() => null),
     getPgProcessContent(),
@@ -85,7 +91,7 @@ export default async function NeetPgRound3Page() {
   const traps = rows(c.traps);
   const steps = rows(c.steps);
   const why = rows(c.why);
-  const faqs = rows(c.faq);
+  const faqs = rows(c.faq).filter((x) => !/\{cut_/.test(x.join(" ")));
   // What is left, from the admin's MCC schedule: round 2's reporting, then round 3 and the stray round as they stand.
   const later = schedule.filter((s) => /^(round 2|round 3|stray)/i.test(s.round));
   const dateLine = (s: (typeof later)[number]) =>
