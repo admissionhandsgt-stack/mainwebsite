@@ -66,6 +66,23 @@ try to get past it; read an official state copy instead. NEET MDS 2026 (lowered 
 revised 2026 table, once NBEMS posts one, goes into `NEET_PG_QUALIFYING` as a "lowered" row (the page then prints it beside
 the result's). Copy: "Page: NEET PG cut off reduction". Linked from /neet-pg-cutoff and /neet-pg-marks-vs-rank; hubs sitemap,
 dated by its newest notice.
+**The cut off WAS lowered: 31 Dec 2026.** NBEMS's notice (dated 31-12-2026, on the Health Ministry's letter
+U-110011/02/2026-MEC of 30.12.2026) lowers every category by 10 percentile: General/EWS 50th → 40th (262 → **226**), General
+PwBD 45th → 35th (244 → **209**), SC/ST/OBC incl. PwBD 40th → 30th (226 → **191**), out of 720; no change in ranks, candidature
+provisional, no Round 3 date in it. Read page by page on natboard.edu.in. Counts from NBEMS's result: 1,59,944 at or above 226
+(+26,288), 1,72,895 at 209 (+26,325), 1,86,540 at 191 (+26,596).
+- **How the wording switches by itself:** `lib/neetPgQualifyingLive.ts` `getMarksInForce()` gives `{now, result, lowered}`; when
+  the year has a lowered row, `withLoweredCopy()` puts every `<field>_low` of the page's copy in place of its plain twin. The
+  five pages (reduction, qualifying marks, /neet-pg-cutoff, marks vs rank, Round 3 strategy) read it. `{l_*}` tokens = the marks
+  in force, `{o_*}` / the plain ones = the marks declared with the result. **A new cycle needs nothing undone**: with no lowered
+  row for the year the plain copy shows again.
+- **Which row wins:** the marks typed in Admin → Content → "NEET PG: lowered qualifying marks" are live within a minute and win over
+  the code's row only when their date is newer (2024 was lowered twice). A second cut in the 2026 cycle is typed there.
+- `components/reduction/RevisedMarks.tsx` is the before/after table; `EligibilityCheck` takes `before` and says who is newly in.
+- SQL: `neet_pg_2026_lowered_2026_12_31.sql` (admin fields, minutes after the notice) and
+  `neet_pg_2026_lowered_after_release_2026_12_31.sql` (hand-typed interim lines back to tokens, Round 3 row, alert bar).
+- **Next:** MCC's new Round 3 dates → `pg_schedule` block 199 (`aiq`, `resumed`).
+
 **The question as typed (2026-12-02).** At the end of November the page drew ~7,000 impressions a day, the biggest search
 "will neet pg 2026 cut off be reduced" (~1,800 a day at #8.7, 0.1% clicked) — answered only in the FAQ at the foot. While no
 notice is listed, the status heading asks it word for word (`status_title`; `status_title_out` "Has … been reduced?" once a
