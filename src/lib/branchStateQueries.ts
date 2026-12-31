@@ -37,6 +37,16 @@ export const BRANCH_STATE_COURSES = [
   "MS General Surgery",
   "MS Obstetrics & Gynaecology",
   "MS Orthopaedics",
+  // 2026-12-31: the first seven branches' 143 pages had 1,01,347 impressions and 2,155 clicks in 92 days at #5.4 — the
+  // demand the study of 12 Nov had not seen — and autocomplete asks the same of these ("md psychiatry seats in
+  // maharashtra / kerala / west bengal", "md pathology seats in gujarat", "ms ent seats in maharashtra").
+  "MD Psychiatry",
+  "MD Anaesthesiology",
+  "MD Tuberculosis & Respiratory Diseases",
+  "MD Emergency Medicine",
+  "MS Ophthalmology",
+  "MS ENT",
+  "MD Pathology",
 ];
 
 /** The words people type for the long official names (titles and headings only). */
@@ -48,6 +58,8 @@ export const SEARCH_NAME: Record<string, string> = {
   // "anaesthesia" 56.
   "MD Paediatrics": "MD Pediatrics",
   "MD Anaesthesiology": "MD Anesthesia",
+  // NMC's own name for the course, and the one typed ("md respiratory medicine seats in karnataka").
+  "MD Tuberculosis & Respiratory Diseases": "MD Respiratory Medicine",
 };
 
 export const MIN_STATE_COLLEGES = 5;
@@ -84,7 +96,7 @@ export const getBranchStateCombos = unstable_cache(
       stateSlug: String(x.state_slug),
       colleges: Number(x.colleges),
     })),
-  ["branch-state-combos-v1"],
+  ["branch-state-combos-v2"],
   { revalidate: DAY, tags: ["seat-data"] },
 );
 

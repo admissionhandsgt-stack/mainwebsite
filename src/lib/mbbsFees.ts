@@ -38,6 +38,8 @@ export interface MbbsFees {
   groups: Record<MbbsSeat, MbbsFeeGroup[]>;
   /** The NRI fee as each college's notice gives it, by slug: "₹25,00,000 /yr", "US$ 1,10,000 for the whole course". */
   nriOf: Record<string, string>;
+  /** A year's fee per kind of seat, by slug: the college's lowest official figure for it. */
+  of: Record<string, Partial<Record<MbbsSeat, number>>>;
 }
 
 const at = (sorted: number[], q: number) => {
@@ -100,6 +102,8 @@ async function load(): Promise<MbbsFees | null> {
       if (!one.has(k)) one.set(k, { state: r.state, own: r.own, seat: r.seat, fee: Number(r.fee_inr) });
     }
     const list = [...one.values()];
+    const of: MbbsFees["of"] = {};
+    for (const [k, x] of one) (of[k.slice(0, k.lastIndexOf("|"))] ??= {})[x.seat] = x.fee;
     const by = Object.fromEntries(OWNERS.map((o) => [o, {}])) as MbbsFees["by"];
     const all: MbbsFees["all"] = {};
     const groups = { state: [], management: [], nri: [] } as MbbsFees["groups"];
@@ -119,11 +123,11 @@ async function load(): Promise<MbbsFees | null> {
         .map(([label, xs]) => ({ label, colleges: xs.length, lo: Math.min(...xs), hi: Math.max(...xs), median: spread(xs).medianFee! }))
         .sort((a, b) => b.colleges - a.colleges || a.label.localeCompare(b.label));
     }
-    return { session: `${year}-${String((year + 1) % 100).padStart(2, "0")}`, by, all, groups, nriOf };
+    return { session: `${year}-${String((year + 1) % 100).padStart(2, "0")}`, by, all, groups, nriOf, of };
   } catch (error) {
     logError(error, { route: "mbbsFees" });
     return null;
   }
 }
 
-export const getMbbsFees = unstable_cache(load, ["mbbs-fees-v1"], { revalidate: 86400, tags: ["seat-data", "nmc"] });
+export const getMbbsFees = unstable_cache(load, ["mbbs-fees-v2"], { revalidate: 86400, tags: ["seat-data", "nmc"] });

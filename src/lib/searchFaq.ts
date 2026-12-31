@@ -98,7 +98,7 @@ async function sameAnswerOn(page: string, lead: string): Promise<boolean> {
 const lastPart = (p: string) => p.split("/").filter(Boolean).pop() ?? "";
 /** Pages about one branch, state or college: an answer about another one moves to its own page. NEET SS and MDS pages
  *  are their own courses: an MD answer there ("md radiology fees" on DM Neuro Radiology) moves too (2026-11-13 audit). */
-const SPECIFIC = /^\/(md-ms-india\/(branches|states|colleges|stipend|fees|bond)|mbbs-india\/colleges|counselling\/(neet-pg|mbbs)|medical-colleges|neet-ss|neet-mds)\//;
+const SPECIFIC = /^\/(md-ms-india\/(branches|states|colleges|stipend|fees|bond)|mbbs-india\/colleges|counselling\/(neet-pg|mbbs)|medical-colleges|top-medical-colleges|neet-ss|neet-mds)\//;
 /**
  * True when an answer shown on `page`, a hub, has a specific page of its own (a state's bond or stipend page, a branch,
  * a college). An authority answer stays on any page of the state it names ("haryana neet pg website" on Haryana's round

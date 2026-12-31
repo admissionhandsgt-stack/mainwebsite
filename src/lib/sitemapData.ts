@@ -16,6 +16,7 @@ import { db } from "@/db/client";
 import { sql } from "drizzle-orm";
 import { getThinDnbSlugs } from "@/lib/thinPages";
 import { getCityIndex, getCityPage } from "@/lib/cityQueries";
+import { getTopIndex, getTopUpdated, topPath, TOP_KIND_SLUGS } from "@/lib/topColleges";
 import { getOfficialBond } from "@/lib/officialBond";
 import { getOfficialStipend } from "@/lib/officialStipend";
 
@@ -485,6 +486,17 @@ async function buildSitemapGroups(): Promise<Record<SitemapGroup, SitemapEntry[]
     if (cities.length) out.hubs.push({ url: `${BASE}/medical-colleges`, lastModified: newest(dates) || undefined, changeFrequency: "monthly", priority: 0.6 });
   } catch (error) {
     console.error("[sitemap] cities could not be listed", error);
+  }
+  // Best / top colleges (2026-12-31): the hub, the types, each state and each branch; they change with NMC's register.
+  try {
+    const [ix, day] = await Promise.all([getTopIndex(), getTopUpdated()]);
+    const add = (group: "hubs" | "states" | "branches", path: string, priority: number) => out[group].push({ url: BASE + path, lastModified: day, changeFrequency: "monthly", priority });
+    add("hubs", topPath(), 0.9);
+    for (const s of TOP_KIND_SLUGS) add("hubs", topPath(s), 0.8);
+    for (const s of ix.states) add("states", topPath(seg(s.slug)), 0.8);
+    for (const b of ix.branches) add("branches", topPath(seg(b.slug)), 0.8);
+  } catch (error) {
+    console.error("[sitemap] top colleges could not be listed", error);
   }
 
   // One page per PG branch — "MD Radiology cutoff", "rank required for MD Dermatology".

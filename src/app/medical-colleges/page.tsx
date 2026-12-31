@@ -7,6 +7,7 @@ import StructuredData, { breadcrumb, webPage } from "@/components/seo/Structured
 import DataHero from "@/components/hero/DataHero";
 import SectionHead from "@/components/ui/SectionHead";
 import LeadCapture from "@/components/lead/LeadCapture";
+import TopCue from "@/components/top/TopCue";
 
 /**
  * Medical colleges by city — the index of the city pages (2026-11-11). Indexed cities only (5+ MD/MS colleges, 3+ with
@@ -76,6 +77,9 @@ export default async function CityHub() {
             </div>
           ))}
         </div>
+      </section>
+      <section className="container-custom pb-10">
+        <TopCue />
       </section>
       <LeadCapture level="pg" source="City index" title="Choosing between cities?" body="Tell us your rank and budget; a counsellor sets the colleges of each city against your quota and fee." />
     </main>

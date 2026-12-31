@@ -13,6 +13,7 @@ import SectionHead from "@/components/ui/SectionHead";
 import DataTools from "@/components/ui/DataTools";
 import { toolLabels } from "@/lib/dataToolLabels";
 import DataPageEnd from "@/components/lead/DataPageEnd";
+import TopCue from "@/components/top/TopCue";
 /**
  * "Deemed university PG fee structure", "NEET PG deemed cutoff". Per-college
  * fees are free on every college page, so listing them here gives nothing away;
@@ -205,6 +206,10 @@ export default async function DeemedPgPage() {
             </table>
           </div>
         </div>
+      </section>
+
+      <section className="container-custom pb-2">
+        <TopCue slug="deemed-universities" />
       </section>
 
       <DataPageEnd

@@ -1,5 +1,6 @@
 import React from 'react';
 import { fillLive, getLiveFigures } from '@/lib/liveFigures';
+import TopCue from "@/components/top/TopCue";
 export const revalidate = 0;
 import { Metadata } from 'next';
 import dynamic from 'next/dynamic';
@@ -197,6 +198,9 @@ export default async function PGMDMSPage() {
               node: (
                 <div id="colleges" className="scroll-mt-24">
                   <PGCollegesList />
+                  <div className="container-custom pb-10">
+                    <TopCue />
+                  </div>
                 </div>
               ),
             },

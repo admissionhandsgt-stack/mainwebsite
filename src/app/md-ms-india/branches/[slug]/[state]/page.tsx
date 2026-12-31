@@ -17,6 +17,12 @@ import DataHero from "@/components/hero/DataHero";
 import HeroFacts from "@/components/hero/HeroFacts";
 import SectionHead from "@/components/ui/SectionHead";
 import DataPageEnd from "@/components/lead/DataPageEnd";
+import TopTable from "@/components/top/TopTable";
+import TopCue from "@/components/top/TopCue";
+import { getTopBranchState } from "@/lib/topColleges";
+import { say } from "@/lib/topWords";
+import { nirfList } from "@/lib/nirf";
+import { faqLines } from "@/lib/hinglishFaq";
 
 /**
  * One PG branch in one state — "MD Radiology cutoff Rajasthan" (2026-10-26). What it states and what it
@@ -117,7 +123,14 @@ export default async function BranchStatePage(props: Props) {
     getBondByState(),
     scoreFor(r?.year),
   ]);
-  const quotaCopy = await pageCopy("page.pg_branch_state.body", tokens);
+  const [quotaCopy, rawBody, best] = await Promise.all([
+    pageCopy("page.pg_branch_state.body", tokens),
+    pageCopy("page.pg_branch_state.body"),
+    getTopBranchState(p.course, p.state).catch(() => null),
+  ]);
+  const listed = new Set((best?.all ?? []).map((c) => c.pg));
+  const unlisted = p.collegeList.filter((c) => !listed.has(c.slug));
+  const bestOf = (type: string) => say(best?.groups.find((g) => g.type === type)?.rows ?? [], 3, true);
   const seats = mcc?.courses.find((c) => c.course === p.course) ?? null;
   const stipend = stipends.states.find((s) => s.state === p.state) ?? null;
   const bond = bonds?.states.find((s) => s.state === p.state) ?? null;
@@ -177,6 +190,7 @@ export default async function BranchStatePage(props: Props) {
         .map((c) => c.name)
         .join(", ")}${p.collegeList.length > 12 ? ` and ${p.collegeList.length - 12} more` : ""}.`,
     },
+    ...faqLines(rawBody.best_faq, { name, state: p.state, nirf_year: nirfList().year, best_top: say(best?.all ?? [], 3, true), best_govt: bestOf("government"), best_private: bestOf("private"), best_deemed: bestOf("deemed") }),
   ];
 
   return (
@@ -381,9 +395,18 @@ export default async function BranchStatePage(props: Props) {
       )}
 
       <section className="container-custom py-10 md:py-14">
-        <SectionHead icon="college" title={body.colleges_title} intro={body.colleges_intro} />
-        <ul className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {p.collegeList.map((c) => (
+        <SectionHead icon="college" title={best ? body.best_title : body.colleges_title} intro={best ? body.best_intro : body.colleges_intro} />
+        {best?.groups.map((g) => (
+          <div key={g.type} className="mt-7">
+            <h3 className="font-heading text-[17px] font-bold text-foreground">
+              {OWN[g.type]} <span className="tnum font-normal text-muted-foreground">({n(g.colleges)})</span>
+            </h3>
+            <TopTable rows={g.rows} branch={name.replace(/^M[DS] /, "")} showState={false} caption={`${OWN[g.type]} colleges for ${name} in ${p.state}`} />
+          </div>
+        ))}
+        {best && unlisted.length > 0 && <p className="mt-7 text-[14.5px] text-muted-foreground">{body.best_more}</p>}
+        <ul className={`${best ? "mt-3" : "mt-5"} grid gap-2 sm:grid-cols-2 lg:grid-cols-3`}>
+          {(best ? unlisted : p.collegeList).map((c) => (
             <li key={c.slug}>
               <Link
                 href={`/md-ms-india/colleges/${c.slug}`}
@@ -395,6 +418,7 @@ export default async function BranchStatePage(props: Props) {
             </li>
           ))}
         </ul>
+        <TopCue slug={p.courseSlug} className="mt-6" />
       </section>
 
       <DataPageEnd

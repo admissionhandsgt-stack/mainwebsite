@@ -12,6 +12,7 @@ import DataPageCounsel from "@/components/lead/DataPageCounsel";
 import ExpertCompare from "@/components/lead/ExpertCompare";
 import TelegramJoin from "@/components/engage/TelegramJoin";
 import { hinglishFaqs } from "@/lib/hinglishFaq";
+import TopCue from "@/components/top/TopCue";
 
 /**
  * MD/MS vs DNB (2026-11-11): seats from MCC's matrix, the latest round's last rank per branch on each side (3+
@@ -324,6 +325,10 @@ export default async function MdVsDnb() {
       </div>
 
       <ExpertCompare placement="md_vs_dnb" />
+      <section className="container-custom pb-10">
+        <TopCue slug="dnb-hospitals" />
+      </section>
+
       <TelegramJoin placement="md_vs_dnb" />
     </main>
   );

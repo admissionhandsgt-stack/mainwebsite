@@ -432,3 +432,33 @@ clicks stay low even at a good position; a higher place is worth less here than 
   say "not out yet" with that line and answer result / date / choice filling / why. `hold` stays set, because it keeps the old
   dates out of the search answers. When MCC posts new dates, fill them in and empty `hold*`, `resumed*` and `revision*`.
   Never put a day ("10 Dec") in `aiq` while no date is known: `roundSchedule()` reads the last date there as the result day.
+
+
+## Top / best medical colleges — `/top-medical-colleges` and the pages under it (2026-12-31)
+
+Owner: "we dont have top colleges or like keyword data to search for … best radiology college in UP, Maharashtra etc …
+private, government, deemed etc for all the branches". Autocomplete (3,179 suggestions read) is full of "best / top
+medical colleges in <state>" and "best colleges for MD radiology in India"; Search Console had almost no impression of
+ours for them.
+
+| Page | What it answers |
+|---|---|
+| `/top-medical-colleges` | NIRF's 50, then the leaders by type, by branch, by state |
+| `/top-medical-colleges/government`, `/private`, `/deemed-universities`, `/dnb-hospitals` | one type, all India (private and deemed with the ten lowest fees) |
+| `/top-medical-colleges/<branch>` (22) | best colleges for the branch: government, private, deemed, and per state |
+| `/top-medical-colleges/<state>` (23) | best colleges in the state by type, and for each branch |
+| `/md-ms-india/branches/<branch>/<state>` (widened to 14 branches, ~272 pages) | "best radiology college in UP": the typed tables were **added here**, not on a new URL — these pages already rank (143 of them: 1,01,347 impressions, 2,155 clicks in 92 days, position 5.4; titles kept) |
+
+- **The order is printed on every page:** NIRF 2025 rank first (the year is printed; the 2026 list was not out on
+  31 Dec), then NMC's approved seats, then how long the college has had them. **Never by closing rank** — ordering by a
+  cut publishes the cuts. Do not add a "best cut" column or a score of our own.
+- **Counts:** NMC for colleges, MCC for DNB. "902 colleges" here = colleges with MBBS or MD/MS seats; the 911 elsewhere
+  includes DM/MCh-only institutes. A stipend or fee marked \* is a listing's figure, not an official one.
+- **A state or branch with too little data has no page** (404), so nothing thin is published; its colleges are still named
+  on the wider page. Before adding a family member check the same floor in `lib/topColleges.ts`.
+- **Code:** `lib/topColleges.ts` (data, cache key `top-colleges-base-v3`; `NAMED` = the name people know a college by),
+  `lib/topWords.ts`, `lib/topEnd.ts`, `components/top/*`. Copy: Admin → Content, groups `page.top*` and
+  `page.pg_branch_state.body` (`best_*`). `TopCue` is the link card other pages carry.
+- `siteStateSlug` exists because NMC says Puducherry and the site's older pages say `pondicherry`.
+- Judge it on Search Console from about 20 Jan 2027: impressions for "best / top … colleges", and whether the branch ×
+  state pages kept their positions.

@@ -18,6 +18,7 @@ import HeroBars from "@/components/hero/HeroBars";
 import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
 
 import SectionHead from "@/components/ui/SectionHead";
+import TopCue from "@/components/top/TopCue";
 import ExpertPlaybook from "@/components/lead/ExpertPlaybook";
 import DataTools from "@/components/ui/DataTools";
 import { toolLabels } from "@/lib/dataToolLabels";
@@ -402,6 +403,7 @@ export default async function MBBSStatePage(props: Props) {
             </div>
             </>
           )}
+          <TopCue slug={p.state.slug} className="mt-6" />
         </div>
       </section>
 

@@ -15,6 +15,7 @@ import { toolLabels } from "@/lib/dataToolLabels";
 import { branchAliases, branchKind } from "@/lib/branchKinds";
 import { getLatestLiveRound, roundPath } from "@/lib/mccResults";
 import { getScoreTables, type ScoreTable } from "@/lib/scoreRank";
+import TopCue from "@/components/top/TopCue";
 
 export const revalidate = 86400;
 
@@ -280,6 +281,10 @@ export default async function BranchesPage() {
           open a branch to pick your own category, and to see each seat&rsquo;s quota and fee
           beside its rank.
         </p>
+      </div>
+
+      <div className="container-custom pb-10">
+        <TopCue />
       </div>
 
       <BranchStateIndex className="pb-10 md:pb-14" />

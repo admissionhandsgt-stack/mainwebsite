@@ -26,6 +26,7 @@ import BranchSeatsByState from "@/components/seats/BranchSeatsByState";
 import ExpertPlaybook from "@/components/lead/ExpertPlaybook";
 import { CLINICAL, getLowRankClinical } from "@/lib/lowRankClinical";
 import { hinglishFaqs } from "@/lib/hinglishFaq";
+import TopCue from "@/components/top/TopCue";
 
 /**
  * Rendered per request, deliberately.
@@ -445,6 +446,8 @@ export default async function BranchPage(
             </ul>
           </section>
         )}
+
+        <TopCue slug={b.slug} className="mt-7" />
 
         {/* --------------------------- categories --------------------------- */}
         {b.categories.length > 1 && (

@@ -2071,6 +2071,322 @@ export const PAGE_COPY = {
       },
     },
   },
+  // "Best / top medical colleges" (2026-12-31): /top-medical-colleges and the pages under it. The order is NIRF's rank,
+  // then NMC's seats (lib/topColleges.ts) — never our opinion and never a closing rank.
+  "page.top": {
+    group: "Pages: top colleges — shared words",
+    fields: {
+      source: {
+        label: "Source line — {nirf_year}",
+        long: true,
+        value:
+          "Rank: NIRF {nirf_year}, Medical category, Ministry of Education. Seats and the year teaching began: NMC's college and course register. Fees: the state's or the college's own 2026-27 figures; a figure marked * is as listed for the counselling.",
+      },
+      cta: { label: "Hero button", value: "Check your chance by rank" },
+      card_title: { label: "Hero card — heading — {nirf_year}", value: "Highest on NIRF {nirf_year}" },
+      card_title_seats: { label: "Hero card — heading where no college is on NIRF's list", value: "Largest by MD/MS seats" },
+      leaders_title: { label: "Best by one measure — heading", value: "Best by what matters to you" },
+      leaders_intro: {
+        label: "Best by one measure — line",
+        long: true,
+        value: "The lowest fee, the highest stipend, the most seats and the longest teaching record are often at four different colleges. The figures are the ones a college or its state has published, except those marked *, which are as listed for the counselling.",
+      },
+      lead_merit: { label: "Card — lowest state-quota fee", value: "Lowest fee, state quota in a private college" },
+      lead_paid: { label: "Card — lowest management fee", value: "Lowest fee, management or deemed seat" },
+      lead_mgmt: { label: "Card — lowest management fee, private colleges only", value: "Lowest fee, management seat" },
+      lead_deemed: { label: "Card — lowest fee, deemed universities only", value: "Lowest fee, paid seat" },
+      lead_stipend: { label: "Card — highest stipend", value: "Highest PG stipend, a month in year 1" },
+      lead_seats: { label: "Card — most seats", value: "Most seats" },
+      lead_ss: { label: "Card — most DM/MCh seats", value: "Most DM and MCh seats, for the step after MD/MS" },
+      lead_oldest: { label: "Card — oldest", value: "Teaching the longest" },
+      band_title: { label: "Counsellor band — heading — {name}", value: "Which of these can your rank reach?" },
+      band_body: {
+        label: "Counsellor band — line",
+        long: true,
+        value: "Send your rank and category. A counsellor marks the colleges on this list that are in your range, by quota and round, with the fee, bond and stipend of each.",
+      },
+      fee_note: { label: "Under a fee card — {count}", value: "Tuition a year, 2026-27. Read from the {count} colleges with an official figure." },
+      how_title: { label: "How the list is ordered — heading", value: "How these lists are ordered" },
+      how: {
+        label: "How the list is ordered — one 'Heading | text' per line — {nirf_year}, {nirf_count}",
+        long: true,
+        value:
+          "NIRF's rank comes first | NIRF is the Ministry of Education's own ranking. Its {nirf_year} Medical list names {nirf_count} institutions, judged on teaching, research, results, outreach and perception. It ranks the whole institution, not one branch.\n" +
+          "Then NMC's approved seats | Most good colleges are not among NIRF's {nirf_count}. They follow in the order of the seats NMC has approved. NMC approves seats against faculty, beds and patient load, so more seats means a larger department. It is not a mark for teaching.\n" +
+          "Nothing else moves a college | No fee, no advertisement and no opinion of ours changes the order. The rank a college closes at is a measure of demand, so it is not used.",
+      },
+      choose_title: { label: "How to choose — heading", value: "What to check before you call one the best" },
+      choose: {
+        label: "How to choose — one 'Heading | text' per line",
+        long: true,
+        value:
+          "What your rank can reach | A list of top colleges helps only inside your range. Check it by rank, category and quota first.\n" +
+          "The full cost | Tuition for every year, hostel, deposit and exam fees, on the exact seat you are offered.\n" +
+          "Stipend and bond | What residents are paid today, and the service years and penalty in the papers you will sign.\n" +
+          "The work | Ask two current residents about case load, night duties and how much they do with their own hands.\n" +
+          "NMC's approval | The branch, the seats and the year should appear on NMC's list for the session you are joining.",
+      },
+      fee_words: {
+        label: "Under the tables — what the fee and the marks mean",
+        long: true,
+        value:
+          "Fees are tuition for one year. “State” is a seat the state's counselling allots, “Mgmt” a management seat and “Paid” a deemed university's. * As listed for the 2026 counselling: confirm it with the college before you pay.",
+      },
+      ini_line: {
+        label: "Under a list — institutes outside NMC's register",
+        long: true,
+        value: "AIIMS, PGIMER, JIPMER and NIMHANS fill their MD/MS seats through INI-CET, a separate exam, so they are not in the tables.",
+      },
+      faq_title: { label: "FAQ — heading", value: "Questions people ask" },
+      cue_hub: { label: "Link from other pages — India", value: "Top medical colleges in India: government, private and deemed" },
+      cue_branch: { label: "Link from other pages — a branch — {branch}", value: "Best {branch} colleges in India: government, private and deemed" },
+      cue_state: { label: "Link from other pages — a state — {state}", value: "Top medical colleges in {state}: government, private and deemed" },
+      cue_government: { label: "Link from other pages — government", value: "Top government medical colleges in India, by NIRF rank and seats" },
+      cue_private: { label: "Link from other pages — private", value: "Top private medical colleges in India, with the lowest fees" },
+      cue_deemed: { label: "Link from other pages — deemed", value: "Top deemed medical universities in India, with the lowest fees" },
+      cue_dnb: { label: "Link from other pages — DNB", value: "Top DNB hospitals in India, by seats and state" },
+    },
+  },
+  "page.top_hub": {
+    group: "Page: top medical colleges in India",
+    fields: {
+      eyebrow: { label: "Eyebrow — {colleges}", value: "{colleges} colleges on NMC's register" },
+      title: { label: "Title", value: "Top medical colleges in India:" },
+      accent: { label: "Accent words after the title", value: "government, private and deemed" },
+      answer: {
+        label: "Line under the title — {nirf_top}, {nirf_year}, {colleges}, {govt}, {private}, {deemed}",
+        long: true,
+        value:
+          "{nirf_top} lead NIRF's {nirf_year} Medical list, the Ministry of Education's ranking. India has {colleges} colleges with MBBS or MD/MS seats on NMC's register: {govt} government, {private} private and {deemed} deemed. Below, the leading colleges of each kind, then by branch and by state.",
+      },
+      nirf_title: { label: "NIRF table — heading — {nirf_year}, {nirf_count}", value: "Top {nirf_count} medical colleges in India: NIRF's {nirf_year} list" },
+      nirf_intro: {
+        label: "NIRF table — line",
+        long: true,
+        value: "NIRF's own order and score, with the MBBS and MD/MS seats on NMC's register. A dash means the institute is outside that register: AIIMS, PGIMER, JIPMER and NIMHANS set their own seats.",
+      },
+      govt_title: { label: "Government — heading", value: "Top government medical colleges in India" },
+      private_title: { label: "Private — heading", value: "Top private medical colleges in India" },
+      deemed_title: { label: "Deemed — heading", value: "Top deemed medical universities in India" },
+      types_intro: { label: "Type tables — line", long: true, value: "NIRF's rank first, then MD/MS seats. The fee is MBBS tuition for one year." },
+      branches_title: { label: "Branches — heading", value: "Best colleges for each MD/MS branch" },
+      branches_intro: { label: "Branches — line", long: true, value: "The first two of each kind for the branch, with their seats in it. Open a branch for the full lists, fees and stipends." },
+      states_title: { label: "States — heading", value: "Top medical colleges, state by state" },
+      states_intro: { label: "States — line", long: true, value: "The first two of each kind in the state, with their MD/MS seats." },
+      faq: {
+        label: "FAQ — one 'Question | Answer' per line — {nirf_top}, {nirf_year}, {govt_top}, {private_top}, {deemed_top}, {colleges}, {govt}, {private}, {deemed}, {mbbs_seats}, {low_merit}, {low_merit_at}, {low_paid}, {low_paid_at}",
+        long: true,
+        value:
+          "Which is the No. 1 medical college in India? | {nirf_first} is ranked first in NIRF's {nirf_year} Medical list, the Ministry of Education's ranking. The first five are {nirf_five}.\n" +
+          "Which are the top government medical colleges in India? | After AIIMS, PGIMER and JIPMER, the highest-ranked government colleges that fill MD/MS through NEET PG are {govt_top}.\n" +
+          "Which is the best private medical college in India? | {private_top} are the highest-ranked private colleges on NIRF's {nirf_year} list. Among deemed universities they are {deemed_top}.\n" +
+          "How many medical colleges are there in India? | NMC's register has {colleges} colleges with MBBS or MD/MS seats: {govt} government, {private} private and {deemed} deemed, with {mbbs_seats} MBBS seats between them. AIIMS and JIPMER are counted separately.\n" +
+          "Which private medical college has the lowest MBBS fee? | Of the figures states have published for 2026-27, the lowest state-quota tuition in a private college is {low_merit} a year at {low_merit_at}. On management and deemed seats the lowest is {low_paid} a year at {low_paid_at}.\n" +
+          "India ka sabse accha medical college kaunsa hai? | NIRF {nirf_year} ki Medical list mein {nirf_first} pehle number par hai. NEET PG wale government colleges mein {govt_top} sabse upar hain, aur private mein {private_top}. Aapki rank par kaunsa mil sakta hai, ye predictor mein rank daal kar dekhiye.",
+      },
+    },
+  },
+  "page.top_branch": {
+    group: "Page: best colleges for a branch",
+    fields: {
+      eyebrow: { label: "Eyebrow — {branch}, {colleges}", value: "{colleges} colleges teach it" },
+      title: { label: "Title — {branch}", value: "Best {branch} colleges in India:" },
+      accent: { label: "Accent words after the title", value: "government, private and deemed" },
+      answer: {
+        label: "Line under the title — {branch}, {nirf_top}, {nirf_year}, {colleges}, {seats}, {govt}, {private}, {deemed}",
+        long: true,
+        value:
+          "Of the {colleges} colleges with {branch} seats, {nirf_top} stand highest on NIRF's {nirf_year} Medical list. {govt} are government, {private} private and {deemed} deemed, with {seats} seats between them.",
+      },
+      govt_title: { label: "Government — heading — {branch}", value: "Best government colleges for {branch}" },
+      govt_intro: { label: "Government — line — {branch}, {govt_large}", long: true, value: "NIRF-ranked colleges first, then the largest {branch} departments. The most seats in a government college: {govt_large}." },
+      private_title: { label: "Private — heading — {branch}", value: "Best private colleges for {branch}" },
+      private_intro: {
+        label: "Private — line — {branch}",
+        long: true,
+        value: "“State” is the fee on a seat the state's counselling allots; “Mgmt” is the management seat. Both are tuition for one year.",
+      },
+      deemed_title: { label: "Deemed — heading — {branch}", value: "Best deemed universities for {branch}" },
+      deemed_intro: { label: "Deemed — line — {branch}", long: true, value: "MCC fills their seats on an All India Rank; a few also give seats to their state's counselling. “Paid” is the seat MCC allots. Tuition for one year." },
+      places_title: { label: "State by state — heading — {branch}", value: "Best {branch} colleges, state by state" },
+      places_intro: { label: "State by state — line — {branch}", long: true, value: "The leading colleges of each kind in the state, with their {branch} seats in brackets." },
+      place_heading: { label: "One state's heading — {branch}, {state}", value: "{branch} in {state}" },
+      place_more: { label: "One state's link — {branch}, {state}", value: "Cut off, seats and fees in {state}" },
+      more: { label: "Under a table — {branch}, {shown}, {total}", value: "{shown} of {total} shown." },
+      more_link: { label: "Under a table — the link — {branch}", value: "{branch} cut off, fees and every college" },
+      faq: {
+        label: "FAQ — one 'Question | Answer' per line — {branch}, {nirf_top}, {nirf_year}, {govt_top}, {private_top}, {deemed_top}, {colleges}, {seats}, {govt}, {private}, {deemed}, {largest}, {largest_at}, {low_merit}, {low_merit_at}, {low_paid}, {low_paid_at}, {stipend}, {stipend_at}",
+        long: true,
+        value:
+          "Which is the best college for {branch} in India? | Of the colleges that fill {branch} through NEET PG, {nirf_top} are the highest on NIRF's {nirf_year} Medical list. AIIMS, PGIMER and JIPMER are on that list too, and admit through INI-CET, a separate exam. NIRF ranks whole institutions, so compare the department too: its seats, case load and stipend.\n" +
+          "Which is the best government college for {branch}? | {govt_top} come first, by NIRF's rank and then by NMC's seats. {govt} government colleges teach {branch}.\n" +
+          "Which is the best private college for {branch}? | {private_top} come first among private colleges, by NIRF's rank and then by NMC's seats. Among deemed universities they are {deemed_top}.\n" +
+          "Which private college has the lowest {branch} fee? | Of the official 2026-27 figures, the lowest state-quota tuition in a private college is {low_merit} a year at {low_merit_at}. On management and deemed paid seats the lowest is {low_paid} a year at {low_paid_at}.\n" +
+          "Which college has the most {branch} seats? | {largest_at}, with {largest} seats on NMC's register. India has {seats} {branch} seats in {colleges} colleges.\n" +
+          "{branch} ke liye India ka best college kaunsa hai? | NEET PG se milne wale colleges mein {nirf_top} NIRF {nirf_year} ki list mein sabse upar hain. Private mein {private_top} aate hain. College chunne se pehle seats, stipend, fees aur bond zaroor dekhiye.",
+      },
+      faq_state: {
+        label: "FAQ for the largest states — one 'Question | Answer' — {branch}, {state}, {state_colleges}, {state_seats}, {state_top}",
+        long: true,
+        value:
+          "Which is the best {branch} college in {state}? | {state_top} come first in {state}, by NIRF's rank and then by {branch} seats. The state has {state_colleges} colleges teaching {branch}, with {state_seats} seats.",
+      },
+      others_title: { label: "Other branches — heading", value: "Best colleges for other branches" },
+    },
+  },
+  "page.top_state": {
+    group: "Page: top medical colleges in a state",
+    fields: {
+      eyebrow: { label: "Eyebrow — {state}, {colleges}", value: "{state} · {colleges} medical colleges" },
+      title: { label: "Title — {state}", value: "Top medical colleges in {state}:" },
+      accent: { label: "Accent words after the title", value: "government, private and deemed" },
+      answer: {
+        label: "Line under the title — {state}, {nirf_top}, {nirf_year}, {colleges}, {split}, {mbbs_seats}, {mdms_seats}",
+        long: true,
+        value: "{nirf_top} stand highest in {state} on NIRF's {nirf_year} Medical list. The state has {colleges} medical colleges on NMC's register ({split}), with {mbbs_seats} MBBS and {mdms_seats} MD/MS seats.",
+      },
+      answer_unranked: {
+        label: "The same line where no college is on NIRF's list — {state}, {largest_at}, {largest}, {colleges}, {split}, {mbbs_seats}, {mdms_seats}, {nirf_count}",
+        long: true,
+        value: "{state} has {colleges} medical colleges on NMC's register ({split}), with {mbbs_seats} MBBS and {mdms_seats} MD/MS seats. None is among the {nirf_count} on NIRF's {nirf_year} Medical list. The largest for MD/MS is {largest_at}, with {largest} seats.",
+      },
+      govt_title: { label: "Government — heading — {state}", value: "Best government medical colleges in {state}" },
+      govt_intro: { label: "Government — line — {state}", long: true, value: "NIRF-ranked colleges first, then by MD/MS seats. The fee is MBBS tuition for one year on a state-quota seat." },
+      private_title: { label: "Private — heading — {state}", value: "Best private medical colleges in {state}" },
+      private_intro: { label: "Private — line — {state}", long: true, value: "MBBS tuition for one year: “State” on a seat the state's counselling allots at its fixed fee, “Mgmt” on a management seat." },
+      deemed_title: { label: "Deemed — heading — {state}", value: "Deemed medical universities in {state}" },
+      deemed_intro: { label: "Deemed — line — {state}", long: true, value: "MCC fills their seats on an All India Rank; a few also give seats to the state's counselling. The fee is MBBS tuition for one year." },
+      ini: { label: "Under the government table — {ini}", long: true, value: "{ini} also teach here, outside NMC's register. Their MBBS seats are filled by MCC and their MD/MS seats through INI-CET." },
+      branches_title: { label: "Branches — heading — {state}", value: "Best colleges in {state} for each MD/MS branch" },
+      branches_intro: { label: "Branches — line — {state}", long: true, value: "The leading colleges of each kind in {state}, with their seats in the branch in brackets." },
+      place_heading: { label: "One branch's heading — {branch}, {state}", value: "{branch} in {state}" },
+      place_more: { label: "One branch's link — {branch}, {state}", value: "{branch} cut off and fees in {state}" },
+      more: { label: "Under a table — {shown}, {total}", value: "{shown} of {total} shown." },
+      more_link: { label: "Under a table — the link — {state}", value: "Every MBBS college in {state}, with fees" },
+      more_link_pg: { label: "Under a table — the second link — {state}", value: "MD/MS cut off and seats in {state}" },
+      faq: {
+        label: "FAQ — one 'Question | Answer' per line — {state}, {nirf_first}, {nirf_top}, {nirf_year}, {govt_top}, {private_top}, {deemed_top}, {colleges}, {govt}, {private}, {deemed}, {split}, {mbbs_seats}, {mdms_seats}, {largest}, {largest_at}, {low_merit}, {low_merit_at}, {low_paid}, {low_paid_at}, {oldest}, {oldest_at}",
+        long: true,
+        value:
+          "Which is the No. 1 medical college in {state}? | {nirf_first} is the highest-ranked in {state} on NIRF's {nirf_year} Medical list.\n" +
+          "Which are the best government medical colleges in {state}? | {govt_top}, by NIRF's rank and then by MD/MS seats on NMC's register. {state} has {govt} government colleges in all.\n" +
+          "Which is the best private medical college in {state}? | {private_top} come first among private colleges, by NIRF's rank and then by MD/MS seats. {state} has {private} of them.\n" +
+          "Which deemed medical universities are in {state}? | {deemed_top}. MCC fills their seats on an All India Rank, so students of any state can apply.\n" +
+          "Which private medical college in {state} has the lowest MBBS fee? | On a state-quota seat the lowest tuition is {low_merit} a year at {low_merit_at}, from the official 2026-27 figures. Hostel and other charges are extra.\n" +
+          "What is the lowest management-quota MBBS fee in {state}? | {low_paid} a year at {low_paid_at}, among the official 2026-27 figures we hold. Hostel and other charges are extra.\n" +
+          "How many medical colleges are there in {state}? | {colleges} on NMC's register: {split}. They have {mbbs_seats} MBBS and {mdms_seats} MD/MS seats.\n" +
+          "{state} ka sabse accha medical college kaunsa hai? | Government mein {govt_top} aur private mein {private_top} sabse upar aate hain: pehle NIRF ki rank, phir NMC ki MD/MS seats ke hisab se. Apni rank par kaunsa mil sakta hai, ye predictor mein dekhiye.",
+      },
+      others_title: { label: "Other states — heading", value: "Top medical colleges in other states" },
+    },
+  },
+  "page.top_type": {
+    group: "Page: top government / private / deemed colleges in India",
+    fields: {
+      eyebrow: { label: "Eyebrow — {type_name}, {colleges}", value: "{colleges} colleges, all of India" },
+      title_government: { label: "Title — government", value: "Top government medical colleges in India:" },
+      title_private: { label: "Title — private", value: "Top private medical colleges in India:" },
+      title_deemed: { label: "Title — deemed", value: "Top deemed medical universities in India:" },
+      accent_government: { label: "Accent — government", value: "by NIRF rank and seats" },
+      accent_private: { label: "Accent — private", value: "rank, seats and lowest fees" },
+      accent_deemed: { label: "Accent — deemed", value: "rank, seats and lowest fees" },
+      answer_government: {
+        label: "Line under the title — government — {ini_top}, {nirf_top}, {nirf_year}, {colleges}, {mbbs_seats}, {mdms_seats}",
+        long: true,
+        value: "{ini_top} are the highest government institutes on NIRF's {nirf_year} Medical list. Among colleges that fill MD/MS through NEET PG, {nirf_top} stand highest. India has {colleges} government colleges on NMC's register, with {mbbs_seats} MBBS and {mdms_seats} MD/MS seats.",
+      },
+      answer_private: {
+        label: "Line under the title — private",
+        long: true,
+        value: "{nirf_top} are the highest-ranked private colleges on NIRF's {nirf_year} Medical list. India has {colleges} private colleges on NMC's register, with {mbbs_seats} MBBS and {mdms_seats} MD/MS seats. Deemed universities have a page of their own.",
+      },
+      answer_deemed: {
+        label: "Line under the title — deemed",
+        long: true,
+        value: "{nirf_top} are the highest-ranked deemed universities on NIRF's {nirf_year} Medical list. India has {colleges} deemed medical colleges, with {mbbs_seats} MBBS and {mdms_seats} MD/MS seats. MCC fills them on an All India Rank, so a student of any state can apply.",
+      },
+      table_title_government: { label: "Table heading — government — {shown}", value: "The {shown} leading government medical colleges" },
+      table_title_private: { label: "Table heading — private — {shown}", value: "The {shown} leading private medical colleges" },
+      table_title_deemed: { label: "Table heading — deemed — {shown}", value: "The {shown} leading deemed medical universities" },
+      table_intro: { label: "Table — line", long: true, value: "NIRF's rank first, then MD/MS seats. The fee is MBBS tuition for one year, from official 2026-27 figures where the state or the college has published one." },
+      low_title_private: { label: "Low fees — heading — private", value: "Private medical colleges with the lowest fees" },
+      low_title_deemed: { label: "Low fees — heading — deemed", value: "Deemed universities with the lowest fees" },
+      places_title: { label: "State by state — heading", value: "State by state" },
+      places_intro: { label: "State by state — line", long: true, value: "The first five in each state, with their MD/MS seats in brackets." },
+      place_more: { label: "One state's link — {state}", value: "Top medical colleges in {state}" },
+      faq_government: {
+        label: "FAQ — government — one 'Question | Answer' per line — {nirf_top}, {nirf_year}, {colleges}, {mbbs_seats}, {mdms_seats}, {largest}, {largest_at}",
+        long: true,
+        value:
+          "Which is the best government medical college in India? | On NIRF's {nirf_year} Medical list, {ini_top} are the highest government institutes. Among government colleges that fill MD/MS through NEET PG, {nirf_top} stand highest.\n" +
+          "How many government medical colleges are there in India? | {colleges} on NMC's register, with {mbbs_seats} MBBS and {mdms_seats} MD/MS seats. AIIMS and JIPMER are counted separately.\n" +
+          "Which government college has the most MD/MS seats? | {largest_at}, with {largest} MD/MS seats.\n" +
+          "Can a student from another state get a government medical college? | Yes, through the All India Quota: 15% of MBBS and 50% of MD/MS seats in state government colleges are filled by MCC on an All India Rank. The rest follow the state's own domicile rules.\n" +
+          "Sabse accha government medical college kaunsa hai? | NIRF {nirf_year} ki list mein {ini_top} sabse upar hain. NEET PG wale government colleges mein {nirf_top} aage hain.",
+      },
+      faq_private: {
+        label: "FAQ — private — one 'Question | Answer' per line — also {low_merit}, {low_merit_at}, {low_paid}, {low_paid_at}",
+        long: true,
+        value:
+          "Which is the best private medical college in India? | {nirf_top} are the highest-ranked private colleges on NIRF's {nirf_year} Medical list. Deemed universities such as Amrita and Kasturba Medical College, Manipal are ranked too and are listed separately.\n" +
+          "Which private medical college has the lowest MBBS fee? | On a state-quota seat, the lowest official 2026-27 tuition is {low_merit} a year at {low_merit_at}. On a management seat it is {low_paid} a year at {low_paid_at}.\n" +
+          "How many private medical colleges are there in India? | {colleges} on NMC's register, with {mbbs_seats} MBBS and {mdms_seats} MD/MS seats. Deemed universities are not in this count.\n" +
+          "Does a private medical college need a NEET rank? | Yes. Every MBBS and MD/MS seat, management and NRI quota included, is filled through counselling and needs a NEET qualification.\n" +
+          "Kam fees wale private medical colleges kaunse hain? | State quota seat par sabse kam official fees {low_merit} saal ki hai, {low_merit_at} mein. Management seat par {low_paid}, {low_paid_at} mein. Hostel aur baaki charges alag hote hain.",
+      },
+      faq_deemed: {
+        label: "FAQ — deemed — one 'Question | Answer' per line — also {low_paid}, {low_paid_at}",
+        long: true,
+        value:
+          "Which is the best deemed medical university in India? | {nirf_top} are the highest-ranked on NIRF's {nirf_year} Medical list.\n" +
+          "Which deemed university has the lowest MBBS fee? | {low_paid} a year at {low_paid_at}, among the official 2026-27 figures we hold. Hostel, deposit and other charges are extra.\n" +
+          "How many deemed medical colleges are there in India? | {colleges}, with {mbbs_seats} MBBS and {mdms_seats} MD/MS seats.\n" +
+          "Do deemed universities have a state quota? | Most have none: MCC fills their seats on an All India Rank, so a student from any state can apply. A few also give seats to their own state's counselling. Up to 15% are NRI seats.\n" +
+          "Sabse sasti deemed medical university kaunsi hai? | Official 2026-27 figures mein sabse kam MBBS fees {low_paid} saal ki hai, {low_paid_at} mein. Hostel aur baaki charges alag hote hain.",
+      },
+      others_title: { label: "More lists — heading", value: "More lists" },
+    },
+  },
+  "page.top_dnb": {
+    group: "Page: top DNB hospitals in India",
+    fields: {
+      eyebrow: { label: "Eyebrow — {year}", value: "MCC's DNB seats · {year}" },
+      title: { label: "Title", value: "Top DNB hospitals in India:" },
+      accent: { label: "Accent words after the title", value: "by seats, branches and state" },
+      answer: {
+        label: "Line under the title — {hospitals}, {seats}, {year}, {top}",
+        long: true,
+        value: "{hospitals} hospitals offer {seats} DNB seats in MCC's NEET PG {year} counselling. The largest DNB programmes are at {top}. Listed by seats, since NBEMS does not rank its hospitals.",
+      },
+      source: { label: "Source line — {year}", long: true, value: "MCC's NEET PG {year} seat matrix for DNB. A hospital's seats are its broad-speciality DNB seats in all branches together." },
+      card_title: { label: "Hero card — heading", value: "Most DNB seats" },
+      table_title: { label: "Table — heading — {shown}", value: "The {shown} hospitals with the most DNB seats" },
+      table_intro: { label: "Table — line", long: true, value: "More seats in more branches usually means a larger teaching hospital. It is not a mark for training: ask current residents about theatre time, thesis support and the pass rate." },
+      states_title: { label: "State by state — heading", value: "DNB hospitals, state by state" },
+      states_intro: { label: "State by state — line", long: true, value: "The leading hospitals of each state by DNB seats, with the seats in brackets." },
+      choose_title: { label: "How to choose — heading", value: "What to check in a DNB hospital" },
+      choose: {
+        label: "How to choose — one 'Heading | text' per line",
+        long: true,
+        value:
+          "Pass rate | Ask for the department's final theory and practical results of the last three batches, in writing.\n" +
+          "Case load and hands-on work | A busy ward helps only if residents examine, operate and take decisions.\n" +
+          "Stipend | It differs from hospital to hospital. Ask what this year's batch is paid each month, and on what date.\n" +
+          "Other branches in the building | Radiology, pathology, ICU and anaesthesia on site make a stronger programme.\n" +
+          "Accreditation | Check that the hospital's NBEMS accreditation in your branch covers the session you are joining.",
+      },
+      faq: {
+        label: "FAQ — one 'Question | Answer' per line — {hospitals}, {seats}, {year}, {top}, {first}, {first_seats}, {first_branches}",
+        long: true,
+        value:
+          "Which is the best hospital for DNB in India? | NBEMS does not rank DNB hospitals. By size, {top} have the most DNB seats in MCC's {year} matrix. Compare pass rate, case load and stipend in your own branch before you choose.\n" +
+          "How many DNB hospitals are there in India? | {hospitals} hospitals with {seats} DNB seats are in MCC's NEET PG {year} seat matrix.\n" +
+          "Which hospital has the most DNB seats? | {first}, with {first_seats} seats in {first_branches} branches.\n" +
+          "Is DNB equal to MD or MS? | It is a recognised postgraduate qualification awarded by NBEMS, and DNB doctors practise as specialists. For medical college faculty posts, NMC sets conditions; check its current teacher-eligibility rules if you aim to teach.\n" +
+          "DNB ke liye best hospital kaise chunein? | Pehle apni branch ki pass rate, case load aur stipend poochhiye. Seats ke hisab se sabse bade hospitals {top} hain, par badi list ka matlab behtar training nahi hota.",
+      },
+    },
+  },
   // Medical colleges by city (2026-11-11): one page per city, every figure from the city's own colleges.
   "page.city": {
     group: "Page: medical colleges in a city",
@@ -2877,6 +3193,23 @@ export const PAGE_COPY = {
       },
       colleges_title: { label: "Colleges heading — {branch}, {state}", value: "Colleges in {state} offering {branch}" },
       colleges_intro: { label: "Colleges line", value: "Each college's own page has its seats, fee and cutoff band.", long: true },
+      // 2026-12-31: "best radiology college in UP" — the state's colleges by type, NIRF's rank first, then NMC's seats.
+      best_title: { label: "Best colleges heading — {name}, {state}", value: "Best {name} colleges in {state}" },
+      best_intro: {
+        label: "Best colleges line — {name}",
+        value:
+          "Government, private and deemed, each in the order of NIRF's rank and then of NMC's {name} seats. More seats means a larger department; it is not a mark for teaching. The fee is tuition for one year, and * marks a figure as listed for the counselling.",
+        long: true,
+      },
+      best_more: { label: "Colleges with no NMC seat listed in the branch — {name}", value: "Also offered in counselling at:" },
+      best_faq: {
+        label: "Best college questions — one 'Question | Answer' per line — {name}, {state}, {nirf_year}, {best_top}, {best_govt}, {best_private}, {best_deemed}",
+        value:
+          "Which is the best {name} college in {state}? | By NIRF's {nirf_year} rank and then by NMC's {name} seats, {best_top} come first in {state}. NIRF ranks the whole institution, so ask about the department too: case load, stipend and bond.\n" +
+          "Which is the best government college for {name} in {state}? | In the same order, the first government colleges are {best_govt}.\n" +
+          "Which is the best private college for {name} in {state}? | In the same order, the first private colleges are {best_private}.",
+        long: true,
+      },
       other_states: { label: "Other states heading — {name}", value: "{name} in other states" },
       other_branches: { label: "Other branches heading — {state}", value: "Other branches in {state}" },
       faq_title: { label: "FAQ heading — {name}, {state}", value: "{name} in {state}: common questions" },

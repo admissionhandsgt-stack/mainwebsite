@@ -1,5 +1,6 @@
 import React from "react";
 import { jsonLd } from "@/lib/jsonLd";
+import TopCue from "@/components/top/TopCue";
 export const revalidate = 0;
 import { Metadata } from "next";
 import dynamic from "next/dynamic";
@@ -97,7 +98,17 @@ export default async function MBBSIndiaPage() {
               key: 'selection_guide',
               node: <CollegeSelectionGuide data={data} why={sections.shows('why_us') ? whyCopy : null} />,
             },
-            { key: 'states', node: <StatesIndex states={states} /> },
+            {
+              key: 'states',
+              node: (
+                <>
+                  <StatesIndex states={states} />
+                  <div className="container-custom pb-10">
+                    <TopCue />
+                  </div>
+                </>
+              ),
+            },
             { key: 'telegram', node: <TelegramJoin placement="mbbs_overview" /> },
             {
               key: 'why_us',

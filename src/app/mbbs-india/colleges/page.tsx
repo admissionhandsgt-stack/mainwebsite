@@ -6,6 +6,7 @@ import { getLiveFigures } from '@/lib/liveFigures';
 import StructuredData, { breadcrumb } from "@/components/seo/StructuredData";
 import { jsonLd as toJsonLd } from "@/lib/jsonLd";
 import AllCollegesIndex from "@/components/colleges/AllCollegesIndex";
+import TopCue from "@/components/top/TopCue";
 
 /**
  * Metadata the admin can override per route (Admin -> Search & sharing).
@@ -181,6 +182,9 @@ export default async function CollegesPage() {
         ) : (
           <CollegesPageClient states={statesData} heroImages={heroImages} figures={figures} />
         )}
+        <div className="container-custom pt-10">
+          <TopCue />
+        </div>
         <AllCollegesIndex level="ug" className="py-12" />
       </main>
     );

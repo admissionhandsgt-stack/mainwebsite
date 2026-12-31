@@ -106,13 +106,25 @@ export async function getIndexBoost(path: string | null): Promise<IndexBoost | n
     if ((m = p.match(/^\/md-ms-india\/states\/([^/]+)$/))) return `NEET PG in ${stateName(m[1])}`;
     if ((m = p.match(/^\/md-ms-india\/stipend\/([^/]+)$/))) return `PG stipend in ${stateName(m[1])}`;
     if ((m = p.match(/^\/md-ms-india\/fees\/([^/]+)$/))) return `PG fees in ${stateName(m[1])}`;
+    if ((m = p.match(/^\/top-medical-colleges\/([^/]+)$/))) {
+      if (d.branches[m[1]]) return `Best ${branchName(m[1])} colleges in India`;
+      if (m[1] === "dnb-hospitals") return "Top DNB hospitals in India";
+      if (m[1] === "deemed-universities") return "Top deemed medical universities in India";
+      if (m[1] === "government" || m[1] === "private") return `Top ${m[1]} medical colleges in India`;
+      return `Top medical colleges in ${stateName(m[1])}`;
+    }
+    if (p === "/top-medical-colleges") return "Top medical colleges in India";
     if ((m = p.match(/^\/counselling\/neet-pg\/([^/]+)$/))) return `NEET PG counselling in ${stateName(m[1])}`;
     if ((m = p.match(/^\/counselling\/mbbs\/([^/]+)$/))) return `MBBS counselling in ${titleCase(m[1])}`;
     if ((m = p.match(/^\/mbbs-india\/([^/]+)$/))) return `MBBS in ${titleCase(m[1])}`;
     return titleCase(p.split("/").pop() ?? p);
   };
+  // The state's or the branch's "top colleges" page comes first while Google has not indexed it (2026-12-31): one page
+  // a subject, so it does not wait for its week among a state's hundred colleges.
+  const top = (p: string) => (p.startsWith("/top-medical-colleges") ? 0 : 1);
   const pick = (cands: string[]) =>
-    [...new Set(cands.filter(waiting))].sort((a, b) => weekOrder(a) - weekOrder(b)).slice(0, MAX);
+    [...new Set(cands.filter(waiting))].sort((a, b) => top(a) - top(b) || weekOrder(a) - weekOrder(b)).slice(0, MAX);
+  const topState = (s: string) => `/top-medical-colleges/${s === "pondicherry" ? "puducherry" : s}`;
 
   let topic = "";
   let cands: string[] = [];
@@ -130,27 +142,29 @@ export async function getIndexBoost(path: string | null): Promise<IndexBoost | n
   if (d.colleges[path] && path.startsWith("/md-ms-india/colleges/")) {
     const [, state, s] = d.colleges[path];
     topic = `MD/MS in ${state}`;
-    cands = [...statePages(s), ...sameStateColleges("/md-ms-india/colleges/", s)];
+    cands = [topState(s), ...statePages(s), ...sameStateColleges("/md-ms-india/colleges/", s)];
   } else if (d.colleges[path] && path.startsWith("/mbbs-india/colleges/")) {
     const [, state, s] = d.colleges[path];
     topic = `MBBS in ${state}`;
-    cands = [`/mbbs-india/${s}`, `/counselling/mbbs/${s}`, ...sameStateColleges("/mbbs-india/colleges/", s)];
+    cands = [topState(s), `/mbbs-india/${s}`, `/counselling/mbbs/${s}`, ...sameStateColleges("/mbbs-india/colleges/", s)];
   } else if ((m = path.match(/^\/md-ms-india\/branches\/([^/]+)\/([^/]+)$/))) {
     topic = `${branchName(m[1])} and NEET PG in ${stateName(m[2])}`;
     cands = [
       ...d.paths.filter((p) => p.startsWith(`/md-ms-india/branches/${m![1]}/`)),
       ...d.paths.filter((p) => p.startsWith("/md-ms-india/branches/") && p.endsWith(`/${m![2]}`)),
       `/md-ms-india/branches/${m[1]}`,
+      `/top-medical-colleges/${m[1]}`,
+      topState(m[2]),
     ];
   } else if ((m = path.match(/^\/md-ms-india\/branches\/([^/]+)$/))) {
     topic = branchName(m[1]);
-    cands = [...d.paths.filter((p) => p.startsWith(`/md-ms-india/branches/${m![1]}/`)), ...d.paths.filter((p) => /^\/md-ms-india\/branches\/[^/]+$/.test(p))];
+    cands = [`/top-medical-colleges/${m[1]}`, ...d.paths.filter((p) => p.startsWith(`/md-ms-india/branches/${m![1]}/`)), ...d.paths.filter((p) => /^\/md-ms-india\/branches\/[^/]+$/.test(p))];
   } else if ((m = path.match(/^\/(?:md-ms-india\/(?:states|stipend|fees)|counselling\/neet-pg)\/([^/]+)$/))) {
     topic = `NEET PG in ${stateName(m[1])}`;
-    cands = [...statePages(m[1]), ...sameStateColleges("/md-ms-india/colleges/", m[1])];
+    cands = [topState(m[1]), ...statePages(m[1]), ...sameStateColleges("/md-ms-india/colleges/", m[1])];
   } else if ((m = path.match(/^\/(?:mbbs-india|counselling\/mbbs)\/([^/]+)$/)) && !["colleges", "deemed-universities"].includes(m[1])) {
     topic = `MBBS in ${titleCase(m[1])}`;
-    cands = [`/mbbs-india/${m[1]}`, `/counselling/mbbs/${m[1]}`, ...sameStateColleges("/mbbs-india/colleges/", m[1])];
+    cands = [topState(m[1]), `/mbbs-india/${m[1]}`, `/counselling/mbbs/${m[1]}`, ...sameStateColleges("/mbbs-india/colleges/", m[1])];
   } else if (path === "/neet-pg-cutoff" || path === "/md-ms-india/branches" || path === "/md-ms-india") {
     topic = "MD/MS branches";
     cands = d.paths.filter((p) => /^\/md-ms-india\/branches\/[^/]+(\/[^/]+)?$/.test(p));

@@ -38,3 +38,6 @@ for (const l of LISTS)
 export function getNirf(slug: string, level: "ug" | "pg"): NirfEntry | null {
   return index.get(`${level}|${slug}`) ?? null;
 }
+
+/** The newest Medical list as NIRF prints it, with the page slugs each rank belongs to. */
+export const nirfList = () => LISTS[0];

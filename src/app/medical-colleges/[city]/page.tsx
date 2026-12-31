@@ -18,6 +18,7 @@ import DataHero from "@/components/hero/DataHero";
 import SectionHead from "@/components/ui/SectionHead";
 import DataPageEnd from "@/components/lead/DataPageEnd";
 import FeePdfCta from "@/components/lead/FeePdfCta";
+import TopCue from "@/components/top/TopCue";
 
 /**
  * Medical colleges in a city (2026-11-11; the city-pages spec). One page per city — PG fees by kind of seat, NMC's
@@ -233,6 +234,7 @@ export default async function CityPage(props: { params: Promise<{ city: string }
           </table>
         </div>
         <p className="mt-3 text-[13px] text-muted-foreground">* As listed for the 2026 counselling — confirm with the college before you pay.</p>
+        <TopCue slug={p.entry.stateSlug} className="mt-6" />
       </section>
 
       {/* -------------------- fees -------------------- */}

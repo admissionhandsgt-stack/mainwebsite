@@ -24,6 +24,7 @@ import { ROUNDS, getCounsellingYear, getCounsellingYears, getRoundResult, getRou
 import { getMbbsStateSeats } from "@/lib/stateQueries";
 import { getPgStates } from "@/lib/pgStateQueries";
 import { getBranches } from "@/lib/branchQueries";
+import { getTopIndex } from "@/lib/topColleges";
 import { SEARCH_NAME } from "@/lib/branchStateQueries";
 import { getStateRound } from "@/lib/stateRoundQueries";
 import { getNmcUgIndex } from "@/lib/nmcData";
@@ -93,6 +94,7 @@ export async function llmsText(full: boolean): Promise<string> {
   ]);
   const bond = await getOfficialBond().catch(() => null);
   // This year's round to point at: the latest one with a result, else the next one awaited.
+  const top = await getTopIndex().catch((): Awaited<ReturnType<typeof getTopIndex>> => ({ states: [], branches: [] }));
   const states = await Promise.all(ROUNDS.map((r) => getRoundState(current, r.round)));
   const liveIdx = states.map((s, i) => (s.status === "live" ? i : -1)).filter((i) => i >= 0).pop();
   const pendingIdx = ROUNDS.findIndex((r, i) => r.order <= 4 && states[i]?.status === "pending");
@@ -196,6 +198,13 @@ export async function llmsText(full: boolean): Promise<string> {
         })
       : []),
     link("NEET PG fees 2026-27, state by state", "/md-ms-india/fees", "every government, private and deemed MD/MS college's yearly fee, quota by quota, with the cheapest and dearest branch named; 2026-27 notices printed exactly, with a page per state"),
+    link("Top medical colleges in India", "/top-medical-colleges", "NIRF's Medical list with seats, then the leading government, private and deemed colleges, by branch and by state; ordered by NIRF rank, then by NMC's approved seats, never by closing rank"),
+    link("Top government medical colleges", "/top-medical-colleges/government"),
+    link("Top private medical colleges, with the lowest fees", "/top-medical-colleges/private"),
+    link("Top deemed medical universities, with the lowest fees", "/top-medical-colleges/deemed-universities"),
+    link("Top DNB hospitals", "/top-medical-colleges/dnb-hospitals", "by MCC's DNB seats, state by state"),
+    ...top.branches.map((b) => link(`Best ${b.name} colleges in India`, `/top-medical-colleges/${b.slug}`, `${b.colleges} colleges, ${b.seats.toLocaleString("en-IN")} seats: government, private and deemed, and the best in each state`)),
+    ...top.states.map((s) => link(`Top medical colleges in ${s.state}`, `/top-medical-colleges/${s.slug}`, `${s.colleges} colleges: government, private and deemed, with fees and stipend, and the best for each branch`)),
     link("Medical colleges by city", "/medical-colleges", "a page per city with five or more MD/MS colleges: every college's 2026-27 PG fee by kind of seat, NMC's MD/MS and MBBS seats, stipend, bond, branches taught and MCC's seats; DNB hospitals listed apart"),
     link("MD fees in private medical colleges", "/md-ms-india/private-college-fees", "state by state, as the median and the middle 80%"),
     link("Deemed university PG fees", "/md-ms-india/deemed-universities"),

@@ -30,6 +30,7 @@ import ExpertPlaybook from "@/components/lead/ExpertPlaybook";
 import { COUNSEL_PG_MIN_COLLEGES } from "@/lib/counselStates";
 import { getCityIndex } from "@/lib/cityQueries";
 import FeePdfCta from "@/components/lead/FeePdfCta";
+import TopCue from "@/components/top/TopCue";
 /** One state's PG picture. See lib/pgStateQueries.ts for what it will and will not state. */
 
 type Props = { params: Promise<{ slug: string }> };
@@ -663,6 +664,7 @@ export default async function PgStatePage(props: Props) {
           title={<>PG medical colleges in {p.name}</>}
         />
         <CollegeLinkGroups className="mt-5" groups={[...collegeGroups(p.colleges), ...newCollegeGroup(p.newColleges ?? [])]} />
+        <TopCue slug={p.slug} className="mt-6" />
       </section>
 
       <TelegramJoin placement="pg_state" />

@@ -10,6 +10,7 @@ import StructuredData, { webPage, breadcrumb } from "@/components/seo/Structured
 import { approxFee } from "@/lib/chance";
 import { getLiveFigures } from "@/lib/liveFigures";
 import AllCollegesIndex from "@/components/colleges/AllCollegesIndex";
+import TopCue from "@/components/top/TopCue";
 
 export const dynamic = "force-dynamic";
 
@@ -260,6 +261,9 @@ export default async function PGCollegesPage(props: PageProps) {
             </div>
           </div>
         </section>
+      </div>
+      <div className="container-custom pt-10">
+        <TopCue />
       </div>
       <AllCollegesIndex level="pg" className="py-12" />
     </main>

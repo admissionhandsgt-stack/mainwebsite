@@ -415,6 +415,14 @@ export async function syncNmc(triggeredBy: string): Promise<SyncResult> {
         `);
       }
 
+      // NMC re-codes a college now and then: only the last part changes ("OD/010/P/3" → "OD/010/P/2", five of them in
+      // December 2026). A person's pair follows it; left on the old code, the college matched another hospital by name.
+      await tx.execute(sql`
+        UPDATE nmc_institutes m SET college_code = c.code, updated_at = now()
+          FROM (SELECT MIN(college_code) AS code, regexp_replace(college_code, '/[^/]*$', '') AS pre
+                  FROM nmc_courses GROUP BY 2 HAVING COUNT(DISTINCT college_code) = 1) c
+         WHERE m.method <> 'auto' AND c.pre = regexp_replace(m.college_code, '/[^/]*$', '')
+           AND NOT EXISTS (SELECT 1 FROM nmc_courses n WHERE n.college_code = m.college_code)`);
       // Re-match: drop the automatic pairs, keep a person's.
       await tx.execute(sql`DELETE FROM nmc_institutes WHERE method = 'auto'`);
       const kept = rowsOf<{ college_code: string; institute_id: number | null; level: string | null }>(

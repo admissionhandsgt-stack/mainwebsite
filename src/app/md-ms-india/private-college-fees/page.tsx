@@ -11,6 +11,7 @@ import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
 
 import SectionHead from "@/components/ui/SectionHead";
 import DataPageEnd from "@/components/lead/DataPageEnd";
+import TopCue from "@/components/top/TopCue";
 /** "MD fees in private colleges" — by quota family, nationally and per state. See lib/pgFeeQueries.ts. */
 
 const PATH = "/md-ms-india/private-college-fees";
@@ -141,6 +142,10 @@ export default async function PrivateFeesPage() {
             ))}
           </div>
         </div>
+      </section>
+
+      <section className="container-custom pb-2">
+        <TopCue slug="private" />
       </section>
 
       <DataPageEnd

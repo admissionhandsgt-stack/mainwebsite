@@ -4,6 +4,7 @@ import { resolveMetadata, getMediaAssets } from '@/lib/content';
 import { getContactInfo } from '@/lib/content';
 import { Metadata } from 'next';
 import StructuredData, { breadcrumb } from "@/components/seo/StructuredData";
+import TopCue from "@/components/top/TopCue";
 
 export const revalidate = 0;
 
@@ -55,6 +56,9 @@ export default async function DeemedUniversitiesPage() {
         heroImages={heroImages}
         phoneNumber={phoneNumber}
       />
+      <section className="container-custom pb-12">
+        <TopCue slug="deemed-universities" />
+      </section>
     </>
   );
 }

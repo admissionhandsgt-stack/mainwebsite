@@ -4,7 +4,7 @@ import SectionHead from "@/components/ui/SectionHead";
 import { BRANCH_STATE_COURSES, SEARCH_NAME, getBranchStateCombos, type BranchStateCombo } from "@/lib/branchStateQueries";
 
 /**
- * The seven clinical branches, state by state (2026-11-09): every `/md-ms-india/branches/<branch>/<state>` page
+ * The clinical branches (seven, fourteen since 2026-12-31), state by state (2026-11-09): every `/md-ms-india/branches/<branch>/<state>` page
  * linked from one block. On 8 Nov the Search Console index map had 68 of the 143 not indexed — 22 never
  * discovered — while the strongest PG pages (/neet-pg-cutoff, the branch index) linked none of them; they were
  * reachable only from their own branch page and the state pages. Running comma-separated links, not pills: as
@@ -25,7 +25,7 @@ export default async function BranchStateIndex({ className = "" }: { className?:
         icon="map"
         eyebrow="Branch × state"
         id="branch-by-state"
-        title="Cut off, seats and fees: seven branches, state by state"
+        title={`Cut off, seats and fees: ${groups.length} branches, state by state`}
         intro="Each page: the last ranks admitted in the state by category and quota, MCC's seats there, the fee per quota, the stipend and the bond."
       />
       <div className="mt-6 gap-x-10 rounded-2xl border border-border bg-card p-4 md:p-6 lg:columns-2">

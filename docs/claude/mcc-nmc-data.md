@@ -704,3 +704,16 @@ Search Console, 12 Oct – 8 Nov: college pages carry 94k of the site's impressi
 - **DNB ↔ MD/MS twin pages link each other** (`getPgTwin` in `collegeQueries.ts`): within a state, exactly two entries
   with one short name + place, one ending in a PIN code — 46 pairs; ambiguous groups get no link.
 
+## NMC gives a college a new code (2026-12-31)
+
+In December 2026 NMC changed the last digit of five colleges' codes (OD/010/P/3 → /P/2 and four like it). A pair made by
+hand stayed on the old code, and the automatic match then gave IMS & SUM Hospital's 254 seats to "SUM Ultimate Medicare".
+Ten rows were moved and one wrong pair deleted (`scripts/sql/nmc_recoded_colleges_2026_12_31.sql`), and `lib/nmcSync.ts`
+now moves a person's pair to the new code at every sync. If a big college suddenly shows no seats, look here first.
+
+## Round 3 waits for NBEMS's revised result (MCC, 31 Dec 2026)
+
+MCC's line of 31 Dec: it is awaiting the revised result from NBEMS for Round 3 of NEET PG 2026. The wording is on the cut
+off reduction, qualifying marks, Round 3 result and Round 3 strategy pages
+(`scripts/sql/mcc_awaits_revised_result_2026_12_31.sql`). It gives no lowered marks and no date, so the pages give none.
+When NBEMS publishes: type the lowered marks in Admin → Content, and empty the `hold*` / `resumed*` fields when MCC dates Round 3.
