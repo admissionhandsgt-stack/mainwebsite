@@ -96,7 +96,7 @@ async function loadBranches(): Promise<BranchSummary[]> {
 /** Only moves when an import runs. */
 export const getBranches = unstable_cache(loadBranches, ["pg-branches-seo-v2"], {
   revalidate: 86400,
-  tags: ["closing-ranks"],
+  tags: ["closing-ranks", "seat-data"],
 });
 
 /** One real seat type: this college, this quota, the chosen category. */
@@ -221,7 +221,7 @@ async function loadBranch(slug: string, category: string): Promise<BranchDetail 
 export const getBranch = (slug: string, category = DEFAULT_CATEGORY) =>
   unstable_cache(() => loadBranch(slug, category), ["pg-branch-v2", slug, category], {
     revalidate: 86400,
-    tags: ["closing-ranks"],
+    tags: ["closing-ranks", "seat-data"],
   })();
 
 /**
@@ -251,5 +251,5 @@ async function loadBranchStates(name: string): Promise<{ state: string; slug: st
 export const getBranchStates = (name: string) =>
   unstable_cache(() => loadBranchStates(name), ["pg-branch-states-v1", name], {
     revalidate: 86400,
-    tags: ["closing-ranks"],
+    tags: ["closing-ranks", "seat-data"],
   })();

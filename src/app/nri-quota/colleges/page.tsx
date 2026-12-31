@@ -13,6 +13,7 @@ import { resolveMetadata } from "@/lib/content";
 import { fitTitle, fitDescription } from "@/lib/seoTitle";
 import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
 import { approxFee } from "@/lib/chance";
+import { getMbbsFees } from "@/lib/mbbsFees";
 import { getNriColleges, NRI_STREAMS, type NriStream } from "@/lib/nriColleges";
 import { displayName } from "@/lib/collegeName";
 
@@ -93,8 +94,9 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function NriCollegesPage(props: Props) {
   const searchParams = await props.searchParams;
   const stream = pick(searchParams.course);
-  const data = await getNriColleges();
+  const [data, mbbsFees] = await Promise.all([getNriColleges(), getMbbsFees()]);
   if (!data) return <Unavailable />;
+  const mbbsNri = mbbsFees?.all.nri ?? null;
 
   const { mbbs, bds, pg } = data.streams;
   const s = data.streams[stream];
@@ -124,6 +126,11 @@ export default async function NriCollegesPage(props: Props) {
       pg_fee_p10: money(pg.p10Fee),
       pg_fee_p90: money(pg.p90Fee),
       pg_fee_median: money(pg.medianFee),
+      session: mbbsFees?.session ?? "",
+      mbbs_fee_colleges: n(mbbsNri?.colleges),
+      mbbs_fee_p10: money(mbbsNri?.p10Fee),
+      mbbs_fee_p90: money(mbbsNri?.p90Fee),
+      mbbs_fee_median: money(mbbsNri?.medianFee),
     }),
     pageHeroImage("page.nri_colleges.hero"),
   ]);
@@ -162,7 +169,9 @@ export default async function NriCollegesPage(props: Props) {
             value: n(s.byCounselling.filter((c) => !c.label.startsWith("MCC")).length),
             note: `that allot NRI ${meta.label} seats`,
           },
-          ...(s.states[0]
+          ...(stream === "mbbs" && mbbsNri
+            ? [{ icon: "spark" as const, label: "Middle NRI fee", value: money(mbbsNri.medianFee), note: `a year, ${mbbsFees!.session}, at ${n(mbbsNri.colleges)} colleges` }]
+            : s.states[0]
             ? [{ icon: "people" as const, label: "Most colleges", value: s.states[0].state, note: `${n(s.states[0].colleges.length)} colleges` }]
             : []),
         ];
@@ -255,7 +264,7 @@ export default async function NriCollegesPage(props: Props) {
 
         <p className="mt-6 flex gap-3 rounded-2xl border border-primary/20 bg-primary-soft/50 px-5 py-4 text-[14px] leading-relaxed text-foreground">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary-strong" aria-hidden="true" />
-          <span>{stream === "pg" ? body.pg_fee_note : body.ug_fee_note}</span>
+          <span>{stream === "pg" ? body.pg_fee_note : stream === "mbbs" && mbbsFees ? body.mbbs_fee_note : body.ug_fee_note}</span>
         </p>
 
         {/* ------------------------------ colleges ----------------------------- */}
@@ -306,6 +315,7 @@ export default async function NriCollegesPage(props: Props) {
                 <ul className="grid gap-3 px-3 pb-4 sm:grid-cols-2 sm:px-5 sm:pb-5 lg:grid-cols-3">
                   {x.colleges.map((c) => {
                     const fee = stream === "pg" ? approxFee(c.minFee, c.maxFee)?.replace(/ \/yr\*$/, "") : null;
+                    const mbbsFee = stream === "mbbs" ? mbbsFees?.nriOf[c.slug]?.replace(/ \/yr$/, " a year") : null;
                     return (
                       <li key={c.slug}>
                         <Link
@@ -337,6 +347,12 @@ export default async function NriCollegesPage(props: Props) {
                                 <span className="block text-muted-foreground">Published NRI fee*</span>
                                 <span className="tnum font-semibold text-foreground">{fee ?? "Not published"}</span>
                               </span>
+                            </span>
+                          )}
+                          {mbbsFee && (
+                            <span className="mt-3 rounded-xl bg-surface-2 px-3 py-2.5 text-[12.5px]">
+                              <span className="block text-muted-foreground">NRI fee, {mbbsFees!.session}</span>
+                              <span className="tnum font-semibold text-foreground">{mbbsFee}</span>
                             </span>
                           )}
                           <span className="mt-auto pt-3 text-[11.5px] leading-snug text-muted-foreground">

@@ -30,7 +30,7 @@
 
 import { FULL_NAMES } from "@/lib/collegeFullNames";
 import type { CollegeDetail, CourseCutoff, CollegeFee } from "@/lib/collegeQueries";
-import { approxFee, exactInr, feeKind, isYearlyFee } from "@/lib/chance";
+import { approxFee, exactFeeFor, exactInr, feeKind, isYearlyFee } from "@/lib/chance";
 import { generalBands } from "@/lib/cutoffBands";
 import type { LiveBands } from "@/lib/collegeLiveBands";
 import { collegeName } from "@/lib/collegeName";
@@ -250,17 +250,47 @@ export function collegeFaqs(
     const what = tuition ? "tuition" : "fee";
     const seat = (f: CollegeFee) =>
       level === "ug"
-        ? f.quota === "All seats" ? `every ${f.course} seat` : `${/^(NRI|All|In)/.test(f.quota) ? "an" : "a"} ${f.quota} ${f.course} seat`
+        ? f.quota === "All seats"
+          ? `every ${f.course} seat`
+          : f.quota === "Non-NRI quota"
+            ? `every ${f.course} seat but the NRI one`
+            : `${/^(NRI|All|In)/.test(f.quota) ? "an" : "a"} ${f.quota} ${f.course} seat`
         : `a ${f.quota} seat in ${f.course}`;
+    const noted = (f: CollegeFee) => {
+      const d = feeKind(f.feeLabel).detail;
+      return d ? ` (${d})` : "";
+    };
     const rest = priced.length > official.length || fees.some((f) => f.feeCurrency === "USD" || !isYearlyFee(f.feePeriodicity));
     faqs.push({
       q: `What is the ${level === "pg" ? "PG" : course} fee structure at ${name}?`,
       a:
         (lo.feeInr === hi.feeInr
           ? `The 2026-27 ${what} is ${exactInr(lo.feeInr!)} a year on ${seat(lo)}.`
-          : `The 2026-27 ${what} runs from ${exactInr(lo.feeInr!)} a year on ${seat(lo)} to ${exactInr(hi.feeInr!)} a year on ${seat(hi)}.`) +
+          : lo.quota === hi.quota && lo.course === hi.course && level === "ug"
+            // One seat, two prices: Assam's income slabs, Uttarakhand with and without the service bond. The notes say which.
+            ? `The 2026-27 ${what} on ${seat(lo)} runs from ${exactInr(lo.feeInr!)}${noted(lo)} to ${exactInr(hi.feeInr!)}${noted(hi)} a year.`
+            : `The 2026-27 ${what} runs from ${exactInr(lo.feeInr!)} a year on ${seat(lo)} to ${exactInr(hi.feeInr!)} a year on ${seat(hi)}.`) +
         ` These are the figures the 2026-27 notices print${tuition ? " — the tuition alone; development, university and hostel charges are extra" : ""}. ` +
         (rest ? `The fee table on this page gives every ${level === "ug" ? "seat type" : "branch and quota"}, including fees charged in dollars or for the whole course. ` : "") +
+        `Confirm the fee, deposit and bond for your seat with the college or your counsellor before you pay.`,
+    });
+  } else if (level === "ug" && fees.some((f) => f.official && ((f.feeInr ?? 0) > 0 || (f.feeUsd ?? 0) > 0))) {
+    // Official, but not in rupees a year: West Bengal and Goa print a semester's fee, some notices the whole course, some
+    // no period. Each figure in its own period, never turned into a year's.
+    const said = fees
+      .filter((f) => f.official)
+      .map((f) => {
+        const t = exactFeeFor(f.feeInr, f.feePeriodicity, f.feeUsd, f.feeCurrency)?.replace(/ \/yr$/, " a year");
+        return t ? `${t} on ${f.quota === "All seats" ? "every seat" : f.quota === "Non-NRI quota" ? "every seat but the NRI one" : `${/^(NRI|All|In)/.test(f.quota) ? "an" : "a"} ${f.quota} seat`}` : null;
+      })
+      .filter((t): t is string => !!t)
+      .slice(0, 4);
+    const tuition = fees.filter((f) => f.official).every((f) => feeKind(f.feeLabel).kind === "tuition");
+    faqs.push({
+      q: `What is the ${course} fee structure at ${name}?`,
+      a:
+        `The 2026-27 ${tuition ? "tuition" : "fee"} is ${said.length > 1 ? `${said.slice(0, -1).join(", ")} and ${said[said.length - 1]}` : said[0]}, ` +
+        `as the 2026-27 notice prints it. Hostel, deposits and university charges are extra. ` +
         `Confirm the fee, deposit and bond for your seat with the college or your counsellor before you pay.`,
     });
   } else if (priced.length) {

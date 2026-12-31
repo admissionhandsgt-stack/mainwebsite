@@ -1,5 +1,6 @@
 import { fitDescription, fitTitle } from "@/lib/seoTitle";
 import type { Metadata } from "next";
+import { getMbbsFees } from "@/lib/mbbsFees";
 import { getQuotaOverview } from "@/lib/quotaQueries";
 import { getDeemedQuotaSeats } from "@/lib/pgSeatData";
 import { resolveMetadata } from "@/lib/content";
@@ -27,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const [pg, deemed] = await Promise.all([getQuotaOverview("management", "pg"), getDeemedQuotaSeats("management")]);
 
   // Searched as "md management quota fees", "<college> management quota fees",
-  // "mng quota". Fees are PG only — UG publishes no per-quota fee.
+  // "mng quota". The fees in the title are MD/MS; the MBBS ones are in the page's table.
   // The year in the title is the one the page delivers: MCC's 2026 paid seats (2026-10-20). The
   // fees are the latest results' and say so in the description — "Fees 2025" in a 2026 season
   // went with a 90% fall in impressions.
@@ -76,10 +77,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ManagementQuotaPage() {
-  const [pg, ug] = await Promise.all([
+  const [pg, ug, mbbsFees] = await Promise.all([
     getQuotaOverview("management", "pg"),
     getQuotaOverview("management", "ug"),
+    getMbbsFees(),
   ]);
+  const mbbs = mbbsFees?.all.management;
+  const [mbbsPrivate, mbbsDeemed] = [mbbsFees?.by.private.management, mbbsFees?.by.deemed.management];
 
   const faqs = [
     {
@@ -99,10 +103,10 @@ export default async function ManagementQuotaPage() {
       a: "No. A private college usually has several kinds of seat — a government or state quota at a controlled fee, a management quota at the college's own fee, and sometimes an NRI quota above that. The same college can therefore appear at three very different prices, and the quota name in the counselling's seat matrix is what tells them apart.",
     },
     {
-      q: "Do you publish management quota fees for MBBS?",
-      a: ug
-        ? `No. We hold ${inr(ug.seats)} MBBS management seat options and their closing ranks, but the UG counselling source publishes unlabelled fee blocks per college without saying which quota each belongs to. Printing one as a management fee would be a guess. The rank ranges by quota are below.`
-        : "Not yet — the UG source does not publish a fee per quota.",
+      q: "What is the management quota fee for MBBS?",
+      a: mbbs
+        ? `At ${inr(mbbs.colleges)} colleges with a ${mbbsFees!.session} management fee, most charge ${money(mbbs.p10Fee)} to ${money(mbbs.p90Fee)} a year.${mbbsPrivate && mbbsDeemed ? ` The middle seat costs about ${money(mbbsPrivate.medianFee)} a year at a private college and ${money(mbbsDeemed.medianFee)} for a paid seat at a deemed university.` : ""} The table above has it state by state, and each college's page has its own figure.`
+        : "It differs by state and college; a counsellor can give you the current figure for the colleges you are considering.",
     },
     {
       q: "Is a management seat worth taking?",

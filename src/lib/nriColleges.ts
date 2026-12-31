@@ -14,9 +14,10 @@
  *   quota's fee. Authorities quote some per year and some for the whole course
  *   (`fees.fee_periodicity` is empty for every NRI row), so the page does not
  *   call it yearly;
- * - MBBS/BDS: no fee. The UG source never says which quota a fee block belongs
- *   to (see CLAUDE.md), and a guessed NRI fee is the most expensive guess to
- *   get wrong.
+ * - MBBS: the NRI fee from the official 2026-27 rows (lib/mbbsFees.ts `nriOf`,
+ *   since 2026-12-30). BDS: no fee — that source never says which quota a fee
+ *   block belongs to, and a guessed NRI fee is the most expensive guess to get
+ *   wrong.
  */
 
 import { unstable_cache } from "next/cache";
@@ -276,5 +277,5 @@ async function load(): Promise<NriCollegeData | null> {
 
 export const getNriColleges = unstable_cache(load, ["nri-colleges-v2"], {
   revalidate: 86400,
-  tags: ["closing-ranks"],
+  tags: ["closing-ranks", "seat-data"],
 });

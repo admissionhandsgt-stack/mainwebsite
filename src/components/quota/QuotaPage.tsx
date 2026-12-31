@@ -9,6 +9,8 @@ import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
 import StructuredData from "@/components/seo/StructuredData";
 import CtaBand from "@/components/ui/CtaBand";
 import SeatOverview from "@/components/seats/SeatOverview";
+import MbbsSeatFees from "@/components/quota/MbbsSeatFees";
+import { getMbbsFees } from "@/lib/mbbsFees";
 import { summariseSeats } from "@/lib/seatSummary";
 import { getDeemedQuotaSeats } from "@/lib/pgSeatData";
 import ExpertPlaybook from "@/components/lead/ExpertPlaybook";
@@ -47,9 +49,9 @@ export interface Faq {
  * fact, and reading them apart is how somebody ends up expecting a government
  * fee at a management rank.
  *
- * PG seats carry a published fee. UG seats do not — the source publishes
- * unlabelled fee blocks per college and never says which quota each belongs
- * to, so UG shows a rank and an explicit blank. See `lib/quotaQueries.ts`.
+ * PG seats carry a published fee. The MBBS counselling rows do not, so their
+ * overview shows ranks only; the MBBS fees are the official 2026-27 ones, by
+ * state (`MbbsSeatFees`, since 2026-12-30). See `lib/mbbsFees.ts`.
  */
 export default async function QuotaPage({
   pg,
@@ -78,10 +80,11 @@ export default async function QuotaPage({
   const mcc = deemed
     ? await pageCopy(mccKey, { year: deemed.year, total: inr(deemed.total), colleges: inr(deemed.colleges.length) })
     : null;
-  const [copy, heroImage, states] = await Promise.all([
+  const [copy, heroImage, states, mbbsFees] = await Promise.all([
     pageCopy(key, { year: pg?.year ?? ug?.year ?? "", colleges: inr(pg?.colleges ?? ug?.colleges) }),
     pageHeroImage(key),
     getQuotaStates(family.id, "pg"),
+    getMbbsFees(),
   ]);
 
   return (
@@ -192,14 +195,10 @@ export default async function QuotaPage({
           <section className="mt-12">
             <SectionHead icon="course" eyebrow={`MBBS · ${family.short}`} title={`MBBS ${family.short} seats`} />
             <p className="mt-3 max-w-[74ch] text-[14px] leading-relaxed text-muted-foreground">
-              {inr(ug.seats)} seat options across {inr(ug.colleges)} colleges.{" "}
-              <span className="font-semibold text-foreground">
-                We do not publish a fee for these, because the source does not.
-              </span>{" "}
-              The UG counselling data lists several unlabelled fee blocks per college and never says
-              which quota each belongs to — so any figure here would be a guess, and a guess about
-              an {family.short} fee is the most expensive kind to get wrong.
+              {inr(ug.seats)} seat options across {inr(ug.colleges)} colleges
+              {ug.year ? ` in the ${ug.year} counselling results` : ""}. A seat option is one college, quota and category.
             </p>
+            {mbbsFees && <MbbsSeatFees fees={mbbsFees} seat={family.id === "nri" ? "nri" : "management"} family={family.short} />}
 
             <SeatOverview
               summary={ugSummary!}

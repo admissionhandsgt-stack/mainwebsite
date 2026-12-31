@@ -208,7 +208,7 @@ async function load(id: QuotaFamilyId, level: "ug" | "pg"): Promise<QuotaOvervie
 export const getQuotaOverview = (id: QuotaFamilyId, level: "ug" | "pg") =>
   unstable_cache(() => load(id, level), ["quota-overview-v2", id, level], {
     revalidate: 86400,
-    tags: ["closing-ranks"],
+    tags: ["closing-ranks", "seat-data"],
   })();
 
 /**
@@ -253,5 +253,5 @@ async function loadStates(id: QuotaFamilyId, level: "ug" | "pg"): Promise<QuotaS
 export const getQuotaStates = (id: QuotaFamilyId, level: "ug" | "pg") =>
   unstable_cache(() => loadStates(id, level), ["quota-states-v1", id, level], {
     revalidate: 86400,
-    tags: ["closing-ranks"],
+    tags: ["closing-ranks", "seat-data"],
   })();

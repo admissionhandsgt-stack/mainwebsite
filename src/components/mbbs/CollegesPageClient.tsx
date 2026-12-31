@@ -213,8 +213,12 @@ function HeroImageRotator({ images }: HeroImageRotatorProps) {
 /** Live fee figures from the server (lib/liveFigures.ts) — the page used to type its own. */
 export interface DirectoryFigures {
   govtFee: string;
-  privateFee: string;
-  privateFeeMedian: string;
+  /** A private college's state or merit seat, its management seat, and the middle NRI seat. */
+  stateFee: string;
+  stateMedian: string;
+  mgmtFee: string;
+  mgmtMedian: string;
+  nriMedian: string;
 }
 
 export default function CollegesPageClient({
@@ -227,7 +231,6 @@ export default function CollegesPageClient({
   figures?: DirectoryFigures;
 }) {
   const govtFee = figures?.govtFee ?? "a few thousand rupees to about ₹1 lakh";
-  const privateFee = figures?.privateFee ?? "several lakh";
   const CTA = useCTA();
   
   // No CMS rows, no backdrop. The fallback list shipped here was five
@@ -469,7 +472,7 @@ export default function CollegesPageClient({
               <div className="p-3 bg-slate-50/50 dark:bg-slate-900/50 rounded-xl border border-slate-100/80 dark:border-slate-800/40">
                 <span className="text-[11.5px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider block mb-1">Fee Structure</span>
                 <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
-                  Government colleges mostly charge {govtFee} a year. A private college publishes several fees, one per quota — most {privateFee} a year.
+                  Government colleges mostly charge {govtFee} a year. {figures ? `A private college's state or merit seat is mostly ${figures.stateFee} a year and its management seat ${figures.mgmtFee}.` : "A private college charges a different fee for each kind of seat."}
                 </p>
               </div>
               <div className="p-3 bg-slate-50/50 dark:bg-slate-900/50 rounded-xl border border-slate-100/80 dark:border-slate-800/40">
@@ -1028,7 +1031,7 @@ export default function CollegesPageClient({
                       </div>
                       <ul className="space-y-1 text-[11px] text-slate-500 dark:text-slate-400 list-disc pl-3">
                         <li>Premium infrastructure and research labs</li>
-                        <li>Most published fees {privateFee} a year, by quota</li>
+                        <li>{figures ? `Management seats mostly ${figures.mgmtFee} a year` : "A different fee for each kind of seat"}</li>
                         <li>Accessible at moderate NEET percentile</li>
                         <li>No rural service bond in several states</li>
                       </ul>
@@ -1139,7 +1142,7 @@ export default function CollegesPageClient({
                 },
                 {
                   q: "What is the fee structure for Private Medical Colleges?",
-                  a: `A private medical college publishes several fees, one per quota, and most of them fall between ${privateFee} a year${figures?.privateFeeMedian ? ` (median ${figures.privateFeeMedian})` : ""}. State-quota seats sit at the low end and management and NRI seats at the high end — the exact figure for each quota is in the college's own fee notice.`,
+                  a: `A private medical college charges a different fee for each kind of seat.${figures ? ` A state-quota or merit seat is mostly ${figures.stateFee} a year${figures.stateMedian ? ` (median ${figures.stateMedian})` : ""}, a management seat ${figures.mgmtFee}${figures.mgmtMedian ? ` (median ${figures.mgmtMedian})` : ""}${figures.nriMedian ? `, and the middle NRI seat costs about ${figures.nriMedian}` : ""}.` : " A state-quota seat costs the least, an NRI seat the most."} The exact figure for each seat is on the college's page.`,
                 },
                 {
                   q: "How important is strategic choice filling?",

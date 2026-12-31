@@ -2987,6 +2987,22 @@ export const PAGE_COPY = {
       visual_title: { label: "Chart title", value: "Where the colleges are" },
     }),
   },
+  "page.quota.mbbs_fees": {
+    group: "Page: NRI and management quota fees — MBBS table",
+    fields: {
+      title: { label: "Heading — {family}, {session}", value: "MBBS {family} fees by state, {session}" },
+      intro: {
+        label: "Intro — {family}, {session}, {colleges}, {lo}, {hi}, {median}",
+        value: "At {colleges} colleges with a {session} {family} fee, most charge {lo} to {hi} a year, and the middle seat costs about {median}.",
+        long: true,
+      },
+      note: {
+        label: "Under the table — {session}",
+        value: "One yearly fee per college, from the {session} fee orders and the colleges' own notices. A fee set in US dollars is converted to rupees; a fee stated only for the whole course is left out of this table and shown on the college's page. Hostel, deposits and university charges are extra. Confirm the fee for your seat before you pay.",
+        long: true,
+      },
+    },
+  },
   "page.nri_colleges.hero": {
     group: "Page: Colleges with NRI seats",
     fields: hero({
@@ -2995,7 +3011,8 @@ export const PAGE_COPY = {
       accent: { label: "Hero title, coloured part", value: "state by state" },
       subtitle: {
         label: "Hero line — {mbbs}, {bds}, {pg}, {year}",
-        value: "{mbbs} MBBS, {bds} BDS and {pg} MD/MS colleges filled NRI seats in the {year} counselling results. Every one is listed here, with the counselling that allots its NRI seats and, for MD/MS, the fee it published.",
+        value: "{mbbs} MBBS, {bds} BDS and {pg} MD/MS colleges filled NRI seats in the {year} counselling results. Every one is listed here, with the counselling that allots its NRI seats and, for MBBS and MD/MS, its NRI fee where one is published.",
+        was: ["{mbbs} MBBS, {bds} BDS and {pg} MD/MS colleges filled NRI seats in the {year} counselling results. Every one is listed here, with the counselling that allots its NRI seats and, for MD/MS, the fee it published."],
         long: true,
       },
       cta: { label: "Hero button", value: "See which NRI seats your rank reaches" },
@@ -3020,9 +3037,15 @@ export const PAGE_COPY = {
         value: "The fee is the NRI seat's own, as the counselling authority or college published it. Most fee schedules quote a year's tuition; some deemed universities quote the whole course or a dollar figure — check which one you are reading before you plan around it.",
         long: true,
       },
+      mbbs_fee_note: {
+        label: "MBBS fee note — {session}",
+        value: "The fee on a card is the NRI seat's own, from the {session} fee order or the college's notice, for the period the notice gives. A card without one has no {session} NRI fee published that we could confirm — ask us before you plan around an older figure.",
+        long: true,
+      },
       ug_fee_note: {
-        label: "MBBS/BDS fee note",
-        value: "MBBS and BDS counselling results do not say which quota a fee belongs to, so this list does not guess an NRI fee. The college's own prospectus has it — or ask us.",
+        label: "BDS fee note",
+        value: "BDS counselling results do not say which quota a fee belongs to, so this list does not guess an NRI fee. The college's own prospectus has it — or ask us.",
+        was: ["MBBS and BDS counselling results do not say which quota a fee belongs to, so this list does not guess an NRI fee. The college's own prospectus has it — or ask us."],
         long: true,
       },
       faq1_q: { label: "Question 1", value: "Which medical colleges have an NRI quota for MBBS?" },
@@ -3045,8 +3068,9 @@ export const PAGE_COPY = {
       },
       faq4_q: { label: "Question 4", value: "What does an NRI medical seat cost?" },
       faq4_a: {
-        label: "Answer 4 — {pg_fee_p10}, {pg_fee_p90}, {pg_fee_median}",
-        value: "For MD/MS, most published NRI fees run from {pg_fee_p10} to {pg_fee_p90}, and the middle NRI seat costs about {pg_fee_median}. Most fee schedules quote a year's tuition, some the whole course. MBBS and BDS results publish no fee per quota, so the college's prospectus is the place to check.",
+        label: "Answer 4 — {session}, {mbbs_fee_colleges}, {mbbs_fee_p10}, {mbbs_fee_p90}, {mbbs_fee_median}, {pg_fee_p10}, {pg_fee_p90}, {pg_fee_median}",
+        value: "For MBBS, the {session} NRI fee at {mbbs_fee_colleges} colleges mostly runs from {mbbs_fee_p10} to {mbbs_fee_p90} a year, and the middle NRI seat costs about {mbbs_fee_median}. For MD/MS, most published NRI fees run from {pg_fee_p10} to {pg_fee_p90}, and the middle seat costs about {pg_fee_median}. Some notices quote a dollar figure or the whole course, so check which one you are reading. BDS results publish no fee per quota — the college's prospectus is the place to check.",
+        was: ["For MD/MS, most published NRI fees run from {pg_fee_p10} to {pg_fee_p90}, and the middle NRI seat costs about {pg_fee_median}. Most fee schedules quote a year's tuition, some the whole course. MBBS and BDS results publish no fee per quota, so the college's prospectus is the place to check."],
         long: true,
       },
       faq5_q: { label: "Question 5", value: "How do I find out which of these my rank can get?" },
@@ -3063,14 +3087,16 @@ export const PAGE_COPY = {
       eyebrow: { label: "Eyebrow", value: "What it costs" },
       title: { label: "Heading", value: "NRI quota fees, as colleges published them" },
       intro: {
-        label: "Intro — {pg}, {year}",
-        value: "{pg} MD/MS colleges published an NRI fee in the {year} counselling. Here is what those fees look like at private colleges and at deemed universities, and state by state.",
+        label: "Intro — {pg}, {year}, {mbbs}, {session}",
+        value: "What an NRI seat costs at {mbbs} MBBS colleges, from the {session} fee notices, and at {pg} MD/MS colleges — private colleges and deemed universities apart, because they are priced very differently.",
+        was: ["{pg} MD/MS colleges published an NRI fee in the {year} counselling. Here is what those fees look like at private colleges and at deemed universities, and state by state."],
         long: true,
       },
-      mbbs_title: { label: "MBBS box heading", value: "And MBBS?" },
+      mbbs_title: { label: "Note heading", value: "Reading these figures", was: ["And MBBS?"] },
       mbbs_note: {
-        label: "MBBS box text",
-        value: "MBBS counselling results do not say which quota a fee belongs to, so we do not print a guessed NRI fee for MBBS. Many deemed universities quote NRI fees in US dollars and state NRI quotas in rupees — ask us and we will send you the college's own fee notice.",
+        label: "Note text — {session}",
+        value: "The MBBS figures are a year's NRI fee from the {session} fee orders and the colleges' own notices, one figure per college. A fee set in US dollars is converted to rupees. Hostel, deposits and university charges are extra, and every college's own figure is on its page.",
+        was: ["MBBS counselling results do not say which quota a fee belongs to, so we do not print a guessed NRI fee for MBBS. Many deemed universities quote NRI fees in US dollars and state NRI quotas in rupees — ask us and we will send you the college's own fee notice."],
         long: true,
       },
       states_title: { label: "State table heading", value: "Median NRI fee by state, MD/MS" },

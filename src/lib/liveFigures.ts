@@ -19,6 +19,8 @@
  *   nmc_date, top_state_1 … top_state_5,
  *   govt_mbbs_fee, govt_mbbs_fee_median, private_mbbs_fee, private_mbbs_fee_median,
  *   deemed_mbbs_fee, deemed_mbbs_fee_median,
+ *   private_mbbs_state_fee, private_mbbs_mgmt_fee, private_mbbs_nri_fee, deemed_mbbs_nri_fee (each with _median): one kind
+ *   of seat, from the official 2026-27 notices (lib/mbbsFees.ts),
  *   govt_pg_fee, govt_pg_fee_median, private_pg_fee, private_pg_fee_median,
  *   deemed_pg_fee, deemed_pg_fee_median,
  *   pg_stipend_median, pg_stipend_range, govt_stipend_median, private_stipend_median, stipend_colleges,
@@ -30,15 +32,17 @@
  *
  * Fee and stipend ranges are the middle 80% (10th–90th percentile), never
  * min–max: the extremes of published fees hold slips. A government college's
- * MBBS fee is its lowest published fee (its other blocks are NRI or
- * management seats); a private or deemed college's is every fee block it
- * publishes, because which one applies depends on the quota.
+ * MBBS fee is its lowest published fee (never its NRI or management seat's);
+ * a deemed university's is its paid seat's; `private_mbbs_fee` is every fee a
+ * private college publishes but its NRI one — the per-seat tokens say which
+ * seat is meant.
  */
 
 import { unstable_cache } from "next/cache";
 import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { getCollegeStipends } from "@/lib/collegeStipend";
+import { getMbbsFees } from "@/lib/mbbsFees";
 import { logError } from "@/lib/logger";
 
 export type LiveFigures = Record<string, string>;
@@ -79,7 +83,11 @@ async function load(): Promise<LiveFigures> {
   const nmcMbbs = sql`JOIN nmc_institutes m ON m.institute_id = f.institute_id
                       JOIN nmc_courses nc ON nc.college_code = m.college_code AND nc.course_type = 'M.B.B.S.'`;
 
-  const [nmc, states, types, govtUg, privateUg, deemedUgFees, pgFees, stipend, ranks, register, mcc] = await Promise.all([
+  // The listing's rows name no quota; an official row that is an NRI or a paid seat's is not a government college's fee.
+  const notNri = sql`NOT EXISTS (SELECT 1 FROM quotas q WHERE q.id = f.quota_id AND q.label ILIKE 'NRI%')`;
+  const notPaid = sql`NOT EXISTS (SELECT 1 FROM quotas q WHERE q.id = f.quota_id AND q.label ~* '^(NRI|Management|Institutional)')`;
+
+  const [nmc, states, types, govtUg, privateUg, pgFees, stipend, ranks, register, mcc, seatFees] = await Promise.all([
     db.execute(sql`
       SELECT management_type AS m, COUNT(*)::int AS colleges, COALESCE(SUM(approved_seat), 0)::int AS seats,
              MAX(nmc_updated)::text AS updated
@@ -95,18 +103,14 @@ async function load(): Promise<LiveFigures> {
       WITH g AS (
         SELECT f.institute_id, MIN(f.fee_inr) FILTER (WHERE f.fee_inr > 1000) AS fee
           FROM fees f JOIN courses c ON c.id = f.course_id ${nmcMbbs}
-         WHERE f.level = 'ug' AND c.name = 'MBBS' AND nc.management_type = 'Government' AND ${latest}
+         WHERE f.level = 'ug' AND c.name = 'MBBS' AND nc.management_type = 'Government' AND ${latest} AND ${notPaid}
          GROUP BY f.institute_id)
       SELECT PERCENTILE_CONT(ARRAY[0.1, 0.5, 0.9]) WITHIN GROUP (ORDER BY fee) AS p FROM g WHERE fee IS NOT NULL`),
     db.execute(sql`
       SELECT PERCENTILE_CONT(ARRAY[0.1, 0.5, 0.9]) WITHIN GROUP (ORDER BY f.fee_inr) AS p
         FROM fees f JOIN courses c ON c.id = f.course_id ${nmcMbbs}
        WHERE f.level = 'ug' AND c.name = 'MBBS' AND nc.management_type <> 'Government' AND f.fee_inr > 1000
-         AND f.institute_id NOT IN ${deemedUg} AND ${latest}`),
-    db.execute(sql`
-      SELECT PERCENTILE_CONT(ARRAY[0.1, 0.5, 0.9]) WITHIN GROUP (ORDER BY f.fee_inr) AS p
-        FROM fees f JOIN courses c ON c.id = f.course_id
-       WHERE f.level = 'ug' AND c.name = 'MBBS' AND f.fee_inr > 1000 AND f.institute_id IN ${deemedUg} AND ${latest}`),
+         AND f.institute_id NOT IN ${deemedUg} AND ${latest} AND ${notNri}`),
     db.execute(sql`
       SELECT i.ownership::text AS o, PERCENTILE_CONT(ARRAY[0.1, 0.5, 0.9]) WITHIN GROUP (ORDER BY NULLIF(so.fee_inr, 0)) AS p
         FROM seat_options so JOIN institutes i ON i.id = so.institute_id
@@ -125,6 +129,7 @@ async function load(): Promise<LiveFigures> {
              COALESCE(SUM(total_seats), 0)::int AS seats
         FROM mcc_seat_matrix WHERE year = (SELECT MAX(year) FROM mcc_seat_matrix)
        GROUP BY ROLLUP (seat_matrix)`),
+    getMbbsFees(),
   ]);
 
   const out: LiveFigures = {};
@@ -166,7 +171,13 @@ async function load(): Promise<LiveFigures> {
   };
   put("govt_mbbs_fee", rowsOf<{ p: unknown }>(govtUg)[0]?.p);
   put("private_mbbs_fee", rowsOf<{ p: unknown }>(privateUg)[0]?.p);
-  put("deemed_mbbs_fee", rowsOf<{ p: unknown }>(deemedUgFees)[0]?.p);
+  for (const [key, x] of [
+    ["private_mbbs_state_fee", seatFees?.by.private.state],
+    ["private_mbbs_mgmt_fee", seatFees?.by.private.management],
+    ["private_mbbs_nri_fee", seatFees?.by.private.nri],
+    ["deemed_mbbs_fee", seatFees?.by.deemed.management],
+    ["deemed_mbbs_nri_fee", seatFees?.by.deemed.nri],
+  ] as const) if (x) put(key, [x.p10Fee, x.medianFee, x.p90Fee]);
   for (const r of rowsOf<{ o: string; p: unknown }>(pgFees)) {
     const key = r.o === "government" ? "govt_pg_fee" : r.o === "private" ? "private_pg_fee" : "deemed_pg_fee";
     put(key, r.p);
@@ -213,7 +224,7 @@ async function load(): Promise<LiveFigures> {
   return out;
 }
 
-const cached = unstable_cache(load, ["live-figures-v3"], { revalidate: 3600, tags: ["nmc", "closing-ranks", "mcc", "seat-data"] });
+const cached = unstable_cache(load, ["live-figures-v4"], { revalidate: 3600, tags: ["nmc", "closing-ranks", "mcc", "seat-data"] });
 
 export async function getLiveFigures(): Promise<LiveFigures> {
   try {

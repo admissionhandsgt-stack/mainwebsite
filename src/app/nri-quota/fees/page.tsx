@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { fitTitle, fitDescription } from "@/lib/seoTitle";
 import { getQuotaOverview } from "@/lib/quotaQueries";
 import { getDeemedQuotaSeats } from "@/lib/pgSeatData";
+import { getMbbsFees } from "@/lib/mbbsFees";
 import { getNriColleges } from "@/lib/nriColleges";
 import { resolveMetadata } from "@/lib/content";
 import QuotaPage from "@/components/quota/QuotaPage";
@@ -80,11 +81,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NriFeesPage() {
-  const [pg, ug, nri] = await Promise.all([
+  const [pg, ug, nri, mbbsFees] = await Promise.all([
     getQuotaOverview("nri", "pg"),
     getQuotaOverview("nri", "ug"),
     getNriColleges(),
+    getMbbsFees(),
   ]);
+  const mbbs = mbbsFees?.all.nri;
+  const [mbbsPrivate, mbbsDeemed] = [mbbsFees?.by.private.nri, mbbsFees?.by.deemed.nri];
   const pgNri = nri?.streams.pg;
 
   const faqs = [
@@ -109,10 +113,10 @@ export default async function NriFeesPage() {
         : `Some states keep NRI seats in government colleges; most NRI seats are at private colleges and deemed universities. "NRI" in one state is not the same seat as "NRI" in another.`,
     },
     {
-      q: "Do you publish NRI fees for MBBS?",
-      a: ug
-        ? `No, and deliberately. We hold ${inr(ug.seats)} MBBS NRI seat options and their closing ranks, but the UG counselling source lists unlabelled fee blocks per college without saying which quota each belongs to. Any MBBS NRI fee we printed would be a guess, and a guess about a fee of this size is the most expensive kind to get wrong. The rank ranges by quota are below; ask a counsellor for a fee and we will point you at the college's own notification.`
-        : "Not yet — the UG source does not publish a fee per quota.",
+      q: "What is the NRI quota fee for MBBS?",
+      a: mbbs
+        ? `At ${inr(mbbs.colleges)} colleges with a ${mbbsFees!.session} NRI fee, most charge ${money(mbbs.p10Fee)} to ${money(mbbs.p90Fee)} a year.${mbbsPrivate && mbbsDeemed ? ` The middle NRI seat costs about ${money(mbbsPrivate.medianFee)} a year at a private college and ${money(mbbsDeemed.medianFee)} at a deemed university.` : ""} Many colleges set the fee in US dollars, so the rupee amount moves with the exchange rate. The table above has it state by state, and each college's page has its own figure.`
+        : "It differs by state and college; a counsellor can give you the current figure for the colleges you are considering.",
     },
     {
       q: "Can an Indian student take an NRI seat?",

@@ -1,5 +1,6 @@
 import Link from "@/components/ui/Link";
 import { ArrowRight, Building2, Coins, FileText, Info, Landmark, RefreshCw, ShieldAlert } from "lucide-react";
+import { getMbbsFees } from "@/lib/mbbsFees";
 import { getNriColleges, type NriFeeSpread } from "@/lib/nriColleges";
 import { getQuotaStates } from "@/lib/quotaQueries";
 import { pageCopy } from "@/lib/pageCopy";
@@ -10,8 +11,8 @@ import { pageCopy } from "@/lib/pageCopy";
  * It was three cards of typed figures — MBBS NRI "annual tuition ₹15–25 lakh",
  * "development fee ₹50K–1 lakh", "total ₹85 L–1.35 Cr" — for which no source
  * existed: the UG counselling results publish no fee per quota at all. Now it
- * shows only what was published, for MD/MS, where every NRI seat carries the
- * college's own fee; and says plainly that MBBS is not covered, and why.
+ * shows only what was published: MD/MS, where every NRI seat carries the
+ * college's own fee, and MBBS from the official 2026-27 rows (lib/mbbsFees.ts).
  *
  * Middle-80% ranges and medians, never min–max: the extremes are a whole-course
  * dollar figure and a few non-clinical branches, and a range built on them
@@ -25,7 +26,7 @@ const money = (v: number | null | undefined) => {
   return `₹${v.toLocaleString("en-IN")}`;
 };
 
-function SpreadCard({ icon: Icon, title, sub, spread }: { icon: typeof Building2; title: string; sub: string; spread?: NriFeeSpread }) {
+function SpreadCard({ icon: Icon, title, sub, spread, seats }: { icon: typeof Building2; title: string; sub: string; spread?: NriFeeSpread; seats: string }) {
   if (!spread) return null;
   return (
     <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04),0_18px_40px_-22px_rgb(8_145_178/0.45)] md:p-5">
@@ -55,16 +56,16 @@ function SpreadCard({ icon: Icon, title, sub, spread }: { icon: typeof Building2
         </div>
       </dl>
       <p className="tnum mt-3.5 border-t border-border pt-3 text-[13px] text-muted-foreground">
-        Across {spread.colleges.toLocaleString("en-IN")} colleges with NRI MD/MS seats.
+        Across {spread.colleges.toLocaleString("en-IN")} colleges with {seats}.
       </p>
     </div>
   );
 }
 
 export default async function NRIFees() {
-  const [nri, states] = await Promise.all([getNriColleges(), getQuotaStates("nri", "pg")]);
+  const [nri, states, mbbs] = await Promise.all([getNriColleges(), getQuotaStates("nri", "pg"), getMbbsFees()]);
   const pg = nri?.streams.pg;
-  const copy = await pageCopy("page.nri.fees", { pg: (pg?.colleges ?? 0).toLocaleString("en-IN"), year: nri?.year ?? "" });
+  const copy = await pageCopy("page.nri.fees", { pg: (pg?.colleges ?? 0).toLocaleString("en-IN"), year: nri?.year ?? "", mbbs: (mbbs?.all.nri?.colleges ?? 0).toLocaleString("en-IN"), session: mbbs?.session ?? "" });
   const top = states.filter((s) => s.medianFee != null && s.colleges >= 3).slice(0, 8);
   const max = Math.max(1, ...top.map((s) => s.medianFee ?? 0));
 
@@ -85,12 +86,14 @@ export default async function NRIFees() {
           <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground md:text-base">{copy.intro}</p>
         </div>
 
-        {/* Three rows on a laptop (2026-10-21): the two fee cards with the MBBS note, the states with the
-            two deeper pages, then the checklist — every figure and line as before, 1,659px → about 1,000. */}
-        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {pg && <SpreadCard icon={Building2} title="Private colleges" sub="NRI seats filled by the state counselling" spread={pg.byOwnership.private} />}
-          {pg && <SpreadCard icon={Landmark} title="Deemed universities" sub="NRI seats in deemed universities" spread={pg.byOwnership.deemed} />}
-          <div className="rounded-2xl border border-primary/25 bg-primary-soft/60 p-4 md:col-span-2 md:p-5 lg:col-span-1">
+        {/* MBBS beside MD/MS (2026-12-30): the MBBS cards replaced a note that said no MBBS NRI fee could be printed — the
+            official 2026-27 rows name the seat. Then one note, the states with the two deeper pages, the checklist. */}
+        <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {mbbs && <SpreadCard icon={Building2} title="MBBS, private colleges" sub={`NRI fee a year, ${mbbs.session}`} spread={mbbs.by.private.nri} seats={`a ${mbbs.session} NRI fee`} />}
+          {mbbs && <SpreadCard icon={Landmark} title="MBBS, deemed universities" sub={`NRI fee a year, ${mbbs.session}`} spread={mbbs.by.deemed.nri} seats={`a ${mbbs.session} NRI fee`} />}
+          {pg && <SpreadCard icon={Building2} title="MD/MS, private colleges" sub="NRI seats filled by the state counselling" spread={pg.byOwnership.private} seats="NRI MD/MS seats" />}
+          {pg && <SpreadCard icon={Landmark} title="MD/MS, deemed universities" sub="NRI seats in deemed universities" spread={pg.byOwnership.deemed} seats="NRI MD/MS seats" />}
+          <div className="rounded-2xl border border-primary/25 bg-primary-soft/60 p-4 md:col-span-2 md:p-5 xl:col-span-4">
             <h3 className="flex items-center gap-2 font-heading text-lg font-bold text-foreground">
               <Info className="h-5 w-5 text-primary-strong" aria-hidden="true" />
               {copy.mbbs_title}

@@ -5,8 +5,8 @@
 //   undo: DELETE FROM fees WHERE level = 'ug' AND fee_source IS NOT NULL (all of it), or load the backup's rows again
 //
 // <rows.json>: { state, rows: [ { slug, seat, amount, currency?, period, label, source } ] }
-//   seat    state | private (the merit seat at a private college where management is a separate one: KEA) | management | nri | institutional | aiq | minority | all
-//   label   lib/chance.ts feeKind: "Tuition fee[ - note]" or "Fee (as printed) - note"
+//   seat    state | private (the merit seat at a private college where management is a separate one: KEA) | management | nri | institutional | aiq | minority | all | paid | nonnri (every seat but NRI) | general
+//   label   lib/chance.ts feeKind: "Tuition fee[ - note]" or "Fee (as printed)[ - note]"
 //   source  the order or notice, with its date and address
 // The colleges named in the file lose their earlier official MBBS rows first (written to --backup), so a re-run replaces.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -21,6 +21,7 @@ const USD = 95.9832; // the rate the MD/MS dollar fees use (FEE_TABLE_NOTE)
 const SEATS = {
   state: "State quota", private: "Private quota", management: "Management quota", nri: "NRI quota", institutional: "Institutional quota",
   aiq: "All India Quota", minority: "Minority quota", all: "All seats",
+  paid: "Deemed/Paid quota", nonnri: "Non-NRI quota", general: "General quota",
 };
 const PERIODS = new Set(["per year", "first year", "whole course", "per semester", "not stated"]);
 const { state, rows } = JSON.parse(readFileSync(file, "utf8"));

@@ -50,8 +50,15 @@ export default async function CollegesPage() {
       getNmcUgIndex(),
       getLiveFigures(),
     ]);
-    const figures = live.govt_mbbs_fee && live.private_mbbs_fee
-      ? { govtFee: live.govt_mbbs_fee, privateFee: live.private_mbbs_fee, privateFeeMedian: live.private_mbbs_fee_median ?? '' }
+    const figures = live.govt_mbbs_fee && live.private_mbbs_state_fee && live.private_mbbs_mgmt_fee
+      ? {
+          govtFee: live.govt_mbbs_fee,
+          stateFee: live.private_mbbs_state_fee,
+          stateMedian: live.private_mbbs_state_fee_median ?? '',
+          mgmtFee: live.private_mbbs_mgmt_fee,
+          mgmtMedian: live.private_mbbs_mgmt_fee_median ?? '',
+          nriMedian: live.private_mbbs_nri_fee_median ?? '',
+        }
       : undefined;
 
     // Carry the credit with each backdrop: three of these four are CC BY-SA,

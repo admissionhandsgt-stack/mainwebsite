@@ -27,7 +27,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     badge: nirf ? `NIRF ${nirf.year} #${nirf.rank}` : undefined,
     stats: [
       { value: s.seats ? ogNum(s.seats) : "", label: `${s.course} seats${s.seatsFromNmc ? " (NMC)" : ""}` },
-      { value: s.fee ? s.fee.replace(/\*$/, "").replace(/\s*\/yr$/, "") : "", label: "Fee a year (approx.)" },
+      { value: s.fee ? s.fee.replace(/\*$/, "").replace(/\s*\/yr$/, "") : "", label: s.feeOfficial ? "Fee a year, 2026-27" : "Fee a year (approx.)" },
       { value: s.established ? String(s.established) : "", label: "Founded" },
       { value: s.beds ? ogNum(s.beds) : "", label: "Hospital beds" },
     ],

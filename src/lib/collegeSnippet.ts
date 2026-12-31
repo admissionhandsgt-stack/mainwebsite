@@ -17,7 +17,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { collegeName, isDnbOnly } from "@/lib/collegeName";
 import { generalBands } from "@/lib/cutoffBands";
-import { approxFee, exactInr, feeKind, isYearlyFee } from "@/lib/chance";
+import { approxFee, exactFeeFor, exactInr, feeKind, isYearlyFee } from "@/lib/chance";
 import { clipMiddle, ugCourseLabel } from "@/lib/seoTitle";
 import {
   getCollege,
@@ -161,6 +161,8 @@ export interface CollegeSummary {
    * the exact lowest and highest yearly figures, "₹1,67,300 – ₹54,75,000".
    */
   fee: string | null;
+  /** MBBS: the official fee in its own period where none is a rupee fee a year ("₹4,500 a semester"); `fee` is null then. */
+  feeOther: { text: string; quota: string; tuition: boolean } | null;
   /** Set when `fee` is exact: the seats at each end (one row is one seat), and whether every figure is tuition alone. */
   feeOfficial: {
     lo: { quota: string; course: string; inr: number };
@@ -226,6 +228,14 @@ function summarise(
   const official = yearly.filter((f) => f.official && f.feeCurrency !== "USD");
   const lo = official.length ? official.reduce((a, b) => (b.feeInr! < a.feeInr! ? b : a)) : null;
   const hi = official.length ? official.reduce((a, b) => (b.feeInr! > a.feeInr! ? b : a)) : null;
+  // MBBS, official but not in rupees a year (a semester's fee in West Bengal and Goa, a dollar fee, a whole course): said in
+  // its own period. The seat most people ask about first: not the NRI one unless that is all there is.
+  const otherFee =
+    level === "ug" && !yearly.length
+      ? fees
+          .filter((f) => f.official && ((f.feeInr ?? 0) > 0 || (f.feeUsd ?? 0) > 0))
+          .sort((a, b) => Number(/^NRI/.test(a.quota)) - Number(/^NRI/.test(b.quota)) || (a.feeInr ?? 0) - (b.feeInr ?? 0))[0] ?? null
+      : null;
   const stipend = fees.reduce<number | null>((m, f) => (f.stipendY1Inr != null && f.stipendY1Inr > 0 && (m == null || f.stipendY1Inr > m) ? f.stipendY1Inr : m), null);
   const stipends = new Set(fees.map((f) => f.stipendY1Inr).filter((v): v is number => v != null && v > 0));
 
@@ -281,6 +291,13 @@ function summarise(
             tuition: official.every((f) => feeKind(f.feeLabel).kind === "tuition"),
           }
         : null,
+    feeOther: otherFee
+      ? {
+          text: exactFeeFor(otherFee.feeInr, otherFee.feePeriodicity, otherFee.feeUsd, otherFee.feeCurrency)!,
+          quota: otherFee.quota,
+          tuition: feeKind(otherFee.feeLabel).kind === "tuition",
+        }
+      : null,
     seats: nmcSeats ?? (level === "ug" ? extras?.intake ?? null : college.seatsTotal ?? null),
     branches: level === "pg" ? (nmcSeats && nmc ? nmc.pg.length : college.branchCount ?? null) : null,
     type,
@@ -441,7 +458,7 @@ export function collegeDescription(s: CollegeSummary): string {
   // tuition only when every figure is the tuition alone. `feeShort` drops the year when the sentence runs long.
   const o = s.feeOfficial;
   const range = o ? (o.lo.inr === o.hi.inr ? lakh(o.lo.inr) : `${lakh(o.lo.inr)} – ${lakh(o.hi.inr)}`) : null;
-  const fee = s.fee ? (o ? `${o.tuition ? "Tuition" : "Fees"} ${range} a year (2026-27)` : `Tuition ${s.fee} a year`) : null;
+  const fee = s.fee ? (o ? `${o.tuition ? "Tuition" : "Fees"} ${range} a year (2026-27)` : `Tuition ${s.fee} a year`) : s.feeOther ? `${s.feeOther.tuition ? "Tuition" : "Fee"} ${s.feeOther.text} (2026-27)` : null;
   const feeShort = s.fee ? (o ? `${o.tuition ? "Tuition" : "Fees"} ${range} a year` : fee) : null;
   const type = s.type ? `${s.type.toLowerCase()}${s.kind === "dnb" ? "" : " college"}` : null;
 

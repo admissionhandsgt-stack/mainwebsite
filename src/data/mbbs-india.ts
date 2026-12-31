@@ -132,12 +132,14 @@ export const mbbsData = {
   fees: {
     ranges: [
       { category: "Government colleges", range: "{govt_mbbs_fee} a year" },
-      { category: "Private colleges", range: "{private_mbbs_fee} a year" },
+      { category: "Private colleges, state or merit seat", range: "{private_mbbs_state_fee} a year" },
+      { category: "Private colleges, management seat", range: "{private_mbbs_mgmt_fee} a year" },
+      { category: "Private colleges, NRI seat", range: "{private_mbbs_nri_fee} a year" },
       { category: "Deemed universities", range: "{deemed_mbbs_fee} a year" },
-      { category: "Management & NRI quota", range: "Set by each college" },
+      { category: "Deemed universities, NRI seat", range: "{deemed_mbbs_nri_fee} a year" },
     ],
     disclaimer:
-      "The middle 80% of the yearly fees colleges published for the latest session: a government college's lowest published fee, and every fee a private college or deemed university publishes, because which one applies depends on your quota. Hostel, deposits and university charges are extra. Confirm the exact fee with the college or counselling authority before you plan around it.",
+      "The middle 80% of colleges, one yearly fee per college for each kind of seat. NRI fees set in US dollars are counted at the current rate. Hostel, deposits and university charges are extra. Confirm the exact fee with the college or counselling authority before you plan around it.",
   },
 
   whyUs: {
@@ -187,7 +189,7 @@ export const mbbsData = {
     },
     {
       question: "What is the fee structure for MBBS in government and private colleges?",
-      answer: "From the fees colleges published for the latest session: a government college usually charges {govt_mbbs_fee} a year (median {govt_mbbs_fee_median}). A private college publishes several fees, one per quota, most of them {private_mbbs_fee} a year (median {private_mbbs_fee_median}). Deemed universities mostly charge {deemed_mbbs_fee} a year (median {deemed_mbbs_fee_median}). Hostel, deposits and university charges are extra.",
+      answer: "From the fees colleges published for the latest session: a government college usually charges {govt_mbbs_fee} a year (median {govt_mbbs_fee_median}). A private college has a different fee for each kind of seat: a state or merit seat is mostly {private_mbbs_state_fee} a year (median {private_mbbs_state_fee_median}), a management seat {private_mbbs_mgmt_fee} (median {private_mbbs_mgmt_fee_median}) and an NRI seat {private_mbbs_nri_fee} (median {private_mbbs_nri_fee_median}). Deemed universities mostly charge {deemed_mbbs_fee} a year (median {deemed_mbbs_fee_median}), and {deemed_mbbs_nri_fee} on an NRI seat. Hostel, deposits and university charges are extra.",
     },
     {
       question: "What is the difference between AIQ and State Quota counselling?",

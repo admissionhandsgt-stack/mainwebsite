@@ -25,6 +25,7 @@ export default function CollegeGlance({ s }: { s: CollegeSummary }) {
       sub: s.fee.includes("–") ? `From ${seat(lo)} to ${seat(hi)}` : seat(lo),
     });
   } else if (s.fee) tiles.push({ label: "Tuition / year*", value: s.fee });
+  else if (s.feeOther) tiles.push({ label: `${s.feeOther.tuition ? "Tuition" : "Fee"}, 2026-27`, value: s.feeOther.text, sub: s.feeOther.quota });
   if (s.seats)
     tiles.push({
       label: s.kind === "ug" ? `${s.course} seats` : s.kind === "dnb" ? "DNB seats" : "PG seats",
@@ -56,10 +57,10 @@ export default function CollegeGlance({ s }: { s: CollegeSummary }) {
           </div>
         ))}
       </dl>
-      {(s.band || s.fee) && (
+      {(s.band || s.fee || s.feeOther) && (
         <p className="mt-3 max-w-[90ch] text-[12px] leading-relaxed text-muted-foreground">
           {s.band ? BAND_FOOTNOTE : ""}{" "}
-          {s.fee ? (s.feeOfficial ? FEE_FOOTNOTE_OFFICIAL : FEE_FOOTNOTE.replace(/^\*/, "")) : ""}
+          {s.feeOther ? FEE_FOOTNOTE_OFFICIAL : s.fee ? (s.feeOfficial ? FEE_FOOTNOTE_OFFICIAL : FEE_FOOTNOTE.replace(/^\*/, "")) : ""}
         </p>
       )}
     </div>
