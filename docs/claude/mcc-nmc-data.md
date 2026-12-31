@@ -711,6 +711,14 @@ hand stayed on the old code, and the automatic match then gave IMS & SUM Hospita
 Ten rows were moved and one wrong pair deleted (`scripts/sql/nmc_recoded_colleges_2026_12_31.sql`), and `lib/nmcSync.ts`
 now moves a person's pair to the new code at every sync. If a big college suddenly shows no seats, look here first.
 
+## NMC files M.D. Respiratory Medicine as a Diploma at 187 colleges (2026-12-31)
+
+The register gives "M.D. Respiratory Medicine/Tuberculosis & Respiratory Diseases" the type MD at 168 colleges (574 seats) and
+the type Diploma at 187 others (953 seats), never both at one college; 183 of the 185 we have a page for hold it as MD in
+counselling. Every count that filters `course_type IN ('MD','MS')` was short by those 953 seats. `courseType()` in
+`lib/nmcSync.ts` now goes by the course's own name, and `scripts/sql/nmc_md_filed_as_diploma_2026_12_31.sql` did the same to
+the rows in place. So our MD total is higher, and our diploma total lower, than a raw count by NMC's type column.
+
 ## Round 3 waits for NBEMS's revised result (MCC, 31 Dec 2026)
 
 MCC's line of 31 Dec: it is awaiting the revised result from NBEMS for Round 3 of NEET PG 2026. The wording is on the cut

@@ -100,6 +100,7 @@ const NAMED: Record<string, string> = {
   "chettinad-hospital-research-institute-kanchipuram": "Chettinad Hospital & Research Institute",
   "employees-state-insurance-coporation-medical-college-sanath-nagar": "ESIC Medical College, Sanath Nagar",
   "employees-state-insurance-corporation-medical-college-faridabad": "ESIC Medical College, Faridabad",
+  "tata-memorial-centre-mumbai": "Tata Memorial Centre",
   "esi-pgimsr-esi-hospital-basaidarapur-new-delhi": "ESI-PGIMSR, Basaidarapur",
   "ranchi-institute-of-nuero-psychiatry-and-allied-sciences-ranchi-jharkhand-834006": "Ranchi Institute of Neuro-Psychiatry and Allied Sciences",
   "government-medical-college-handwara-jammu-and-kashmir-ug": "Government Medical College, Handwara",
@@ -191,7 +192,7 @@ export const getTopBase = cache(unstable_cache(
       return shared.get(key(c))! > 1 && !c.short.toLowerCase().includes(place.toLowerCase()) ? { ...c, short: `${c.short}, ${place}` } : c;
     });
   },
-  ["top-colleges-base-v3"],
+  ["top-colleges-base-v4"],
   { revalidate: DAY, tags: ["nmc", "seat-data"] },
 ));
 
@@ -572,13 +573,32 @@ export async function getNirfRows(): Promise<{ year: number; source: string; row
   };
 }
 
-/** The hub: every type's leading ten, and the first two of each type in every branch and state. */
+export interface TopLargest {
+  /** With its city: "BJ Medical College" is one in Ahmedabad and one in Pune. */
+  short: string;
+  href: string | null;
+  seats: number;
+  /** Other colleges of the type with exactly as many seats: the one named is the first in the page's order. */
+  tied: number;
+}
+/** The college of each type with the most seats in a branch — a different answer branch by branch, where NIRF's order repeats itself. */
+const largestOf = (list: TopCollege[], key: string): Record<TopType, TopLargest | null> =>
+  Object.fromEntries(
+    TOP_TYPES.map((t) => {
+      const of = list.filter((c) => c.type === t && c.seats[key]);
+      const most = Math.max(0, ...of.map((c) => c.seats[key]));
+      const first = of.filter((c) => c.seats[key] === most).sort(order(key));
+      return [t, first[0] ? { short: [first[0].short, first[0].city].filter((x, i) => x && (i === 0 || !first[0].short.includes(x))).join(", "), href: hrefOf(first[0]), seats: most, tied: first.length - 1 } : null];
+    }),
+  ) as Record<TopType, TopLargest | null>;
+
+/** The hub: every type's leading ten, the largest department of each type in every branch, and the first two of each type in every state. */
 export async function getTopHub() {
   const [{ states, branches }, base] = await Promise.all([getTopIndex(), getTopBase()]);
   const page = await shape("type", base, undefined, 10);
   return {
     page,
-    branches: branches.map((branch) => ({ branch, top: topOf(base.filter((c) => c.seats[branch.key]), branch.key, 2) })),
+    branches: branches.map((branch) => ({ branch, largest: largestOf(base, branch.key) })),
     states: states.map((state) => {
       const list = base.filter((c) => c.state === state.state);
       return { state, seats: list.reduce((n, c) => n + (c.mbbs ?? 0), 0), top: topOf(list, undefined, 2) };

@@ -10,7 +10,7 @@ import { bare, say, sayNirf, topSession, topTokens } from "@/lib/topWords";
 import { topBand } from "@/lib/topEnd";
 import TopCollegesView, { leaderCards, MoreLine } from "@/components/top/TopCollegesView";
 import TopCard from "@/components/top/TopCard";
-import TopPlaces from "@/components/top/TopPlaces";
+import TopBranches from "@/components/top/TopBranches";
 import SectionHead from "@/components/ui/SectionHead";
 import { n } from "@/components/top/TopTable";
 
@@ -56,7 +56,7 @@ export default async function TopHubPage() {
     pageCopy("page.top", { ...tokens, name: "India" }).then((w) => topBand("India", { title: w.band_title, body: w.band_body })),
     pageModified(PATH, updated),
   ]);
-  const cards = (items: { slug: string; name: string; note: string; top: (typeof hub.branches)[number]["top"]; more: string }[]) =>
+  const cards = (items: { slug: string; name: string; note: string; top: (typeof hub.states)[number]["top"]; more: string }[]) =>
     items.map((x) => ({ id: x.slug, heading: x.name, note: x.note, top: x.top, href: topPath(x.slug), more: x.more }));
   return (
     <TopCollegesView
@@ -143,9 +143,7 @@ export default async function TopHubPage() {
       extra={
         <section id="branches" className="container-custom scroll-mt-20 pt-10 md:pt-14">
           <SectionHead icon="branch" title={c.branches_title} intro={c.branches_intro} />
-          <TopPlaces
-            items={cards(hub.branches.map((b) => ({ slug: b.branch.slug, name: b.branch.name, note: `${n(b.branch.colleges)} colleges · ${n(b.branch.seats)} seats`, top: b.top, more: `Best ${b.branch.name} colleges in India` })))}
-          />
+          <TopBranches rows={hub.branches} caption={bare(c.branches_title)} />
         </section>
       }
       places={{

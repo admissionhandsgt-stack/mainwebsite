@@ -74,6 +74,14 @@ async function fetchPage(page: number) {
   throw last instanceof Error ? last : new Error(String(last));
 }
 
+/**
+ * NMC files "M.D. Respiratory Medicine" under the type Diploma at 187 colleges (953 seats) and under MD at 168 others,
+ * never both at one college (2026-12-31). The course's own name decides: 183 of the 185 we have a page for hold it as MD in
+ * MCC's or the state's counselling. Left alone, half the country's chest departments vanish from every MD/MS count.
+ */
+const courseType = (name: string, type: string | null) =>
+  type === "Diploma" ? (/^M\.\s?D\./i.test(name) ? "MD" : /^M\.\s?S\./i.test(name) ? "MS" : type) : type;
+
 /** Every row of the register, deduplicated on (college, course). */
 export async function fetchRegister(): Promise<NmcRow[]> {
   const first = await fetchPage(1);
@@ -91,7 +99,7 @@ export async function fetchRegister(): Promise<NmcRow[]> {
     seen.set(`${code}|${course}`, {
       college_code: code,
       course_name: course,
-      course_type: str(r.course_type),
+      course_type: courseType(course, str(r.course_type)),
       college_id: int(r.college_id),
       college_name: name,
       state_name: str(r.state_name),

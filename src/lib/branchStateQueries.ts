@@ -60,6 +60,10 @@ export const SEARCH_NAME: Record<string, string> = {
   "MD Anaesthesiology": "MD Anesthesia",
   // NMC's own name for the course, and the one typed ("md respiratory medicine seats in karnataka").
   "MD Tuberculosis & Respiratory Diseases": "MD Respiratory Medicine",
+  // Search Console, 1 Oct – 30 Dec 2026: "community medicine" 59 impressions and "biochemistry" 139, to none for "social &
+  // preventive" or "bio-chemistry". NMC writes both the searched way.
+  "MD Social & Preventive Medicine": "MD Community Medicine",
+  "MD Bio-Chemistry": "MD Biochemistry",
 };
 
 export const MIN_STATE_COLLEGES = 5;

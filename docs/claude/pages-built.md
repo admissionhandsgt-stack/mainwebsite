@@ -456,7 +456,9 @@ ours for them.
   includes DM/MCh-only institutes. A stipend or fee marked \* is a listing's figure, not an official one.
 - **A state or branch with too little data has no page** (404), so nothing thin is published; its colleges are still named
   on the wider page. Before adding a family member check the same floor in `lib/topColleges.ts`.
-- **Code:** `lib/topColleges.ts` (data, cache key `top-colleges-base-v3`; `NAMED` = the name people know a college by),
+- **The hub's branches are one table, not cards** (same day): 22 cards named the same six NIRF colleges over 8,000 phone
+  pixels. The table names the largest department of each kind instead, which differs by branch.
+- **Code:** `lib/topColleges.ts` (data, cache key `top-colleges-base-v4`; `NAMED` = the name people know a college by),
   `lib/topWords.ts`, `lib/topEnd.ts`, `components/top/*`. Copy: Admin → Content, groups `page.top*` and
   `page.pg_branch_state.body` (`best_*`). `TopCue` is the link card other pages carry.
 - `siteStateSlug` exists because NMC says Puducherry and the site's older pages say `pondicherry`.

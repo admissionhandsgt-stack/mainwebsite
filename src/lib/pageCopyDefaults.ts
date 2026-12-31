@@ -2170,7 +2170,12 @@ export const PAGE_COPY = {
       deemed_title: { label: "Deemed — heading", value: "Top deemed medical universities in India" },
       types_intro: { label: "Type tables — line", long: true, value: "NIRF's rank first, then MD/MS seats. The fee is MBBS tuition for one year." },
       branches_title: { label: "Branches — heading", value: "Best colleges for each MD/MS branch" },
-      branches_intro: { label: "Branches — line", long: true, value: "The first two of each kind for the branch, with their seats in it. Open a branch for the full lists, fees and stipends." },
+      branches_intro: {
+        label: "Branches — line",
+        long: true,
+        value: "Open a branch for its best government, private and deemed colleges, with fees and stipends. Here, the college of each kind with the most seats in it on NMC's register.",
+        was: ["The first two of each kind for the branch, with their seats in it. Open a branch for the full lists, fees and stipends."],
+      },
       states_title: { label: "States — heading", value: "Top medical colleges, state by state" },
       states_intro: { label: "States — line", long: true, value: "The first two of each kind in the state, with their MD/MS seats." },
       faq: {
