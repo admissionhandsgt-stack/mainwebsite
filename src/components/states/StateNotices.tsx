@@ -1,6 +1,7 @@
 import NoticeSummary from "@/components/states/NoticeSummary";
 import { BellRing, ExternalLink } from "lucide-react";
 import { pageCopy } from "@/lib/pageCopy";
+import { counsellingYear } from "@/lib/counselStates";
 import { getStateNotices } from "@/lib/stateNotices";
 import SectionHead from "@/components/ui/SectionHead";
 import Link from "@/components/ui/Link";
@@ -17,8 +18,9 @@ export default async function StateNotices({ state, level }: { state: string; le
   const notices = await getStateNotices(state, level);
   if (!notices.length) return null;
   const exam = level === "pg" ? "NEET PG" : "NEET UG";
-  // The year the newest notice was published in: the counselling the list is about.
-  const year = new Date(notices[0].on).getFullYear();
+  // The counselling the newest notice belongs to: one of January 2027 is still the 2026 counselling's (2027-01-02: Madhya
+  // Pradesh's page said "counselling 2027").
+  const year = counsellingYear(new Date(notices[0].on));
   const copy = await pageCopy("site.state_notices", { state, exam, year });
   return (
     <section className="container-custom pt-10 md:pt-14">
