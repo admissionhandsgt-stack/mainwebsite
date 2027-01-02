@@ -22,7 +22,8 @@ import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import EligibilityCheck from "@/components/reduction/EligibilityCheck";
 import ReadinessCheck from "@/components/reduction/ReadinessCheck";
 import RevisedMarks from "@/components/reduction/RevisedMarks";
-import RoundVacancy, { ROUND_VACANCY, vacancyFigures } from "@/components/reduction/RoundVacancy";
+import RoundVacancy, { vacancyFigures } from "@/components/reduction/RoundVacancy";
+import { getRoundVacancy } from "@/lib/mccVacancy";
 import { atOrBelowPct, ordinal, percentileRows } from "@/lib/percentileMarks";
 import { getAfterReduction, type AfterReduction } from "@/lib/cutoffReductionSeats";
 import { hinglishFaqs } from "@/lib/hinglishFaq";
@@ -67,7 +68,7 @@ function notices(all: QualifyingNotice[], year: number) {
 }
 
 async function load() {
-  const [red, tables, typed, all] = await Promise.all([getCutReduction(), getScoreTables("pg").catch(() => [] as ScoreTable[]), getTypedLowered(), getQualifyingNotices()]);
+  const [red, tables, typed, all, vac] = await Promise.all([getCutReduction(), getScoreTables("pg").catch(() => [] as ScoreTable[]), getTypedLowered(), getQualifyingNotices(), getRoundVacancy()]);
   const year = red.year;
   const cur = notices(all, year);
   // Last year with a lowered row in NBEMS's notices: the reduction this page shows as precedent.
@@ -88,7 +89,7 @@ async function load() {
   // MCC's or NBEMS's word that no reduction has been decided ("Advisory for Fake Notice regarding Percentile Reduction",
   // MCC Notice No. 15 of 03.12.2026): the year's answer while nothing has been lowered.
   const adv = notice ? null : red.advisories[0] ?? null;
-  return { red, year, cur, prevYear, prev, tCur, tPrev, notice, after, adv };
+  return { red, year, cur, prevYear, prev, tCur, tPrev, notice, after, adv, vac };
 }
 
 /** The source a link comes from, for the badge on a typed update line. */
@@ -149,10 +150,10 @@ function pctTokens(d: Loaded) {
   };
 }
 
-/** MCC's Round 3 vacancy lists (src/data/mccVacancy2026Round3.json), for the year they belong to only. */
+/** MCC's Round 3 vacancy lists (lib/mccVacancy.ts), for the year they belong to only. */
 function vacTokens(d: Loaded) {
-  if (ROUND_VACANCY.year !== d.year) return { vac_on: "", vac_clear: "", vac_virtual: "", vac_colleges: "", vac_clinical: "", vac_aiq: "", vac_paid: "", vac_dnb: "", vac_top: "" };
-  const f = vacancyFigures();
+  if (d.vac.year !== d.year) return { vac_on: "", vac_clear: "", vac_virtual: "", vac_colleges: "", vac_clinical: "", vac_aiq: "", vac_paid: "", vac_dnb: "", vac_top: "" };
+  const f = vacancyFigures(d.vac);
   return {
     vac_on: f.on,
     vac_clear: n(f.clear),
@@ -768,6 +769,7 @@ export default async function NeetPgCutOffReductionPage() {
         <section className="container-custom pt-10 md:pt-14" id="round3-vacancy">
           <SectionHead icon="college" title={c.vac_title} intro={c.vac_intro} />
           <RoundVacancy
+            data={d.vac}
             placement="cut_reduction_vacancy"
             labels={labels}
             copy={{

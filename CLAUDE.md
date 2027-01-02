@@ -31,6 +31,7 @@ Owner preferences and cross-session decisions also live in auto-memory (`MEMORY.
 
 **Data and claims**
 - One row is one seat; never print a college's closing rank — bands only, and group figures only over 3+ colleges (both rules are in full below). Ranks never go to analytics, only `rank_band`.
+- MCC's NEET PG schedules and Round 3 vacancy lists read, check and post themselves (`mcc-nmc-data.md`, 2027-01-02): look at `mcc_schedule_files` / `mcc_vacancy_lists` before typing a date or a count by hand; rules in words are still a person's job.
 - State counselling rounds of the year in progress never go into `closing_ranks` or the predictor; they live in `state_round_cuts` (`state-rounds.md`). PG closing ranks are AIRs since migration 0045.
 - `pg_seat_terms` is a third-party listing: never call it official or verified, never print its bond or seat-leaving figures, never write "third-party data service" (`bond-and-stipend.md`).
 - Fees: an official 2026-27 notice wins; a whole-course or period-not-stated fee is never a year's fee; a fee of 0 means "not published"; tuition shown alone and labelled (`mcc-nmc-data.md`).

@@ -13,6 +13,9 @@ fetch karta rahe… har 2-2 min… turant banade".
     2024 and 2025 results (D:/Gulshan/PG/Website/extracted-data/_scripts/parse_allotments.py) — in
     four processes, into mcc_allotments_staging; then the app ("ingest") maps courses and colleges,
     replaces the round in mcc_allotments, refreshes the pages, alerts the team and pings IndexNow.
+  - MCC's round schedules and vacancy lists the same way (2027-01-02): the tables of a schedule PDF go to the app, which
+    checks them and changes the round's dates; a vacancy list is counted here and goes in only if its rows add up to the
+    total MCC prints.
   - A provisional result is replaced when MCC posts the final one. A PDF that yields too few rows is
     not a result (a notice about one) and is marked parse_failed, never published as one.
 
@@ -20,18 +23,22 @@ Run in the compose project as service `mcc-worker`. For testing on a dev machine
   python -P worker.py --parse <file.pdf>               # parse only, print counts, touch nothing
   python -P worker.py --once                           # one check against MCC, with the database
   python -P worker.py --parse-added <file.pdf>         # read a "newly added seats" PDF, print counts, touch nothing
+  python -P worker.py --parse-vacancy <file.pdf>       # count a vacancy list, touch nothing
+  python -P worker.py --titles                         # what the lists on MCC's pages now are taken for, touch nothing
 """
 
 import datetime as dt
 import html as htmllib
+import json
 import os
 import re
 import sys
 import tempfile
 import time
 import traceback
+from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 import pdfplumber
 
@@ -54,7 +61,9 @@ PAGES = [
 ]
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Safari/537.36"
 HOT_EVERY = 120
-COLD_EVERY = 1800
+COLD_EVERY = 900
+# A schedule or a vacancy list older than this is history: the pages have had it, or a newer one stands.
+RECENT_DAYS = 10
 PROCESSES = int(os.environ.get("MCC_PARSE_PROCESSES", "4"))
 MIN_ROWS = {"Round 1": 2000, "Round 2": 1000, "Round 3": 1000, "Stray Vacancy Round": 200, "Special Stray Vacancy Round": 100}
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
@@ -160,6 +169,8 @@ WORDS = {"1": 1, "i": 1, "one": 1, "2": 2, "ii": 2, "two": 2, "3": 3, "iii": 3, 
 # PG Counselling 2025" are results; "Notice for Final Result for Round-III…" is a notice about one.
 NOT_A_RESULT = re.compile(r"schedule|seat\s*matrix|corrigendum|notice|mock|choice|registration|guideline|vacancy\s*position|retain|reporting|fee|refund|bulletin|delay", re.I)
 YEAR_RE = re.compile(r"\b(20\d\d)\b")
+# "… Round 3 dated 01.01.2027": the day of the notice, not the year of the counselling.
+DATED_RE = re.compile(r"\b\d{1,2}\s*[./-]\s*\d{1,2}\s*[./-]\s*20\d\d\b|\b\d{1,2}(?:st|nd|rd|th)?\s+[a-z]{3,9}\.?,?\s+20\d\d\b", re.I)
 
 
 def classify(title):
@@ -206,8 +217,9 @@ def fetch_links():
 def of_year(title, url, year):
     """Is this link part of the `year` counselling? A year in the title must be that year. With none,
     the upload path decides — and the path is the upload date, not the counselling: 2025's round 3
-    result sits under /uploads/2026/02/. A counselling runs from about July to the next March."""
-    named = {int(y) for y in YEAR_RE.findall(title)}
+    result sits under /uploads/2026/02/. A counselling runs from about July to the next March. A date in
+    the title is no counselling year: "Schedule, Round 3 dated 01.01.2027" is 2026's (missed until 2 Jan 2027)."""
+    named = {int(y) for y in YEAR_RE.findall(DATED_RE.sub(" ", title))}
     if named:
         return year in named
     m = re.search(r"/uploads/(20\d\d)/(\d\d)/", url)
@@ -342,6 +354,231 @@ def handle_added(conn, year, title, url):
     if code != 200:
         raise RuntimeError(f"app added-seats answered {code}: {text}")
     log(conn, "live", f"added seats: {text}")
+
+
+# ------------------------------------------------------- schedules and vacancy lists (2027-01-02)
+
+MCC_HOSTS = ("cdnbbsr.s3waas.gov.in", "mcc.nic.in")
+NOT_PG = re.compile(r"\bmds\b|super\s*speciali|\bss\b|dm\s*/\s*m\.?\s*ch|\bug\b|mbbs|\bbds\b|nursing", re.I)
+VACANCY_RE = re.compile(r"\b(clear|virtual)\s+vacanc(?:y|ies)\b.*?\bround\s*[-–:]?\s*(1|2|3|i{1,3})\b", re.I)
+CAT = {"OP": "Open", "BC": "OBC", "SC": "SC", "ST": "ST", "EW": "EWS"}
+
+
+def posted_on(url):
+    """The day MCC uploaded a file: the stamp its name starts with, which has to agree with the folder it sits in."""
+    m = re.search(r"/uploads/(20\d\d)/(\d\d)/(20\d\d)(\d\d)(\d\d)\d*\.pdf", url, re.I)
+    if not m or (m.group(1), m.group(2)) != (m.group(3), m.group(4)):
+        return None
+    try:
+        return dt.date(int(m.group(3)), int(m.group(4)), int(m.group(5)))
+    except ValueError:
+        return None
+
+
+def is_recent(url):
+    day = posted_on(url)
+    today = dt.datetime.now(IST).date()
+    return bool(day) and dt.timedelta(0) <= today - day <= dt.timedelta(days=RECENT_DAYS)
+
+
+def _pg_pdfs(links, year, wanted):
+    """(title, url) of this counselling's PG PDFs whose title is `wanted`, once each, oldest first — a later notice has
+    the last word. The title is judged before a file counts as seen: MCC links each file twice, by title and by "View"."""
+    out, seen = [], set()
+    for title, url in reversed(links):
+        if url in seen or not wanted(title) or not url.lower().split("?")[0].endswith(".pdf") or urlparse(url).hostname not in MCC_HOSTS:
+            continue
+        if (NOT_PG.search(title) and not re.search(r"md\s*/\s*ms", title, re.I)) or not of_year(title, url, year):
+            continue
+        seen.add(url)
+        out.append((title, url))
+    return sorted(out, key=lambda x: posted_on(x[1]) or dt.date.min)
+
+
+def schedule_candidates(links, year):
+    return _pg_pdfs(links, year, lambda t: re.search(r"schedule", t, re.I) and not VACANCY_RE.search(t))
+
+
+def vacancy_candidates(links, year):
+    """(title, url, kind, round) of the clear and virtual vacancy lists."""
+    found = [(t, u, VACANCY_RE.search(t)) for t, u in _pg_pdfs(links, year, VACANCY_RE.search)]
+    return [(t, u, m.group(1).lower(), f"Round {WORDS[m.group(2).lower()]}") for t, u, m in found]
+
+
+def extract_schedule(path):
+    """The PDF's tables, cell by cell (None = part of the cell before it), and its words. The app reads them."""
+    tables, text = [], []
+    with pdfplumber.open(path) as pdf:
+        for page in pdf.pages[:6]:
+            for t in page.extract_tables():
+                tables.append([[None if c is None else str(c) for c in row] for row in t])
+            text.append(page.extract_text() or "")
+            page.close()
+    return tables, "\n".join(text)
+
+
+def _vacancy_pages(job):
+    path, lo, hi = job
+    out = []
+    with pdfplumber.open(path) as pdf:
+        for i in range(lo, hi):
+            page = pdf.pages[i]
+            out.extend([clean(c) for c in r] for r in page.extract_table() or [] if r)
+            page.close()
+    return out
+
+
+def read_vacancy(path, processes=PROCESSES):
+    """Every row of a vacancy list, and the total MCC prints at its foot. A list is 900 pages and more: read in chunks."""
+    with pdfplumber.open(path) as pdf:
+        n = len(pdf.pages)
+    jobs = [(path, i, min(i + 40, n)) for i in range(0, n, 40)]
+    if processes > 1 and len(jobs) > 1:
+        with ProcessPoolExecutor(max_workers=processes) as pool:
+            chunks = list(pool.map(_vacancy_pages, jobs))
+    else:
+        chunks = [_vacancy_pages(j) for j in jobs]
+    rows, printed, header = [], None, None
+    for cells in (c for chunk in chunks for c in chunk):
+        if cells[0] == "StateName":
+            header = cells
+        elif header is None or not cells[-1].isdigit():
+            continue
+        # MCC's own total: a count with nothing else in its row, or only the word "Total" (its lists of 2 Jan 2027).
+        elif cells[0].lower() in ("", "total", "grand total") and not any(cells[1:-1]):
+            printed = int(cells[-1])
+        elif len(cells) == len(header):
+            rows.append(dict(zip(header, cells)))
+    return rows, printed
+
+
+def count_vacancy(rows):
+    """Seats by branch, quota, state and category. No college is named: a college's vacant seats are counselling work."""
+    by_branch = defaultdict(lambda: {"seats": 0, "quotas": defaultdict(int)})
+    by_quota, by_state, by_cat = defaultdict(int), defaultdict(int), defaultdict(int)
+    colleges = set()
+    for r in rows:
+        n = int(r["TotalSeats"])
+        m = re.search(r"\(([A-Z0-9][A-Z0-9 -]*)\)\s*$", r["Branch"])
+        b = by_branch[m.group(1).replace(" ", "") if m else r["Branch"]]
+        # "Master of Public Health -" wrapped after its dash: the space behind it is the PDF's, not a typo.
+        b["name"] = re.sub(r"\s-(?=\w)", " - ", re.sub(r"\s*\([A-Z0-9][A-Z0-9 -]*\)\s*$", "", r["Branch"]))
+        b["seats"] += n
+        b["quotas"][r["Quota"]] += n
+        by_quota[r["Quota"]] += n
+        by_state[r["StateName"]] += n
+        cat = r["Category"].split()[0]
+        by_cat[CAT.get(cat, cat)] += n
+        colleges.add((r["StateName"], r["Institute"][:80]))
+    # A branch name that wrapped onto a second line can lose its "(CODE)": fold it into the branch it is the start of.
+    coded = lambda k: re.fullmatch(r"[A-Z0-9-]+", k)
+    for name in [k for k in by_branch if not coded(k)]:
+        home = [k for k, v in by_branch.items() if k != name and coded(k) and v["name"].startswith(name)]
+        if len(home) == 1:
+            src, dst = by_branch.pop(name), by_branch[home[0]]
+            dst["seats"] += src["seats"]
+            for q, v in src["quotas"].items():
+                dst["quotas"][q] += v
+    most = lambda d: dict(sorted(d.items(), key=lambda x: -x[1]))
+    return {
+        "total": sum(by_quota.values()),
+        "colleges": len(colleges),
+        "branches": sorted(({"code": k, "name": v["name"], "seats": v["seats"], "quotas": dict(v["quotas"])} for k, v in by_branch.items()), key=lambda x: -x["seats"]),
+        "quotas": most(by_quota),
+        "states": most(by_state),
+        "categories": most(by_cat),
+    }
+
+
+def download(url, path, limit_mb):
+    # Only MCC's own hosts: a schedule's address can also come from the app's queue.
+    if urlparse(url).scheme != "https" or urlparse(url).hostname not in MCC_HOSTS:
+        raise RuntimeError("not a file on MCC's site")
+    with requests.get(url, headers={"user-agent": UA}, stream=True, timeout=120) as r:
+        r.raise_for_status()
+        size = 0
+        with open(path, "wb") as f:
+            for chunk in r.iter_content(1 << 16):
+                size += len(chunk)
+                if size > limit_mb * 1024 * 1024:
+                    raise RuntimeError(f"PDF over {limit_mb} MB")
+                f.write(chunk)
+
+
+def call_app_file(action, year, url):
+    r = requests.post(
+        os.environ.get("MCC_APP_URL", "http://app:8150") + "/api/cron/mcc-results",
+        headers={"x-cron-secret": os.environ["CRON_SECRET"], "content-type": "application/json"},
+        json={"action": action, "year": year, "url": url},
+        timeout=300,
+    )
+    if r.status_code != 200:
+        raise RuntimeError(f"app {action} answered {r.status_code}: {r.text[:300]}")
+    return r.text[:500]
+
+
+def handle_schedules(conn, year, links=None):
+    """New schedule PDFs on MCC's pages, and the ones the app queued from a notice: their tables to the app."""
+    for title, url in schedule_candidates(links or [], year):
+        if is_recent(url):
+            conn.execute(
+                "INSERT INTO mcc_schedule_files (url, year, title, posted_on) VALUES (%s, %s, %s, %s) ON CONFLICT (url) DO NOTHING",
+                (url, year, title, posted_on(url)),
+            )
+    conn.commit()
+    todo = conn.execute(
+        """SELECT url, title FROM mcc_schedule_files
+            WHERE status IN ('detected', 'late') OR (status IN ('error', 'read') AND updated_at < now() - interval '10 minutes')
+            ORDER BY posted_on, detected_at LIMIT 10"""
+    ).fetchall()
+    for url, title in todo:
+        try:
+            log(conn, "found", f"{year} schedule: {title} — {url}")
+            with tempfile.TemporaryDirectory() as tmp:
+                path = os.path.join(tmp, "schedule.pdf")
+                download(url, path, 40)
+                tables, text = extract_schedule(path)
+            conn.execute(
+                "UPDATE mcc_schedule_files SET status = 'read', tables = %s::jsonb, body = %s, reason = NULL, updated_at = now() WHERE url = %s",
+                (json.dumps(tables, ensure_ascii=False).replace("\\u0000", ""), text.replace("\x00", "")[:60000], url),
+            )
+            conn.commit()
+            log(conn, "live", f"schedule: {call_app_file('schedule', year, url)}")
+        except Exception as e:  # noqa: BLE001
+            conn.rollback()
+            conn.execute("UPDATE mcc_schedule_files SET status = 'error', reason = %s, updated_at = now() WHERE url = %s", (f"{type(e).__name__}: {e}"[:1000], url))
+            conn.commit()
+            log(conn, "error", f"schedule {url}: {type(e).__name__}: {e}")
+
+
+def handle_vacancy(conn, year, title, url, kind, rnd):
+    cur = conn.execute("SELECT status, now() - updated_at < interval '30 minutes' FROM mcc_vacancy_lists WHERE url = %s", (url,)).fetchone()
+    if cur and (cur[0] in ("live", "parse_failed") or (cur[0] == "error" and cur[1])):
+        return
+    conn.execute(
+        """INSERT INTO mcc_vacancy_lists (url, year, round, kind, title, posted_on, status) VALUES (%s, %s, %s, %s, %s, %s, 'parsing')
+           ON CONFLICT (url) DO UPDATE SET status = 'parsing', title = EXCLUDED.title, updated_at = now(), error = NULL""",
+        (url, year, rnd, kind, title, posted_on(url)),
+    )
+    conn.commit()
+    log(conn, "found", f"{year} {rnd} {kind} vacancies: {title} — {url}")
+    started = time.time()
+    with tempfile.TemporaryDirectory() as tmp:
+        path = os.path.join(tmp, "vacancy.pdf")
+        download(url, path, 80)
+        rows, printed = read_vacancy(path)
+    seats = sum(int(r["TotalSeats"]) for r in rows)
+    # Only a list whose rows add up to MCC's own printed total goes in; anything else waits for a person.
+    ok = bool(rows) and printed is not None and seats == printed and all(r["Category"] and r["Quota"] and r["Branch"] for r in rows)
+    msg = None if ok else f"{len(rows)} rows, {seats} seats, MCC's total {printed} — not loaded"
+    conn.execute(
+        """UPDATE mcc_vacancy_lists SET status = %s, rows = %s, seats = %s, printed_total = %s, summary = %s::jsonb, error = %s, updated_at = now()
+            WHERE url = %s""",
+        ("staged" if ok else "parse_failed", len(rows), seats, printed, json.dumps(count_vacancy(rows), ensure_ascii=False) if ok else None, msg, url),
+    )
+    conn.commit()
+    log(conn, "parsed" if ok else "error", f"{rnd} {kind} vacancies: {msg or f'{len(rows)} rows, {seats} seats = MCC total, {time.time() - started:.0f}s'}")
+    log(conn, "live" if ok else "error", f"{rnd} {kind} vacancies: {call_app_file('vacancy', year, url)}")
 
 
 # ------------------------------------------------------------------ the database
@@ -507,6 +744,22 @@ def check(conn):
     except Exception as e:  # noqa: BLE001
         conn.rollback()
         log(conn, "error", f"added seats check: {type(e).__name__}: {e}")
+    # Round schedules and vacancy lists, each on its own: one that fails leaves the rest alone.
+    try:
+        handle_schedules(conn, year, links)
+    except Exception as e:  # noqa: BLE001
+        conn.rollback()
+        log(conn, "error", f"schedules check: {type(e).__name__}: {e}")
+    for title, url, kind, rnd in vacancy_candidates(links, year):
+        if not is_recent(url):
+            continue
+        try:
+            handle_vacancy(conn, year, title, url, kind, rnd)
+        except Exception as e:  # noqa: BLE001
+            conn.rollback()
+            conn.execute("UPDATE mcc_vacancy_lists SET status = 'error', error = %s, updated_at = now() WHERE url = %s", (f"{type(e).__name__}: {e}"[:1000], url))
+            conn.commit()
+            log(conn, "error", f"vacancies {url}: {type(e).__name__}: {e}")
     return year, len(links), sorted(found)
 
 
@@ -526,6 +779,23 @@ def main():
         print(f"rows {len(rows)}, seats {sum(r[7] for r in rows)}, MCC's total {printed}")
         for r in rows[:3]:
             print(r)
+        return
+    if "--parse-vacancy" in sys.argv:
+        t = time.time()
+        rows, printed = read_vacancy(sys.argv[sys.argv.index("--parse-vacancy") + 1])
+        c = count_vacancy(rows)
+        print(f"rows {len(rows)}, seats {c['total']}, MCC's total {printed}, colleges {c['colleges']}, {time.time() - t:.0f}s")
+        print({k: c[k] for k in ("quotas", "categories")}, [(b["name"], b["seats"]) for b in c["branches"][:5]])
+        return
+    if "--titles" in sys.argv:
+        year = int(sys.argv[sys.argv.index("--titles") + 1]) if sys.argv[-1].isdigit() else dt.datetime.now(IST).year
+        links = fetch_links()
+        for rnd, (title, kind, url) in sorted(candidates(links, year).items()):
+            print("result  ", rnd, kind, "|", title)
+        for title, url in schedule_candidates(links, year):
+            print("schedule", "recent" if is_recent(url) else "old   ", posted_on(url), "|", title)
+        for title, url, kind, rnd in vacancy_candidates(links, year):
+            print("vacancy ", "recent" if is_recent(url) else "old   ", posted_on(url), rnd, kind, "|", title)
         return
     if "--test" in sys.argv:
         # The whole path short of publishing, on a PDF already held: parse, stage, the app's ingest
@@ -566,6 +836,9 @@ def main():
                         log(conn, "check", f"{y}: {n} links on MCC's PG pages, results seen: {', '.join(rounds) or 'none'}; {'result window' if hot else 'quiet'}")
                     conn.execute("DELETE FROM mcc_worker_log WHERE id < (SELECT MAX(id) - 5000 FROM mcc_worker_log)")
                     conn.commit()
+                else:
+                    # A schedule the app queued from a notice is read within a minute, not at the next look at MCC.
+                    handle_schedules(conn, year)
         except Exception:
             traceback.print_exc()
         if once:

@@ -33,8 +33,8 @@ export const SOURCES = {
   },
   // 4 Dec 2026: after the Delhi High Court's order of 3 Dec (W.P.(C) 17874/2026), MCC reopened resignation of Round 1 and
   // Round 2 seats, 5 PM of 4 Dec to 12 noon of 7 Dec, with the deposit forfeited, and put every other candidate activity on
-  // hold until it closes (Notice No. 16, Ref. U-12021/09/2026-MEC). If MCC extends it, change the two `leaving` lines below.
-  // 7 Dec 2026: MCC extended it to 6 PM of 7 Dec (resign7Dec) — the two lines now say so.
+  // hold until it closes (Notice No. 16, Ref. U-12021/09/2026-MEC). 7 Dec 2026: MCC
+  // extended it to 6 PM of 7 Dec (resign7Dec).
   resign4Dec: {
     title: "Notice No. 16: resignation of Round 1 and Round 2 seats reopened",
     by: "MCC, DGHS",
@@ -46,6 +46,27 @@ export const SOURCES = {
     by: "MCC, DGHS",
     date: "7 Dec 2026",
     url: "https://mcc.nic.in/the-resignation-for-round-1-and-round-2-of-pg-2026-further-extended-till-600-pm-07-12-2026/",
+  },
+  // 21–23 Dec and from 24 Dec 2026: two more windows, the last called the final opportunity (till 28 Dec, then extended to
+  // 10 AM of 31 Dec, resign31Dec). Notice No. 18 says those who
+  // resigned may register again for round 3; No. 19 (1 Jan 2027) says how. Both replace "resigning takes you out of round 3".
+  notice18: {
+    title: "Notice No. 18: final opportunity to resign a Round 1 or Round 2 seat",
+    by: "MCC, DGHS",
+    date: "24 Dec 2026",
+    url: `${B}/2026/12/202612241553575771.pdf`,
+  },
+  resign31Dec: {
+    title: "Notice: resignation portal extended till 10:00 AM on 31.12.2026",
+    by: "MCC, DGHS",
+    date: "29 Dec 2026",
+    url: "https://mcc.nic.in/on-the-requests-received-from-candidates-the-resignation-portal-has-been-extended-till-1000-am-on-31-12-2026/",
+  },
+  notice19: {
+    title: "Notice No. 19: Round 3 for candidates who resigned, and unlocking of Round 3 choices",
+    by: "MCC, DGHS",
+    date: "1 Jan 2027",
+    url: `${B}/2027/01/202701011763134476.pdf`,
   },
   userGuide: {
     title: "Candidate User Guide: NEET PG Counselling 2026",
@@ -102,27 +123,27 @@ export const ROUND_RULES: RoundRule[] = [
     round: "Round 1",
     choices: "Fill and lock your choices. You can add, delete and reorder them until you lock; whatever is saved is locked automatically at the time MCC notifies.",
     upgrade: "After the result you choose Freeze (join the seat in person, no upgrade) or Float (documents verified online, and you say yes to an upgrade in round 2 — no visit needed).",
-    leaving: "Free exit: a round 1 seat can be left without losing the security deposit, and you can take part in round 2 without registering again. In 2026 MCC allowed resignation of a round 1 seat without forfeiture up to 6:00 PM on 9 Nov 2026. A round 1 seat kept through round 2 without an upgrade can be resigned from 2:00 PM on 23 Nov to 6:00 PM on 25 Nov 2026, with the security deposit forfeited. After the Delhi High Court's order of 3 Dec, MCC reopened that resignation from 5:00 PM on 4 Dec to 6:00 PM on 7 Dec 2026 (it had been due to close at 12 noon; MCC extended it), again with the security deposit forfeited; resigning in this window takes you out of round 3, and any round 3 choices you filled become void.",
+    leaving: "Free exit: a round 1 seat can be left without losing the security deposit, and you can take part in round 2 without registering again. In 2026 MCC allowed resignation of a round 1 seat without forfeiture up to 6:00 PM on 9 Nov 2026. A round 1 seat kept through round 2 without an upgrade could be resigned, with the security deposit forfeited, in MCC's four windows: 23 to 25 Nov, 4 to 7 Dec (after the Delhi High Court's order of 3 Dec), 21 to 23 Dec and, as the final opportunity, 24 Dec to 10 AM of 31 Dec 2026. If you resigned in one of these windows you can take part in round 3 on a fresh registration with the security deposit; any round 3 choices you had filled before resigning are void, so fill them again (MCC Notice No. 19, 1 Jan 2027).",
     exit: "Free exit",
-    sources: ["bulletin", "notice5", "resign23Nov", "resign4Dec", "resign7Dec"],
+    sources: ["bulletin", "notice5", "resign23Nov", "resign4Dec", "resign7Dec", "notice18", "resign31Dec", "notice19"],
   },
   {
     round: "Round 2",
     choices: "Fresh choices: round 1's choices do not carry over. Seats allotted in round 1 appear as virtual vacancies you can choose. Holding a round 1 seat without saying yes to an upgrade, you keep it and are not considered in round 2.",
     upgrade: "If you are upgraded, your round 1 seat is cancelled at once and goes to the next candidate; you take relieving online and join the round 2 seat, with no claim on the old one.",
-    leaving: "No free exit. A round 2 seat you do not join, or surrender, costs the security deposit. You can still take part in round 3, paying the fee again. In 2026 MCC opened a resignation window for a joined round 2 seat, fresh or upgraded, from 2:00 PM on 23 Nov to 6:00 PM on 25 Nov, with the security deposit forfeited: a Freeze candidate resigns at the allotted college, a Float candidate online on MCC's portal, and the resignation letter must be generated online by the college, or the resignation is void. After the Delhi High Court's order of 3 Dec, MCC reopened it from 5:00 PM on 4 Dec to 6:00 PM on 7 Dec 2026 (it had been due to close at 12 noon; MCC extended it), on the same terms; resigning in this window takes you out of round 3, and any round 3 choices you filled become void.",
+    leaving: "No free exit. A round 2 seat you do not join, or surrender, costs the security deposit. You can still take part in round 3, paying the fee again. In 2026 a joined round 2 seat, fresh or upgraded, could be resigned with the security deposit forfeited in MCC's four windows: 23 to 25 Nov, 4 to 7 Dec (after the Delhi High Court's order of 3 Dec), 21 to 23 Dec and, as the final opportunity, 24 Dec to 10 AM of 31 Dec. A Freeze candidate resigns at the allotted college, a Float candidate online on MCC's portal, and the resignation letter must be generated online by the college, or the resignation is void. If you resigned in one of these windows you can take part in round 3 on a fresh registration with the security deposit; any round 3 choices you had filled before resigning are void, so fill them again (MCC Notice No. 19, 1 Jan 2027).",
     exit: "Deposit forfeited",
-    sources: ["bulletin", "resign23Nov", "resign4Dec", "resign7Dec"],
+    sources: ["bulletin", "resign23Nov", "resign4Dec", "resign7Dec", "notice18", "resign31Dec", "notice19"],
   },
   {
     round: "Round 3",
-    choices: "Fresh choices again. Holding a round 1 or round 2 seat, you are considered only if you said yes to an upgrade.",
+    choices: "Fresh choices again. Holding a round 1 or round 2 seat, you are considered only if you said yes to an upgrade. In 2026 MCC has reopened round 3 choices already locked: you can unlock them and fill again, or keep them as they are (Notice No. 19, 1 Jan 2027).",
     upgrade: "Upgrades are allowed into round 3. After the round 3 result, reporting is compulsory for every round 3 allottee and for Float candidates not upgraded.",
     leaving: "Once you join a round 3 seat you cannot resign it or upgrade from it. Not joining costs the deposit and takes you out of every further MCC round.",
     exit: "No resignation",
-    sources: ["bulletin"],
-    who: "Candidates registering for the first time; candidates registered but not allotted a seat in round 1 or round 2; and candidates who left a round 2 seat with forfeiture, on paying the fee again. Anyone holding a round 1 or round 2 All India seat who did not say yes to an upgrade into round 3 is not eligible.",
-    register: "New candidates register and pay the fee for round 3. Candidates registered earlier but not allotted a seat in round 1 or 2 need not register again; those who left a round 2 seat with forfeiture pay the fee again.",
+    sources: ["bulletin", "notice18", "notice19"],
+    who: "Candidates registering for the first time; candidates registered but not allotted a seat in round 1 or round 2; and candidates who left a round 2 seat with forfeiture, on paying the fee again. In 2026 candidates who resigned a round 1 or round 2 seat in MCC's online resignation windows can take part too, on a fresh registration with the security deposit (MCC Notice No. 19, 1 Jan 2027). Anyone holding a round 1 or round 2 All India seat who did not say yes to an upgrade into round 3 is not eligible.",
+    register: "New candidates register and pay the fee for round 3. Candidates registered earlier but not allotted a seat in round 1 or 2 need not register again; those who left a round 2 seat with forfeiture pay the fee again. In 2026 a candidate who resigned in MCC's online window registers afresh, pays the security deposit and fills choices again: choices filled before resigning are void. MCC's option to reset or unlock a registration is open till 11 AM on 6 Jan 2027.",
     seats: "Round 3's seat matrix is the seats left vacant after round 2 — not allotted, not joined or not reported. Choices are filled and locked afresh.",
     after: "After the round 3 result, every round 3 allottee, and every Float candidate of round 1 or 2 who was not upgraded, must report at the college in person with the original documents. An upgraded candidate takes relieving from the round 2 seat and joins the round 3 seat, with no claim on the earlier one. A candidate newly registered in round 3 and not allotted a seat can take part in the stray vacancy round.",
     alias: "3rd (mop up) round",
@@ -152,7 +173,7 @@ export const DEPOSIT_NOTES = [
 export const LOCKING_FACTS = [
   "Choices can be changed — added, deleted, reordered — until you lock them.",
   "If you do not lock, the choices you saved are locked automatically at the notified date and time.",
-  "Once locked, choices cannot be changed, and MCC will not unlock them on request.",
+  "Once locked, choices cannot be changed, and MCC will not unlock them on request. MCC can reopen them for everyone, as it has for round 3 of 2026 (Notice No. 19, 1 Jan 2027).",
   "There is no limit on the number of choices; MCC suggests filling 30 to 40.",
   "Each round needs fresh choice filling and locking — earlier rounds' choices do not count.",
 ];

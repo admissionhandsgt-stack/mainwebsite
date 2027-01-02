@@ -18,7 +18,7 @@ fi
 
 say "Database role"
 ora_psql < scripts/sql/mcc_worker_role.sql
-ok "mcc_worker can write its three tables and read two"
+ok "mcc_worker can write its own tables and read two"
 
 say "Env file"
 ora_ 'set -euo pipefail

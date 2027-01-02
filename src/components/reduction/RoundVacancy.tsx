@@ -1,15 +1,12 @@
 import InsightCards from "@/components/ui/InsightCards";
 import DataTools, { type ToolLabels } from "@/components/ui/DataTools";
 import { branchAliases, branchKind } from "@/lib/branchKinds";
-import vacancy from "@/data/mccVacancy2026Round3.json";
 
 /**
  * MCC's Round 3 clear and virtual vacancy lists as group counts — branch, seat type, state, category (2026-12-05).
- * Built by scripts/mcc/vacancy_summary.py from MCC's own PDFs, which refuses to write unless the rows add up to the total
- * MCC prints. No college is named: a college's vacant seats are counselling work. "Searched as "neet pg round 3 vacant
+ * Counted from MCC's own PDFs by the mcc-worker the day MCC posts them (lib/mccVacancy.ts, since 2027-01-02), and only if
+ * the rows add up to the total MCC prints. No college is named: a college's vacant seats are counselling work. "Searched as "neet pg round 3 vacant
  * seats branch wise" — the competitors print the two totals only.
- *
- * When MCC posts a revised list, re-run the script and replace src/data/mccVacancy2026Round3.json.
  */
 
 interface Part {
@@ -18,16 +15,18 @@ interface Part {
   quotas: Record<string, number>;
   categories: Record<string, number>;
 }
-interface Data {
+/** One list as the worker counts it. */
+export type VacancyCount = Part & { states: Record<string, number>; branches: { code: string; name: string; seats: number; quotas: Record<string, number> }[] };
+/** A round's clear list and the virtual list posted with it. */
+export interface VacancyData {
   year: number;
   round: string;
   on: string;
   clear_url: string;
   virtual_url?: string;
-  clear: Part & { states: Record<string, number>; branches: { code: string; name: string; seats: number; quotas: Record<string, number> }[] };
+  clear: VacancyCount;
   virtual?: Part & { branches: Record<string, number> };
 }
-export const ROUND_VACANCY = vacancy as unknown as Data;
 
 const QUOTA_LABEL: Record<string, string> = {
   "All India": "All India Quota",
@@ -89,7 +88,7 @@ const fmtOn = (iso: string) => {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 };
 
-export function vacancyFigures(d: Data = ROUND_VACANCY): VacancyFigures {
+export function vacancyFigures(d: VacancyData): VacancyFigures {
   const n = (v: number) => v.toLocaleString("en-IN");
   const rows = d.clear.branches.map((b) => ({ ...b, ...vacancyBranch(b.name) }));
   return {
@@ -120,8 +119,7 @@ export interface VacancyCopy {
   note: string;
 }
 
-export default function RoundVacancy({ copy, labels, placement }: { copy: VacancyCopy; labels: ToolLabels; placement: string }) {
-  const d = ROUND_VACANCY;
+export default function RoundVacancy({ data: d, copy, labels, placement }: { data: VacancyData; copy: VacancyCopy; labels: ToolLabels; placement: string }) {
   const f = vacancyFigures(d);
   const n = (v: number) => v.toLocaleString("en-IN");
   const virtualBy = d.virtual?.branches ?? {};

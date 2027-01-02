@@ -7,9 +7,10 @@
  * Every run (POST /api/cron/notices, every 5 minutes) takes the notices approved since the last one and, for each:
  *   1. checks it: approved, a title, and a link on an official domain — else it is held for the admin;
  *   2. puts it on the alerts bar (live_alerts, source "zyn"), unless the same link is already there;
- *   3. for an MCC schedule notice with a round and dates, checks that every date's printed text is in the notice
- *      text Zyn read, and only then writes the round's dates into the admin's pg_schedule (the round pages, their
- *      FAQ and the MCC worker's window follow). Anything that does not check out is held, never guessed.
+ *   3. an MCC schedule: its PDF is queued for the mcc-worker, which reads the dates out of MCC's own tables within a
+ *      minute or two (lib/mccScheduleFiles.ts, 2027-01-02 — the dates Zyn drafts were held every time). One without a PDF
+ *      is checked as before: every date's printed text in the notice text Zyn read, and only then into the admin's
+ *      pg_schedule. Anything that does not check out is held, never guessed.
  * The team gets one WhatsApp line when a round's dates change. Nothing is written back to Zyn.
  *
  * Settings: Admin → Notices (Zyn) — the endpoint, its key (pasted by the owner) and the on/off switch.
@@ -22,6 +23,8 @@ import { ALERT_SOURCES, datesIn, istDay, offTopic } from "@/lib/alertFeed";
 import { staffList } from "@/lib/staffList";
 import { sendText } from "@/lib/waGateway";
 import { logError } from "@/lib/logger";
+import { movesDates } from "@/lib/mccSchedulePdf";
+import { isMccPdf, queueSchedule, roundStillOpen, sweepLateSchedules } from "@/lib/mccScheduleFiles";
 
 type Step = { text?: string | null; from?: string | null; to?: string | null } | null | undefined;
 const STEPS = ["registration", "choice_filling", "choice_locking", "result", "reporting"] as const;
@@ -299,6 +302,7 @@ export function scheduleRevision(n: ZynNotice): { title: string; data: Record<st
   if (!title) return null;
   const words = barTitle(n.title);
   if (n.kind === "result" || n.kind === "seat_matrix") return null;
+  if (!movesDates(words, n.text)) return null;
   if (n.kind !== "schedule") {
     if (!CHANGE_WORDS.test(words) || !DATE_STEP_WORDS.test(words)) return null;
     // "Postponed", "rescheduled", "extended" move a date whatever they name; "revised" may be a seat matrix or a list.
@@ -379,7 +383,7 @@ async function publishAlert(n: ZynNotice): Promise<number | null> {
 
 async function applySchedule(title: string, data: Record<string, string>) {
   await db.execute(sql`
-    UPDATE content_blocks SET data = COALESCE(data, '{}'::jsonb) || ${JSON.stringify(data)}::jsonb
+    UPDATE content_blocks SET data = COALESCE(data, '{}'::jsonb) || ${JSON.stringify(data)}::jsonb, updated_at = now()
      WHERE collection = 'pg_schedule' AND title = ${title}`);
 }
 
@@ -457,8 +461,16 @@ async function take(n: ZynNotice, recheck = false): Promise<"published" | "held"
 
   let scheduleStatus: string | null = null;
   let scheduleReason: string | null = null;
-  const upd = scheduleUpdate(n);
-  if (upd) {
+  const moves = movesDates(barTitle(n.title), n.text);
+  const upd = moves ? scheduleUpdate(n) : null;
+  // MCC's own PDF is read by the worker, not through Zyn's wording of it: applied or held (with the note and the alert)
+  // from there, and by lib/mccScheduleFiles.ts's sweep if the worker has not got to it in half an hour.
+  const queued = status === "published" && moves && isMccPdf(n.url) && (!!upd || !!scheduleRevision(n));
+  if (queued) {
+    const q = await queueSchedule(n.url as string, n.title, n.publishedOn);
+    [scheduleStatus, scheduleReason] =
+      q.status === "live" ? ["applied", q.reason] : q.status === "held" ? ["held", q.reason] : ["reading", "the website is reading the dates from MCC's PDF"];
+  } else if (upd) {
     if (status !== "published") [scheduleStatus, scheduleReason] = ["held", "notice held"];
     else if (upd.ok) {
       await applySchedule(upd.title, { ...upd.data, ...CLEAR_REVISION });
@@ -472,9 +484,12 @@ async function take(n: ZynNotice, recheck = false): Promise<"published" | "held"
     } else [scheduleStatus, scheduleReason] = ["held", upd.reason];
   }
   // A notice that moves a round's dates but could not be applied: the pages say the dates may change, with MCC's link.
-  if (status === "published" && scheduleStatus !== "applied") {
+  if (status === "published" && !queued && scheduleStatus !== "applied") {
     const rev = scheduleRevision(n);
-    if (rev) {
+    // The round the note belongs on: never one whose joining date has passed (a note on Round 1 stood there for weeks).
+    const open = rev ? await roundStillOpen(rev.title, rev.data.revision_on || istDay(new Date())) : null;
+    if (rev && open) {
+      rev.title = open;
       await applySchedule(rev.title, rev.data);
       scheduleStatus ??= "flagged";
       scheduleReason = [scheduleReason, "pages now say the dates may change and link MCC's notice"].filter(Boolean).join("; ");
@@ -548,6 +563,7 @@ async function fetchApproved(base: string, key: string, since: string | null, li
 export async function runZynNotices(opts: { force?: boolean } = {}): Promise<RunSummary> {
   const at = new Date().toISOString();
   const summary: RunSummary = { at, ok: true, received: 0, published: 0, held: 0, cursor: null };
+  await sweepLateSchedules().catch((e) => logError(e, { route: "zynNotices.sweepLateSchedules" }));
   const [url, key, enabled, cursor] = await Promise.all([
     getIntegration("zyn.notices.url"),
     noticeKey(),
@@ -651,6 +667,12 @@ export async function decideNotice(id: string, action: "publish" | "dismiss" | "
     const { notifyChange, statePaths } = await import("@/lib/notifyChange");
     await notifyChange(["/neet-counselling-updates", ...(n.state ? statePaths(n.state) : [])], `notice ${id} published by an admin`).catch(() => undefined);
     return { ok: true, message: "On the alerts bar." };
+  }
+  if (isMccPdf(n.url) && scheduleUpdate(n)) {
+    const q = await queueSchedule(n.url, n.title, n.publishedOn, true);
+    if (q.status === "live") return { ok: true, message: "These dates are already on the website." };
+    await db.execute(sql`UPDATE zyn_notices SET schedule_status = 'reading', schedule_reason = 'the website is reading the dates from MCC''s PDF' WHERE id = ${id}`);
+    return { ok: true, message: "Reading MCC's PDF now. Refresh this page in two minutes." };
   }
   const upd = scheduleUpdate(n);
   if (!upd) return { ok: false, message: "Not an MCC schedule notice." };

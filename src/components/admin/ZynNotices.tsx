@@ -193,7 +193,7 @@ export default function ZynNotices() {
                     <td className={TABLE.td}>
                       {n.schedule_status ? (
                         <>
-                          <Badge tone={n.schedule_status === "applied" ? "success" : "warning"}>{n.schedule_status}</Badge>
+                          <Badge tone={n.schedule_status === "applied" ? "success" : n.schedule_status === "reading" ? "neutral" : "warning"}>{n.schedule_status}</Badge>
                           {n.schedule_reason && <div className="mt-1 max-w-[16rem] text-xs text-slate-500">{n.schedule_reason}</div>}
                         </>
                       ) : (

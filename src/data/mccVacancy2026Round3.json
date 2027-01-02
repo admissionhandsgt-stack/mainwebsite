@@ -1,22 +1,22 @@
 {
  "year": 2026,
  "round": "Round 3",
- "on": "2026-11-30",
- "clear_url": "https://cdnbbsr.s3waas.gov.in/s3e0f7a4d0ef9b84b83b693bbf3feb8e6e/uploads/2026/11/20261130492821281.pdf",
+ "on": "2027-01-02",
+ "clear_url": "https://cdnbbsr.s3waas.gov.in/s3e0f7a4d0ef9b84b83b693bbf3feb8e6e/uploads/2027/01/202701021005105249.pdf",
  "clear": {
-  "total": 10382,
-  "colleges": 1350,
-  "pwd": 0,
+  "total": 11313,
+  "colleges": 1339,
   "branches": [
    {
     "code": "ASTH",
     "name": "M.D. Anaesthesiology",
-    "seats": 837,
+    "seats": 921,
     "quotas": {
-     "All India": 519,
-     "Self-Financed Merit Seat": 293,
+     "All India": 573,
+     "Self-Financed Merit Seat": 322,
      "IP University Quota": 2,
      "Delhi University Quota": 1,
+     "Jain Minority Quota": 1,
      "Non-Resident Indian": 15,
      "Banaras Hindu University": 6,
      "Armed Forces Medical": 1
@@ -25,27 +25,43 @@
    {
     "code": "GSUR",
     "name": "M.S. General Surgery",
-    "seats": 664,
+    "seats": 743,
     "quotas": {
-     "All India": 377,
+     "All India": 435,
      "Non-Resident Indian": 66,
-     "Self-Financed Merit Seat": 211,
-     "Delhi University Quota": 2,
+     "Self-Financed Merit Seat": 229,
+     "Delhi University Quota": 3,
      "IP University Quota": 4,
-     "Armed Forces Medical": 3,
+     "Armed Forces Medical": 5,
+     "Aligarh Muslim University": 1
+    }
+   },
+   {
+    "code": "GMED",
+    "name": "M.D. General Medicine",
+    "seats": 703,
+    "quotas": {
+     "All India": 416,
+     "Non-Resident Indian": 194,
+     "IP University Quota": 3,
+     "Delhi University Quota": 3,
+     "Self-Financed Merit Seat": 83,
+     "Armed Forces Medical": 1,
+     "Banaras Hindu University": 2,
      "Aligarh Muslim University": 1
     }
    },
    {
     "code": "PATH",
     "name": "M.D. Pathology",
-    "seats": 619,
+    "seats": 666,
     "quotas": {
-     "All India": 325,
-     "Self-Financed Merit Seat": 267,
+     "All India": 361,
+     "Self-Financed Merit Seat": 275,
+     "Armed Forces Medical": 9,
+     "IP University Quota": 1,
      "Delhi University Quota": 4,
      "Jain Minority Quota": 4,
-     "Armed Forces Medical": 7,
      "Non-Resident Indian": 2,
      "Muslim Minority Quota": 2,
      "Banaras Hindu University": 5,
@@ -53,54 +69,43 @@
     }
    },
    {
-    "code": "GMED",
-    "name": "M.D. General Medicine",
-    "seats": 615,
+    "code": "OBGY",
+    "name": "M.S. Obstetrics and Gynaecology",
+    "seats": 617,
     "quotas": {
-     "All India": 359,
-     "Non-Resident Indian": 190,
+     "All India": 400,
+     "Non-Resident Indian": 129,
+     "Self-Financed Merit Seat": 82,
+     "Delhi University Quota": 3,
      "IP University Quota": 2,
-     "Delhi University Quota": 1,
-     "Self-Financed Merit Seat": 62,
-     "Banaras Hindu University": 1
+     "Aligarh Muslim University": 1
     }
    },
    {
     "code": "PAED",
     "name": "M.D. Paediatrics",
-    "seats": 549,
+    "seats": 617,
     "quotas": {
-     "All India": 366,
-     "Non-Resident Indian": 100,
-     "IP University Quota": 1,
-     "Delhi University Quota": 6,
-     "Self-Financed Merit Seat": 74,
+     "All India": 410,
+     "Non-Resident Indian": 101,
+     "IP University Quota": 2,
+     "Delhi University Quota": 8,
+     "Self-Financed Merit Seat": 94,
      "Armed Forces Medical": 1,
      "Banaras Hindu University": 1
     }
    },
    {
-    "code": "OBGY",
-    "name": "M.S. Obstetrics and Gynaecology",
-    "seats": 544,
-    "quotas": {
-     "All India": 357,
-     "Non-Resident Indian": 126,
-     "Self-Financed Merit Seat": 59,
-     "Delhi University Quota": 2
-    }
-   },
-   {
     "code": "ORTH",
     "name": "M.S. Orthopaedics",
-    "seats": 530,
+    "seats": 571,
     "quotas": {
-     "All India": 253,
-     "Delhi University Quota": 1,
+     "All India": 279,
+     "Delhi University Quota": 2,
      "IP University Quota": 6,
      "Non-Resident Indian": 70,
      "Jain Minority Quota": 1,
-     "Self-Financed Merit Seat": 195,
+     "Self-Financed Merit Seat": 209,
      "Armed Forces Medical": 1,
      "Aligarh Muslim University": 3
     }
@@ -108,11 +113,11 @@
    {
     "code": "P-SM",
     "name": "M.D. Community Medicine/Social and Preventive Medicine",
-    "seats": 478,
+    "seats": 515,
     "quotas": {
-     "All India": 211,
-     "Self-Financed Merit Seat": 247,
-     "Delhi University Quota": 8,
+     "All India": 245,
+     "Self-Financed Merit Seat": 249,
+     "Delhi University Quota": 9,
      "IP University Quota": 1,
      "Muslim Minority Quota": 1,
      "Jain Minority Quota": 3,
@@ -124,13 +129,13 @@
    {
     "code": "ANAT",
     "name": "M.D. Anatomy",
-    "seats": 462,
+    "seats": 471,
     "quotas": {
-     "All India": 266,
+     "All India": 273,
      "Delhi University Quota": 10,
      "IP University Quota": 3,
      "Muslim Minority Quota": 1,
-     "Self-Financed Merit Seat": 174,
+     "Self-Financed Merit Seat": 176,
      "Jain Minority Quota": 1,
      "Armed Forces Medical": 2,
      "Banaras Hindu University": 2,
@@ -140,12 +145,12 @@
    {
     "code": "PHYS",
     "name": "M.D. Physiology",
-    "seats": 408,
+    "seats": 420,
     "quotas": {
-     "All India": 245,
+     "All India": 254,
      "Delhi University Quota": 9,
      "Jain Minority Quota": 1,
-     "Self-Financed Merit Seat": 147,
+     "Self-Financed Merit Seat": 150,
      "Non-Resident Indian": 1,
      "Armed Forces Medical": 1,
      "Banaras Hindu University": 2,
@@ -155,12 +160,12 @@
    {
     "code": "MICR",
     "name": "M.D. Microbiology",
-    "seats": 366,
+    "seats": 391,
     "quotas": {
-     "All India": 198,
+     "All India": 220,
      "IP University Quota": 2,
-     "Delhi University Quota": 8,
-     "Self-Financed Merit Seat": 146,
+     "Delhi University Quota": 9,
+     "Self-Financed Merit Seat": 148,
      "Jain Minority Quota": 3,
      "Armed Forces Medical": 4,
      "Banaras Hindu University": 3,
@@ -170,10 +175,10 @@
    {
     "code": "OPTH",
     "name": "M.S. Ophthalmology",
-    "seats": 323,
+    "seats": 362,
     "quotas": {
-     "All India": 201,
-     "Self-Financed Merit Seat": 95,
+     "All India": 228,
+     "Self-Financed Merit Seat": 107,
      "Delhi University Quota": 3,
      "Jain Minority Quota": 1,
      "Non-Resident Indian": 21,
@@ -184,37 +189,24 @@
    {
     "code": "RADD",
     "name": "M.D. Radio-Diagnosis /Radiology",
-    "seats": 318,
+    "seats": 354,
     "quotas": {
-     "All India": 99,
-     "Non-Resident Indian": 166,
+     "All India": 118,
+     "Non-Resident Indian": 170,
+     "Self-Financed Merit Seat": 63,
      "Armed Forces Medical": 2,
-     "Self-Financed Merit Seat": 51
-    }
-   },
-   {
-    "code": "BIOC",
-    "name": "M.D. Bio-Chemistry",
-    "seats": 283,
-    "quotas": {
-     "All India": 151,
-     "IP University Quota": 5,
-     "Delhi University Quota": 10,
-     "Muslim Minority Quota": 1,
-     "Self-Financed Merit Seat": 113,
-     "Banaras Hindu University": 2,
      "Aligarh Muslim University": 1
     }
    },
    {
     "code": "PHAR",
     "name": "M.D. Pharmacology",
-    "seats": 283,
+    "seats": 296,
     "quotas": {
-     "All India": 151,
+     "All India": 162,
      "Delhi University Quota": 4,
      "Muslim Minority Quota": 2,
-     "Self-Financed Merit Seat": 114,
+     "Self-Financed Merit Seat": 116,
      "Jain Minority Quota": 2,
      "Non-Resident Indian": 1,
      "Armed Forces Medical": 1,
@@ -223,13 +215,27 @@
     }
    },
    {
+    "code": "BIOC",
+    "name": "M.D. Bio-Chemistry",
+    "seats": 294,
+    "quotas": {
+     "All India": 159,
+     "IP University Quota": 5,
+     "Delhi University Quota": 11,
+     "Muslim Minority Quota": 1,
+     "Self-Financed Merit Seat": 115,
+     "Banaras Hindu University": 2,
+     "Aligarh Muslim University": 1
+    }
+   },
+   {
     "code": "EN-T",
     "name": "M.S. Otorhinolaryngology/ENT",
-    "seats": 239,
+    "seats": 269,
     "quotas": {
-     "All India": 123,
-     "Self-Financed Merit Seat": 103,
-     "Armed Forces Medical": 5,
+     "All India": 139,
+     "Self-Financed Merit Seat": 116,
+     "Armed Forces Medical": 6,
      "Delhi University Quota": 1,
      "Non-Resident Indian": 7
     }
@@ -237,28 +243,36 @@
    {
     "code": "DV-L",
     "name": "M.D. Dermatology, Venereology and Leprosy/Dermatology",
-    "seats": 211,
+    "seats": 232,
     "quotas": {
-     "All India": 68,
-     "Non-Resident Indian": 113,
-     "Self-Financed Merit Seat": 29,
+     "All India": 79,
+     "Non-Resident Indian": 116,
+     "Self-Financed Merit Seat": 36,
      "Armed Forces Medical": 1
     }
    },
    {
     "code": "DANS",
     "name": "(NBEMS) ANAESTHESIOLOGY",
-    "seats": 211,
+    "seats": 227,
     "quotas": {
-     "DNB Quota": 211
+     "DNB Quota": 227
+    }
+   },
+   {
+    "code": "DMED",
+    "name": "(NBEMS) GENERAL MEDICINE",
+    "seats": 196,
+    "quotas": {
+     "DNB Quota": 196
     }
    },
    {
     "code": "FMED",
     "name": "M.D. Forensic Medicine and Toxicology/Forensic Medicine",
-    "seats": 183,
+    "seats": 195,
     "quotas": {
-     "All India": 106,
+     "All India": 118,
      "Delhi University Quota": 8,
      "Jain Minority Quota": 1,
      "Self-Financed Merit Seat": 64,
@@ -267,189 +281,189 @@
     }
    },
    {
-    "code": "DMED",
-    "name": "(NBEMS) GENERAL MEDICINE",
-    "seats": 176,
-    "quotas": {
-     "DNB Quota": 176
-    }
-   },
-   {
     "code": "PSYY",
     "name": "M.D. Psychiatry",
-    "seats": 169,
+    "seats": 191,
     "quotas": {
-     "All India": 97,
+     "All India": 115,
      "Delhi University Quota": 2,
-     "Self-Financed Merit Seat": 56,
+     "Self-Financed Merit Seat": 60,
      "Non-Resident Indian": 10,
      "Banaras Hindu University": 4
     }
    },
    {
-    "code": "DPED",
-    "name": "(NBEMS) PAEDIATRICS",
-    "seats": 132,
+    "code": "TBRD",
+    "name": "M.D. Respiratory Medicine/Tuberculosis and Respiratory Diseases",
+    "seats": 146,
     "quotas": {
-     "DNB Quota": 132
+     "All India": 92,
+     "Jain Minority Quota": 1,
+     "Non-Resident Indian": 10,
+     "Self-Financed Merit Seat": 43
     }
    },
    {
     "code": "NDORT",
     "name": "(NBEMS) ORTHOPAEDICS",
-    "seats": 132,
+    "seats": 146,
     "quotas": {
-     "DNB Quota": 132
+     "DNB Quota": 146
     }
    },
    {
-    "code": "TBRD",
-    "name": "M.D. Respiratory Medicine/Tuberculosis and Respiratory Diseases",
-    "seats": 127,
+    "code": "DPED",
+    "name": "(NBEMS) PAEDIATRICS",
+    "seats": 142,
     "quotas": {
-     "All India": 83,
-     "Jain Minority Quota": 1,
-     "Non-Resident Indian": 10,
-     "Self-Financed Merit Seat": 33
+     "DNB Quota": 142
     }
    },
    {
     "code": "DSUR",
     "name": "(NBEMS) GENERAL SURGERY",
-    "seats": 121,
+    "seats": 130,
     "quotas": {
-     "DNB Quota": 121
+     "DNB Quota": 130
     }
    },
    {
     "code": "NDCH",
     "name": "(NBEMS-DIPLOMA) PAEDIATRICS",
-    "seats": 114,
+    "seats": 118,
     "quotas": {
-     "DNB Quota": 114
+     "DNB Quota": 118
     }
    },
    {
     "code": "NBDA",
     "name": "(NBEMS-DIPLOMA) ANAESTHESIOLOGY",
-    "seats": 109,
+    "seats": 110,
     "quotas": {
-     "DNB Quota": 109
+     "DNB Quota": 110
     }
    },
    {
     "code": "NDGO",
     "name": "(NBEMS-DIPLOMA) OBSTETRICS AND GYNAECOLOGY",
-    "seats": 105,
+    "seats": 100,
     "quotas": {
-     "DNB Quota": 105
+     "DNB Quota": 100
     }
    },
    {
     "code": "DOBG",
     "name": "(NBEMS) OBSTETRICS AND GYNAECOLOGY",
-    "seats": 86,
+    "seats": 97,
     "quotas": {
-     "DNB Quota": 86
+     "DNB Quota": 97
     }
    },
    {
     "code": "E-CC",
     "name": "M.D. Emergency Medicine",
-    "seats": 80,
+    "seats": 87,
     "quotas": {
-     "All India": 41,
-     "Self-Financed Merit Seat": 36,
+     "All India": 45,
+     "Self-Financed Merit Seat": 39,
      "Non-Resident Indian": 3
     }
    },
    {
     "code": "DOPH",
     "name": "(NBEMS) OPHTHALMOLOGY",
-    "seats": 75,
+    "seats": 83,
     "quotas": {
-     "DNB Quota": 75
+     "DNB Quota": 83
     }
    },
    {
     "code": "RADT",
     "name": "M.D. Radiation Oncology/ Radiotherapy",
-    "seats": 67,
+    "seats": 78,
     "quotas": {
-     "All India": 60,
-     "Self-Financed Merit Seat": 6,
-     "Banaras Hindu University": 1
-    }
-   },
-   {
-    "code": "NBDO",
-    "name": "(NBEMS-DIPLOMA) OPHTHALMOLOGY",
-    "seats": 64,
-    "quotas": {
-     "DNB Quota": 64
+     "All India": 69,
+     "Self-Financed Merit Seat": 7,
+     "Banaras Hindu University": 1,
+     "Aligarh Muslim University": 1
     }
    },
    {
     "code": "DRAD",
     "name": "(NBEMS) RADIO DIAGNOSIS",
-    "seats": 56,
+    "seats": 67,
     "quotas": {
-     "DNB Quota": 56
+     "DNB Quota": 67
+    }
+   },
+   {
+    "code": "NBDO",
+    "name": "(NBEMS-DIPLOMA) OPHTHALMOLOGY",
+    "seats": 66,
+    "quotas": {
+     "DNB Quota": 66
     }
    },
    {
     "code": "NFLM",
     "name": "(NBEMS-DIPLOMA) FAMILY MEDICINE",
-    "seats": 53,
+    "seats": 55,
     "quotas": {
-     "DNB Quota": 53
+     "DNB Quota": 55
     }
    },
    {
     "code": "DEMM",
     "name": "(NBEMS) EMERGENCY MEDICINE",
-    "seats": 52,
+    "seats": 54,
     "quotas": {
-     "DNB Quota": 52
+     "DNB Quota": 54
     }
    },
    {
     "code": "T-FM",
     "name": "M.D. Immuno Haematology and Blood Transfusion",
-    "seats": 51,
+    "seats": 54,
     "quotas": {
-     "All India": 27,
+     "All India": 30,
      "Self-Financed Merit Seat": 24
     }
    },
    {
     "code": "DPTH",
     "name": "(NBEMS) PATHOLOGY",
-    "seats": 43,
+    "seats": 44,
     "quotas": {
-     "DNB Quota": 41,
-     "Armed Forces Medical": 2
+     "DNB Quota": 44
     }
    },
    {
     "code": "NDMR",
     "name": "(NBEMS-DIPLOMA) RADIO DIAGNOSIS",
-    "seats": 38,
+    "seats": 42,
     "quotas": {
-     "DNB Quota": 38
-    }
-   },
-   {
-    "code": "DREP",
-    "name": "(NBEMS) RESPIRATORY MEDICINE",
-    "seats": 31,
-    "quotas": {
-     "DNB Quota": 31
+     "DNB Quota": 42
     }
    },
    {
     "code": "NDTC",
     "name": "(NBEMS-DIPLOMA) TUBERCULOSIS AND CHEST DISEASE",
+    "seats": 33,
+    "quotas": {
+     "DNB Quota": 33
+    }
+   },
+   {
+    "code": "NDLO",
+    "name": "(NBEMS-DIPLOMA) ENT",
+    "seats": 33,
+    "quotas": {
+     "DNB Quota": 33
+    }
+   },
+   {
+    "code": "DREP",
+    "name": "(NBEMS) RESPIRATORY MEDICINE",
     "seats": 30,
     "quotas": {
      "DNB Quota": 30
@@ -458,33 +472,33 @@
    {
     "code": "DFLM",
     "name": "(NBEMS) FAMILY MEDICINE",
-    "seats": 28,
+    "seats": 29,
     "quotas": {
-     "DNB Quota": 28
-    }
-   },
-   {
-    "code": "NDLO",
-    "name": "(NBEMS-DIPLOMA) ENT",
-    "seats": 28,
-    "quotas": {
-     "DNB Quota": 28
+     "DNB Quota": 29
     }
    },
    {
     "code": "DRTH",
     "name": "(NBEMS) RADIATION ONCOLOGY",
-    "seats": 22,
+    "seats": 24,
     "quotas": {
-     "DNB Quota": 22
+     "DNB Quota": 24
     }
    },
    {
     "code": "DENT",
     "name": "(NBEMS) OTORHINOLARYNGOLOGY (ENT)",
-    "seats": 19,
+    "seats": 21,
     "quotas": {
-     "DNB Quota": 19
+     "DNB Quota": 21
+    }
+   },
+   {
+    "code": "DPSYN",
+    "name": "(NBEMS) PSYCHIATRY",
+    "seats": 16,
+    "quotas": {
+     "DNB Quota": 16
     }
    },
    {
@@ -504,11 +518,30 @@
     }
    },
    {
-    "code": "DPSYN",
-    "name": "(NBEMS) PSYCHIATRY",
-    "seats": 14,
+    "code": "SMED",
+    "name": "M.D. Sports Medicine",
+    "seats": 13,
     "quotas": {
-     "DNB Quota": 14
+     "All India": 2,
+     "Self-Financed Merit Seat": 9,
+     "Non-Resident Indian": 2
+    }
+   },
+   {
+    "code": "HADM",
+    "name": "M.D. Hospital Administration",
+    "seats": 12,
+    "quotas": {
+     "All India": 10,
+     "Armed Forces Medical": 2
+    }
+   },
+   {
+    "code": "DMIC",
+    "name": "(NBEMS) MICROBIOLOGY",
+    "seats": 12,
+    "quotas": {
+     "DNB Quota": 12
     }
    },
    {
@@ -517,33 +550,6 @@
     "seats": 12,
     "quotas": {
      "Self-Financed Merit Seat": 12
-    }
-   },
-   {
-    "code": "SMED",
-    "name": "M.D. Sports Medicine",
-    "seats": 12,
-    "quotas": {
-     "All India": 1,
-     "Self-Financed Merit Seat": 9,
-     "Non-Resident Indian": 2
-    }
-   },
-   {
-    "code": "HADM",
-    "name": "M.D. Hospital Administration",
-    "seats": 11,
-    "quotas": {
-     "All India": 9,
-     "Armed Forces Medical": 2
-    }
-   },
-   {
-    "code": "DMIC",
-    "name": "(NBEMS) MICROBIOLOGY",
-    "seats": 11,
-    "quotas": {
-     "DNB Quota": 11
     }
    },
    {
@@ -557,19 +563,29 @@
    {
     "code": "D-GO",
     "name": "Diploma in Obstetrics and Gynaecology (D.G.O.)",
-    "seats": 9,
+    "seats": 10,
     "quotas": {
      "Delhi University Quota": 1,
-     "All India": 8
+     "All India": 9
+    }
+   },
+   {
+    "code": "PM-R",
+    "name": "M.D. Physical Medicine and Rehabilitation",
+    "seats": 10,
+    "quotas": {
+     "IP University Quota": 1,
+     "All India": 8,
+     "Self-Financed Merit Seat": 1
     }
    },
    {
     "code": "GERA",
     "name": "M.D. Geriatrics",
-    "seats": 9,
+    "seats": 10,
     "quotas": {
      "All India": 6,
-     "Self-Financed Merit Seat": 3
+     "Self-Financed Merit Seat": 4
     }
    },
    {
@@ -589,13 +605,20 @@
     }
    },
    {
-    "code": "PM-R",
-    "name": "M.D. Physical Medicine and Rehabilitation",
+    "code": "PMED",
+    "name": "M.D. Palliative Medicine",
     "seats": 8,
     "quotas": {
-     "IP University Quota": 1,
      "All India": 6,
-     "Self-Financed Merit Seat": 1
+     "Self-Financed Merit Seat": 2
+    }
+   },
+   {
+    "code": "DIBT",
+    "name": "(NBEMS) IMMUNOHEMATOLOGY AND BLOOD TRANSFUSION",
+    "seats": 8,
+    "quotas": {
+     "DNB Quota": 8
     }
    },
    {
@@ -604,15 +627,6 @@
     "seats": 7,
     "quotas": {
      "DNB Quota": 7
-    }
-   },
-   {
-    "code": "PMED",
-    "name": "M.D. Palliative Medicine",
-    "seats": 7,
-    "quotas": {
-     "All India": 6,
-     "Self-Financed Merit Seat": 1
     }
    },
    {
@@ -626,19 +640,51 @@
     }
    },
    {
-    "code": "DIBT",
-    "name": "(NBEMS) IMMUNOHEMATOLOGY AND BLOOD TRANSFUSION",
-    "seats": 7,
-    "quotas": {
-     "DNB Quota": 7
-    }
-   },
-   {
     "code": "DPLM",
     "name": "(NBEMS) PALLIATIVE MEDICINE",
     "seats": 6,
     "quotas": {
      "DNB Quota": 6
+    }
+   },
+   {
+    "code": "NDEM",
+    "name": "(NBEMS-DIPLOMA) EMERGENCY MEDICINE",
+    "seats": 5,
+    "quotas": {
+     "DNB Quota": 5
+    }
+   },
+   {
+    "code": "DNRS",
+    "name": "(NBEMS) NEURO SURGERY (DIRECT 6 YEARS COURSE)",
+    "seats": 5,
+    "quotas": {
+     "DNB Quota": 5
+    }
+   },
+   {
+    "code": "DANT",
+    "name": "(NBEMS) ANATOMY",
+    "seats": 5,
+    "quotas": {
+     "DNB Quota": 5
+    }
+   },
+   {
+    "code": "DNUM",
+    "name": "(NBEMS) NUCLEAR MEDICINE",
+    "seats": 5,
+    "quotas": {
+     "DNB Quota": 5
+    }
+   },
+   {
+    "code": "DPLS",
+    "name": "(NBEMS) PLASTIC AND RECONSTRUCTIVE SURGERY (DIRECT 6 YEARS COURSE)",
+    "seats": 5,
+    "quotas": {
+     "DNB Quota": 5
     }
    },
    {
@@ -651,22 +697,6 @@
     }
    },
    {
-    "code": "DNRS",
-    "name": "(NBEMS) NEURO SURGERY (DIRECT 6 YEARS COURSE)",
-    "seats": 4,
-    "quotas": {
-     "DNB Quota": 4
-    }
-   },
-   {
-    "code": "DANT",
-    "name": "(NBEMS) ANATOMY",
-    "seats": 4,
-    "quotas": {
-     "DNB Quota": 4
-    }
-   },
-   {
     "code": "DHEA",
     "name": "Diploma in Health Administration (D.H.A.)",
     "seats": 4,
@@ -676,27 +706,19 @@
     }
    },
    {
-    "code": "DNUM",
-    "name": "(NBEMS) NUCLEAR MEDICINE",
+    "code": "DHAD",
+    "name": "(NBEMS) HOSPITAL ADMINISTRATION",
     "seats": 4,
     "quotas": {
      "DNB Quota": 4
     }
    },
    {
-    "code": "DPLS",
-    "name": "(NBEMS) PLASTIC AND RECONSTRUCTIVE SURGERY (DIRECT 6 YEARS COURSE)",
+    "code": "D-CH",
+    "name": "Diploma in Paediatrics (D.C.H.)",
     "seats": 4,
     "quotas": {
-     "DNB Quota": 4
-    }
-   },
-   {
-    "code": "NDEM",
-    "name": "(NBEMS-DIPLOMA) EMERGENCY MEDICINE",
-    "seats": 4,
-    "quotas": {
-     "DNB Quota": 4
+     "All India": 4
     }
    },
    {
@@ -706,6 +728,22 @@
     "quotas": {
      "All India": 3,
      "Self-Financed Merit Seat": 1
+    }
+   },
+   {
+    "code": "DORT",
+    "name": "Diploma in Orthopaedics (D.Orth.)",
+    "seats": 4,
+    "quotas": {
+     "All India": 4
+    }
+   },
+   {
+    "code": "DMRD",
+    "name": "Diploma in Radiodiagnosis (D.M.R.D.)",
+    "seats": 3,
+    "quotas": {
+     "All India": 3
     }
    },
    {
@@ -723,22 +761,6 @@
     "quotas": {
      "All India": 1,
      "Delhi University Quota": 2
-    }
-   },
-   {
-    "code": "DHAD",
-    "name": "(NBEMS) HOSPITAL ADMINISTRATION",
-    "seats": 3,
-    "quotas": {
-     "DNB Quota": 3
-    }
-   },
-   {
-    "code": "D-CH",
-    "name": "Diploma in Paediatrics (D.C.H.)",
-    "seats": 3,
-    "quotas": {
-     "All India": 3
     }
    },
    {
@@ -766,14 +788,6 @@
     }
    },
    {
-    "code": "DMRD",
-    "name": "Diploma in Radiodiagnosis (D.M.R.D.)",
-    "seats": 2,
-    "quotas": {
-     "All India": 2
-    }
-   },
-   {
     "code": "AERO",
     "name": "M.D. Aviation Medicine/Aerospace Medicine",
     "seats": 2,
@@ -787,6 +801,15 @@
     "seats": 2,
     "quotas": {
      "All India": 2
+    }
+   },
+   {
+    "code": "F-ME",
+    "name": "M.D. Family Medicine",
+    "seats": 2,
+    "quotas": {
+     "All India": 1,
+     "Self-Financed Merit Seat": 1
     }
    },
    {
@@ -804,14 +827,6 @@
     "quotas": {
      "Non-Resident Indian": 1,
      "Self-Financed Merit Seat": 1
-    }
-   },
-   {
-    "code": "DORT",
-    "name": "Diploma in Orthopaedics (D.Orth.)",
-    "seats": 2,
-    "quotas": {
-     "All India": 2
     }
    },
    {
@@ -844,14 +859,6 @@
     "seats": 1,
     "quotas": {
      "DNB Quota": 1
-    }
-   },
-   {
-    "code": "F-ME",
-    "name": "M.D. Family Medicine",
-    "seats": 1,
-    "quotas": {
-     "All India": 1
     }
    },
    {
@@ -896,173 +903,172 @@
    }
   ],
   "quotas": {
-   "All India": 4761,
-   "Self-Financed Merit Seat": 2632,
-   "DNB Quota": 1847,
-   "Non-Resident Indian": 908,
-   "Delhi University Quota": 86,
-   "Armed Forces Medical": 36,
-   "Banaras Hindu University": 33,
-   "IP University Quota": 27,
-   "Aligarh Muslim University": 27,
-   "Jain Minority Quota": 18,
+   "All India": 5307,
+   "Self-Financed Merit Seat": 2843,
+   "DNB Quota": 1981,
+   "Non-Resident Indian": 923,
+   "Delhi University Quota": 96,
+   "Armed Forces Medical": 40,
+   "Banaras Hindu University": 34,
+   "IP University Quota": 32,
+   "Aligarh Muslim University": 31,
+   "Jain Minority Quota": 19,
    "Muslim Minority Quota": 7
   },
   "states": {
-   "Tamil Nadu": 1808,
-   "Maharashtra": 1557,
-   "Karnataka": 1441,
-   "Uttar Pradesh": 696,
-   "Telangana": 672,
-   "Andhra Pradesh": 500,
-   "West Bengal": 377,
-   "Gujarat": 355,
-   "Puducherry": 329,
-   "Delhi": 306,
-   "Odisha": 290,
-   "Rajasthan": 265,
-   "Madhya Pradesh": 262,
-   "Haryana": 222,
-   "Kerala": 208,
-   "Jammu And Kashmir": 164,
-   "Bihar": 142,
-   "Assam": 140,
-   "Punjab": 120,
-   "Chhattisgarh": 102,
-   "Himachal Pradesh": 91,
-   "Jharkhand": 89,
-   "Uttarakhand": 84,
-   "Manipur": 43,
+   "Tamil Nadu": 1882,
+   "Maharashtra": 1667,
+   "Karnataka": 1505,
+   "Uttar Pradesh": 767,
+   "Telangana": 704,
+   "Andhra Pradesh": 546,
+   "Puducherry": 434,
+   "West Bengal": 416,
+   "Gujarat": 381,
+   "Delhi": 365,
+   "Odisha": 323,
+   "Madhya Pradesh": 321,
+   "Rajasthan": 283,
+   "Haryana": 250,
+   "Kerala": 220,
+   "Jammu And Kashmir": 188,
+   "Bihar": 166,
+   "Assam": 165,
+   "Punjab": 137,
+   "Chhattisgarh": 112,
+   "Jharkhand": 103,
+   "Himachal Pradesh": 101,
+   "Uttarakhand": 95,
+   "Manipur": 52,
    "Tripura": 34,
-   "Goa": 20,
+   "Chandigarh": 24,
+   "Goa": 22,
    "The Dadra And Nagar Haveli And Daman And Diu": 17,
-   "Chandigarh": 16,
    "Meghalaya": 13,
    "Andaman And Nicobar Islands": 6,
    "Arunachal Pradesh": 4,
    "Ladakh": 4,
-   "Nagaland": 3,
+   "Nagaland": 4,
    "Mizoram": 2
   },
   "categories": {
-   "Open": 6899,
-   "OBC": 1447,
-   "SC": 968,
-   "ST": 541,
-   "EWS": 527
+   "Open": 7468,
+   "OBC": 1600,
+   "SC": 1075,
+   "ST": 586,
+   "EWS": 584
   }
  },
- "virtual_url": "https://cdnbbsr.s3waas.gov.in/s3e0f7a4d0ef9b84b83b693bbf3feb8e6e/uploads/2026/11/202611301075748099.pdf",
+ "virtual_url": "https://cdnbbsr.s3waas.gov.in/s3e0f7a4d0ef9b84b83b693bbf3feb8e6e/uploads/2027/01/20270102644493794.pdf",
  "virtual": {
-  "total": 21095,
-  "colleges": 2054,
-  "pwd": 0,
+  "total": 20356,
+  "colleges": 1818,
   "quotas": {
-   "All India": 9357,
-   "DNB Quota": 7144,
-   "Self-Financed Merit Seat": 3900,
-   "IP University Quota": 185,
-   "Delhi University Quota": 182,
-   "Armed Forces Medical": 87,
-   "Non-Resident Indian": 80,
-   "Banaras Hindu University": 50,
+   "All India": 8869,
+   "DNB Quota": 7024,
+   "Self-Financed Merit Seat": 3787,
+   "IP University Quota": 182,
+   "Delhi University Quota": 175,
+   "Armed Forces Medical": 84,
+   "Non-Resident Indian": 77,
+   "Banaras Hindu University": 49,
    "Aligarh Muslim University": 46,
-   "Jain Minority Quota": 40,
+   "Jain Minority Quota": 39,
    "Muslim Minority Quota": 24
   },
   "categories": {
-   "Open": 14276,
-   "OBC": 3241,
-   "SC": 1560,
-   "EWS": 1276,
-   "ST": 742
+   "Open": 13867,
+   "OBC": 3098,
+   "SC": 1466,
+   "EWS": 1223,
+   "ST": 702
   },
   "branches": {
-   "GMED": 1549,
-   "ASTH": 1359,
-   "GSUR": 1297,
-   "OBGY": 1202,
-   "PAED": 1115,
-   "DMED": 893,
-   "ORTH": 846,
-   "DANS": 790,
-   "PATH": 780,
-   "RADD": 741,
-   "OPTH": 581,
-   "NDORT": 550,
-   "EN-T": 520,
-   "DSUR": 487,
-   "P-SM": 479,
-   "PSYY": 442,
-   "NDCH": 442,
-   "DPED": 424,
-   "DV-L": 413,
-   "NDGO": 403,
-   "DRAD": 388,
-   "MICR": 384,
-   "NBDA": 373,
-   "TBRD": 339,
-   "PHAR": 327,
-   "DOPH": 294,
-   "DEMM": 288,
-   "DOBG": 282,
-   "BIOC": 272,
-   "FMED": 216,
-   "PHYS": 210,
-   "NDMR": 205,
-   "NBDO": 193,
-   "ANAT": 180,
-   "E-CC": 180,
-   "RADT": 175,
-   "DPTH": 138,
-   "DRTH": 135,
-   "DFLM": 121,
-   "NFLM": 109,
-   "DREP": 97,
-   "NDTC": 85,
-   "NDLO": 73,
-   "DENT": 66,
-   "T-FM": 64,
+   "GMED": 1482,
+   "ASTH": 1289,
+   "GSUR": 1240,
+   "OBGY": 1148,
+   "PAED": 1062,
+   "DMED": 875,
+   "ORTH": 818,
+   "DANS": 776,
+   "PATH": 739,
+   "RADD": 714,
+   "OPTH": 549,
+   "NDORT": 539,
+   "EN-T": 496,
+   "DSUR": 478,
+   "P-SM": 445,
+   "NDCH": 440,
+   "PSYY": 422,
+   "DPED": 414,
+   "NDGO": 408,
+   "DV-L": 398,
+   "DRAD": 377,
+   "NBDA": 372,
+   "MICR": 365,
+   "TBRD": 326,
+   "PHAR": 316,
+   "DEMM": 286,
+   "DOPH": 286,
+   "DOBG": 271,
+   "BIOC": 264,
+   "FMED": 206,
+   "PHYS": 202,
+   "NDMR": 201,
+   "NBDO": 191,
+   "E-CC": 176,
+   "ANAT": 175,
+   "RADT": 167,
+   "DPTH": 137,
+   "DRTH": 133,
+   "DFLM": 122,
+   "NFLM": 107,
+   "DREP": 98,
+   "NDTC": 82,
+   "NDLO": 68,
+   "DENT": 64,
+   "T-FM": 61,
    "DCTVS": 53,
-   "PM-R": 46,
-   "DPSYN": 45,
+   "PM-R": 45,
+   "DPSYN": 43,
    "DNRS": 42,
    "NDDVL": 36,
-   "DNUM": 36,
-   "GERA": 34,
-   "DMIC": 29,
+   "DNUM": 35,
+   "GERA": 33,
+   "DMIC": 28,
    "D-OP": 21,
    "DIBT": 17,
-   "HADM": 16,
    "D-AN": 16,
-   "D-GO": 15,
+   "HADM": 15,
    "N-ME": 15,
-   "PMED": 13,
-   "SMED": 13,
+   "D-GO": 14,
+   "PMED": 12,
+   "SMED": 12,
    "DPLS": 11,
-   "D-CH": 10,
    "DPLM": 10,
+   "D-CH": 9,
    "DPEDS": 9,
    "F-ME": 9,
    "DCOM": 8,
-   "NDEM": 7,
-   "DORT": 7,
+   "NDEM": 6,
    "MSTS": 6,
    "DBIO": 5,
    "DGRM": 5,
+   "DORT": 5,
    "D-LO": 4,
    "D-RM": 4,
    "DDVL": 4,
    "CH-A": 4,
    "DFRM": 4,
-   "DHAD": 4,
    "DPMRN": 4,
-   "DMRD": 3,
    "DTCD": 3,
-   "DANT": 3,
    "DPHA": 3,
+   "DHAD": 3,
+   "DMRD": 2,
    "DHEA": 2,
    "DPSY": 2,
+   "DANT": 2,
    "TMED": 2,
    "D-FM": 1,
    "DPHYN": 1,

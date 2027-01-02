@@ -312,7 +312,8 @@ days; rules, no LLM; owner: no paid AI spend before Dec 2026). `lib/zynNotices.t
 (`POST /api/cron/notices`, server crontab) from the endpoint saved in **Admin → Notices (Zyn)** (`zyn.notices.url`, the key
 `zyn.notices.key` write-only and pasted by the owner, the switch `zyn.notices.enabled`, cursor `zyn.notices.cursor`), records
 each in `zyn_notices` (migration 0049) and: puts it on the alerts bar (`live_alerts`, source `zyn`) when its link is on an
-official domain (`*.gov.in`, `*.nic.in`, NBEMS, NMC, every board in `ALERT_SOURCES`); for an MCC schedule notice with a round,
+official domain (`*.gov.in`, `*.nic.in`, NBEMS, NMC, every board in `ALERT_SOURCES`); an MCC schedule with a PDF is read from
+MCC's own tables (since 2027-01-02, "apply themselves" at the end of this file); for one without a PDF and with a round,
 writes the round's `pg_schedule` dates **only when every date is printed in the notice text under its own step label (the
 nearest label before it) and its machine date is the same day** — a result date of "18.11" printed after "Reporting" is
 held. Held notices wait in the admin (publish, dismiss, apply dates); the team gets one WhatsApp line when a round's dates
@@ -725,3 +726,40 @@ MCC's line of 31 Dec: it is awaiting the revised result from NBEMS for Round 3 o
 off reduction, qualifying marks, Round 3 result and Round 3 strategy pages
 (`scripts/sql/mcc_awaits_revised_result_2026_12_31.sql`). It gives no lowered marks and no date, so the pages give none.
 When NBEMS publishes: type the lowered marks in Admin → Content, and empty the `hold*` / `resumed*` fields when MCC dates Round 3.
+
+## MCC's schedules and vacancy lists apply themselves (2027-01-02) — read before touching `pg_schedule` by hand
+
+Owner, after MCC's new Round 3 dates of 1 and 2 Jan had waited on the site for a day: "in coming future aise updates check hoke
+automatic post hone chahiye". Every full schedule of the season had been **held**: Zyn's drafted steps misname MCC's
+("Processing of Seat Allotment" as the result), and its AIQ & State lines carry no step at all.
+
+| Piece | What it does |
+|---|---|
+| `deploy/oracle/mcc-worker/worker.py` | On every look at MCC's PG pages (15 min; 2 min in a result window) finds schedule PDFs and clear/virtual vacancy lists of the last 10 days. A schedule's tables go to `mcc_schedule_files`; a list is counted into `mcc_vacancy_lists` (migration 0072) |
+| `lib/mccSchedulePdf.ts` | Reads MCC's three table layouts and the "last date of reporting" sentence; checks the order of the steps; merges into the rounds still open. Import-free |
+| `lib/mccScheduleFiles.ts` | Applies it: `pg_schedule`, the line on the cut-off page (`lib/cutUpdates.ts`), caches, search engines, one WhatsApp to the team. The row as it was stays in `mcc_schedule_files.changes` |
+| `lib/mccVacancy.ts` | The newest complete clear + virtual pair (posted within a day of each other) for Round 3; `src/data/mccVacancy2026Round3.json` is the fallback. Telegram to the owner |
+| `lib/zynNotices.ts` | An approved MCC notice with a PDF on MCC's site is **queued** for the worker (read within a minute, `schedule_status = 'reading'`), not read from Zyn's wording |
+
+- **Nothing is guessed.** A cell that does not read whole, steps out of order, two sets of dates that disagree, a list whose
+  rows do not add up to MCC's printed total: the page keeps what it has, the round says "dates may change" with MCC's link,
+  and the team is told once (`told_at`). A file unread for half an hour (worker or MCC down) is treated the same.
+- **What applying does**: clears `hold*`, `resumed*`, `revision*` unless they are newer than the schedule; drops December's state
+  dates when the AIQ window moves past them; puts "after Round 3 — MCC's revised dates awaited" on a later round whose dates
+  the new ones overtake. An AIQ & State file adds the state dates and never overrides the round's own steps.
+- **Notices that move no date** (PwD portal, resignation, seat lists: `movesDates`) no longer raise the "dates may change" note;
+  a note never goes on a round whose joining date has passed (one stood on Round 1 from 7 Dec to 2 Jan).
+- **Still a person's job:** rules in words (who may take part, forfeiture) — `lib/choiceFillingRules.ts`, as with Notice 19 below.
+- **Two traps found on the way.** A title's date is not the counselling's year: "… Round 3 dated 01.01.2027" was skipped as 2027's,
+  and a *result* titled so would have been too (`DATED_RE`). And MCC links each file twice, by its title and by "View": judge
+  the title before de-duplicating.
+- **Tests** (no network, no database): `npm run test:mcc` — replays the season from MCC's eight real PDFs
+  (`scripts/mcc/fixtures/`) and the worker's reading of MCC's titles. Live: `docker exec admissionhands-mcc-worker-1 python -P
+  worker.py --titles 2026` prints what it takes each link for. A schedule can be tried without writing:
+  POST `/api/cron/mcc-results` `{"action":"schedule","year":2026,"url":"…","dryRun":true}`.
+- After a change to the worker: `bash scripts/setup_mcc_worker.sh` (after the app's deploy).
+
+**Notice No. 18 (24 Dec) and No. 19 (1 Jan 2027).** Candidates who resigned a Round 1 or 2 seat in MCC's windows (the last ran to
+10 AM of 31 Dec) can take part in Round 3 on a fresh registration with the security deposit; choices filled before are void;
+locked Round 3 choices can be unlocked; registration reset till 11 AM of 6 Jan. The round pages and the choice filling page had
+said resigning "takes you out of round 3" — corrected in `ROUND_RULES`.

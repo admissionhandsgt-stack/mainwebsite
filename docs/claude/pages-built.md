@@ -153,8 +153,8 @@ label a 2026 row "expected" or "likely". (2) The eligibility checker prints the 
 the lowest percentile that would include it (`check_pct`, `check_pct_below`; both pages). (3) `#round3-vacancy`: MCC's
 Round 3 clear (10,382) and virtual (21,095) vacancy lists of 30 Nov 2026 counted by branch, seat type, state and
 category — `python scripts/mcc/vacancy_summary.py <clear.pdf> <virtual.pdf> src/data/mccVacancy2026Round3.json …` refuses
-to write unless the rows add up to MCC's printed totals; no college is named. **When MCC revises a round's vacancy list,
-re-run it and redeploy**; a new round needs a new JSON and `components/reduction/RoundVacancy.tsx` pointed at it. The Round 3
+to write unless the rows add up to MCC's printed totals; no college is named. **Since 2 Jan 2027 the mcc-worker counts MCC's
+new lists by itself** (`lib/mccVacancy.ts`, `mcc-nmc-data.md`; 2 Jan: 11,313 clear, 20,356 virtual); the JSON is the fallback. The Round 3
 page links it (`vacancy_link`). (4) FAQs: how the percentile is calculated, the 7th/5th/0th percentile in marks, which
 branches are vacant, and the rank-based system the expert committee proposed (Centre to the Supreme Court, 3 Nov 2026 —
 LiveLaw, Medical Dialogues; NMC in-principle approval, regulations not drafted). Not used: a "next hearing 19 Jan 2027"
