@@ -1042,8 +1042,8 @@ async function authoritySite(q: string, states: PgState[]): Promise<Draft | null
     if (a && (level === "ug" || a.scope === "UG and PG")) site = { url: a.url, who: a.authority, when: null, checked: a.checked };
   }
   if (!site && level === "ug") {
-    const id = Object.entries(FEED_STATE).find(([, s]) => stateKey(s) === key)?.[0];
-    const src = id ? ALERT_SOURCES.find((x) => x.id === id) : undefined;
+    const ids = Object.entries(FEED_STATE).filter(([, s]) => stateKey(s) === key).map(([id]) => id);
+    const src = ALERT_SOURCES.find((x) => ids.includes(x.id) && x.level !== "pg");
     if (src) site = { url: src.url, who: src.label, when: null, checked: null };
   }
   if (!site) return null;

@@ -21,7 +21,8 @@ import { db } from "@/db/client";
 import { groupRank } from "@/lib/chance";
 import { branchSlug } from "@/lib/branchSlug";
 import { getPgStates, getPgStatePage, OPEN_CATEGORY_CODES } from "@/lib/pgStateQueries";
-import { stateKey } from "@/lib/stateNotices";
+import { DENTAL_PG, FEED_STATE, OTHER_COURSES, PG_WORDS, stateKey, UG_WORDS } from "@/lib/stateNotices";
+import { ALERT_SOURCES } from "@/lib/alertFeed";
 import { getStateRoundOf, type StateRound } from "@/lib/stateRoundQueries";
 import { getCounsellingYear, ROUNDS, type RoundSpec } from "@/lib/mccResults";
 import { getPgProcessContent } from "@/lib/pgProcessContent";
@@ -58,7 +59,8 @@ export function roundOrder(text: string | null | undefined): number | null {
   };
   add(/\bstray\b/, () => 4);
   add(/\bmop[\s-]?up\b/, () => 3);
-  add(/\b(?:round|phase)\s*[-–—:.]?\s*(\d|iii|ii|iv|i)\b/, (m) => (/\d/.test(m[1]) ? (Number(m[1]) >= 1 && Number(m[1]) <= 4 ? Number(m[1]) : null) : ROMAN[m[1]]));
+  // "Round 02" and "R-2" too: Gujarat's board writes the first on every file.
+  add(/\b(?:round|phase)\s*[-–—:.]?\s*0?(\d|iii|ii|iv|i)\b/, (m) => (/\d/.test(m[1]) ? (Number(m[1]) >= 1 && Number(m[1]) <= 4 ? Number(m[1]) : null) : ROMAN[m[1]]));
   add(/\b(1st|2nd|3rd|first|second|third|ist|iind|iiird)\s+(?:round|phase|counsel+ing)\b/, (m) => WORD[m[1]]);
   add(/\b(?:round|phase)\s+(one|two|three)\b/, (m) => WORD[m[1]]);
   if (!found.length) return null;
@@ -85,8 +87,9 @@ export const KIND_LABEL: Record<NoticeKind, string> = {
  */
 export function noticeKind(title: string, _kind?: string | null): NoticeKind {
   const t = title.toLowerCase();
-  if (/merit\s*(list|no\b|position)/.test(t)) return "merit";
-  const never = /withh?eld|extension|resign|cancel|free exit/.test(t);
+  // "… security deposit is forfeited and removed from the merit list" is not a merit list (Gujarat, 2 Jan 2027).
+  if (/merit\s*(list|no\b|position)/.test(t) && !/forfeit|removed from/.test(t)) return "merit";
+  const never = /withh?eld|extension|resign|cancel|free exit|forfeit|published later|later on/.test(t);
   const explicit = /allot+ment\s+(list|result|order)|allot+ments\b|seat allocation|selection list|select list|selected candidates|list of selected/.test(t);
   // "Allotment" or "result" alone counts only in a title that is not a notice about something else ("Important notice
   // regarding 2nd round … on the basis of NEET PG result" is not a result).
@@ -114,7 +117,79 @@ export interface RoundNotice {
   points: string[];
 }
 
+/**
+ * Not an MD/MS round notice, whatever round it names: NEET MDS (Puducherry lists "PG dental … stray round" beside its
+ * MD/MS rounds), AYUSH and other courses, NEET SS, and the lists of whose fee was refunded, which a board puts up for
+ * the year before (Gujarat, September 2026).
+ */
+const notMdMs = (title: string) => {
+  const t = title.replace(/post[\s-]*mbbs/gi, "PG");
+  return OTHER_COURSES.test(t) || DENTAL_PG.test(t) || /super[\s-]*special|neet[\s-]*ss\b|\bm\.?\s?ch\b|\bis\s+(not\s+)?refunded\b/i.test(t);
+};
+
+/** One file under two spellings of its address (http / https, "%20" / space, www) is one file. */
+const linkKey = (u: string | null) => {
+  try {
+    return u ? decodeURIComponent(u).replace(/^https?:\/\/(www\.)?/i, "").replace(/[?#].*$/, "").replace(/\s+/g, " ").toLowerCase() : "";
+  } catch {
+    return u ?? "";
+  }
+};
+
 type NoticeRow = { title: string; url: string | null; pub: string | null; at: string | null; authority: string | null; state: string; round: string | null; kind: string | null; brief: string | null; points: unknown };
+
+export type FeedRow = { source: string; title: string; url: string | null; pub: string | null; seen: string; first_read: boolean };
+
+/**
+ * The same, from the site's own reader of the state boards (lib/alertFeed.ts): until 2 Jan 2027 these pages listed only
+ * what Zyn sent, and Gujarat's Round 3 schedule was on no page of ours. A notice counts when it is MD/MS counselling (by
+ * its board's page or its own words) and, if it was already there when the board was first read, only with its own date:
+ * nobody can say when an undated one went up. A 1st of the month may be just the upload folder's month, so it is not
+ * given as the day of publication.
+ */
+async function ownFeed(year: number): Promise<(RoundNotice & { state: string })[]> {
+  const list = rows<FeedRow>(
+    await db.execute(sql`
+      SELECT f.source, f.title, f.url, f.published_on::text AS pub, to_json(f.first_seen)#>>'{}' AS seen,
+             f.first_seen < b.first + interval '10 minutes' AS first_read
+        FROM alert_feed_seen f
+        JOIN (SELECT source, MIN(first_seen) AS first FROM alert_feed_seen GROUP BY source) b ON b.source = f.source
+        LEFT JOIN live_alerts a ON a.source_key = f.key
+       WHERE f.source IN (${sql.join(Object.keys(FEED_STATE).map((k) => sql`${k}`), sql`, `)})
+         AND (a.id IS NULL OR a.is_active OR (a.expires_at IS NOT NULL AND a.expires_at < now()))
+         AND COALESCE(f.published_on::timestamptz, f.first_seen) >= make_date(${year}, 7, 1)
+         AND COALESCE(f.published_on::timestamptz, f.first_seen) < make_date(${year + 1}, 7, 1)`),
+  );
+  return roundNoticesOf(list);
+}
+
+/** The feed's rows that are an MD/MS round notice, as the page lists them. */
+export function roundNoticesOf(list: FeedRow[]): (RoundNotice & { state: string })[] {
+  const out: (RoundNotice & { state: string })[] = [];
+  for (const r of list) {
+    const src = ALERT_SOURCES.find((s) => s.id === r.source);
+    const words = r.title.replace(/post[\s-]*mbbs/gi, "PG");
+    if (notMdMs(r.title)) continue;
+    if (src?.level === "ug" || (src?.level !== "pg" && (!PG_WORDS.test(words) || UG_WORDS.test(words)))) continue;
+    const exact = !!r.pub && !r.pub.endsWith("-01");
+    if (!exact && r.first_read) continue;
+    const order = roundOrder(r.title);
+    if (!order) continue;
+    out.push({
+      state: FEED_STATE[r.source],
+      title: r.title.replace(/\s+/g, " ").trim(),
+      url: r.url,
+      on: exact ? `${r.pub}T12:00:00+05:30` : r.seen,
+      exact,
+      authority: src?.label.replace(/\s*\([^)]*\)\s*$/, "") ?? null,
+      kind: noticeKind(r.title),
+      order,
+      brief: null,
+      points: [],
+    });
+  }
+  return out;
+}
 
 /** Every published PG notice of a counselling year that names a round, by state. July of the year to June of the next. */
 const loadNotices = unstable_cache(
@@ -135,6 +210,7 @@ const loadNotices = unstable_cache(
     );
     const out: (RoundNotice & { state: string })[] = [];
     for (const r of list) {
+      if (notMdMs(r.title)) continue;
       const order = roundOrder(r.round) ?? roundOrder(r.title);
       // The day the authority published it (Zyn's `published_on`, a date), else the moment the owner approved it.
       // A `published_on` after today is a date inside the notice (a schedule's last day), not when it was published.
@@ -156,6 +232,14 @@ const loadNotices = unstable_cache(
         points: Array.isArray(raw) ? raw.filter((p): p is string => typeof p === "string" && !!p.trim()).map((p) => p.trim()).slice(0, 8) : [],
       });
     }
+    // Ours after Zyn's: of two copies of one file, the one with the approved summary stays.
+    const links = new Set(out.map((x) => linkKey(x.url)).filter(Boolean));
+    for (const x of await ownFeed(year).catch((e) => (logError(e, { route: "stateRoundPages:feed" }), []))) {
+      const k = linkKey(x.url);
+      if (k && links.has(k)) continue;
+      if (k) links.add(k);
+      out.push(x);
+    }
     // The same notice sent twice (one title, one day, two links) is listed once.
     const seen = new Set<string>();
     return out
@@ -167,7 +251,7 @@ const loadNotices = unstable_cache(
         return true;
       });
   },
-  ["state-round-notices-v2"],
+  ["state-round-notices-v3"],
   { revalidate: 900, tags: ["alerts", "state-round"] },
 );
 
@@ -278,7 +362,7 @@ export const getStateRoundIndex = unstable_cache(
       return { year: new Date().getFullYear(), entries: [] };
     }
   },
-  ["state-round-index-v3"],
+  ["state-round-index-v4"],
   { revalidate: 900, tags: ["alerts", "state-round", "seat-data"] },
 );
 

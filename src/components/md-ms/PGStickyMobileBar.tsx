@@ -2,11 +2,13 @@
 import React, { useState, useEffect } from 'react';
 import { Phone, Calendar } from 'lucide-react';
 import { useCTA } from '@/hooks/useCTA';
+import { useHtmlFlag } from '@/hooks/useHtmlFlag';
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 
 export const PGStickyMobileBar = () => {
   const [isVisible, setIsVisible] = useState(false);
   const cta = useCTA();
+  useHtmlFlag('data-sticky-bar', isVisible);
 
   useEffect(() => {
     const handleScroll = () => {

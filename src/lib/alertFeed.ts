@@ -47,6 +47,18 @@ export interface AlertSource {
   medicalOnly?: boolean;
   /** Extra condition a title must meet, for boards that mix many exams. */
   require?: RegExp;
+  /** The page carries one course's notices only: its titles need not say so ("Advertisement for 3rd Round …"). */
+  level?: "pg" | "ug";
+  /**
+   * The page prints a date over a block of links, not beside each ("[Date: 02-Jan-2027 01:30 PM]"): the last one above a
+   * link is that link's date. Group 1 is the date.
+   */
+  dateHeading?: RegExp;
+  /**
+   * Not read, and why. Kept in the list because its host is the state's official one (lib/zynNotices.ts checks links
+   * against these hosts) and its front page is what "official website" answers link to (lib/huntAnswers.ts).
+   */
+  off?: string;
 }
 
 export const ALERT_SOURCES: AlertSource[] = [
@@ -62,17 +74,27 @@ export const ALERT_SOURCES: AlertSource[] = [
   },
   { id: "nta-neet", label: "NTA NEET", url: "https://neet.nta.nic.in/", medicalOnly: true },
   { id: "kea", label: "Karnataka KEA", url: "https://cetonline.karnataka.gov.in/kea/" },
-  { id: "mh-cet", label: "Maharashtra CET Cell", url: "https://cetcell.mahacet.org/" },
+  // Until 2 Jan 2027 Maharashtra, Gujarat, West Bengal and Chhattisgarh were read at their front pages, which carry no
+  // notice at all: nothing from them in three months (Gujarat's Round 3 schedule of 2 Jan was missed). The pages below are
+  // the ones their notices are on, checked from the live server.
+  { id: "mh-cet", label: "Maharashtra CET Cell", url: "https://cetcell.mahacet.org/", off: "no notices on the front page; see mh-pg" },
+  { id: "mh-pg", label: "Maharashtra CET Cell (NEET PG)", url: "https://medical2026.mahacet.org/NEET-PGM-2026/", medicalOnly: true, level: "pg" },
+  { id: "mp-pg", label: "Madhya Pradesh DME (NEET PG)", url: "https://dme.mponline.gov.in/portal/services/dmemp/DMEPG/Profile/Instructions.aspx?tab=tab1&Counstype=rfZR9zLVYzySY17sU9L9gA%3d%3d", medicalOnly: true, level: "pg" },
+  { id: "goa", label: "Goa DTE", url: "https://dte.goa.gov.in/", require: /medical|neet|mbbs|\bbds\b|\bmds\b/i },
   { id: "tn", label: "Tamil Nadu", url: "https://tnmedicalselection.net/", medicalOnly: true },
   { id: "kl-cee", label: "Kerala CEE", url: "https://cee.kerala.gov.in/" },
-  { id: "gj", label: "Gujarat ACPUGMEC", url: "https://www.medadmgujarat.org/", medicalOnly: true },
-  { id: "wb", label: "West Bengal WBMCC", url: "https://wbmcc.nic.in/", medicalOnly: true },
+  { id: "gj", label: "Gujarat ACPUGMEC", url: "https://www.medadmgujarat.org/", medicalOnly: true, off: "no notices on the front page; see gj-pg, gj-ug" },
+  { id: "gj-pg", label: "Gujarat ACPPGMEC (NEET PG)", url: "https://www.medadmgujarat.org/pg/home.aspx", medicalOnly: true, level: "pg", dateHeading: /\[\s*Date\s*:\s*([^\]]{6,40})\]/gi },
+  { id: "gj-ug", label: "Gujarat ACPUGMEC (MBBS/BDS)", url: "https://www.medadmgujarat.org/ug/home.aspx", medicalOnly: true, level: "ug", dateHeading: /\[\s*Date\s*:\s*([^\]]{6,40})\]/gi },
+  { id: "wb", label: "West Bengal WBMCC", url: "https://wbmcc.nic.in/", medicalOnly: true, off: "no notices on the front page; see wb-pg" },
+  { id: "wb-pg", label: "West Bengal WBMCC (NEET PG)", url: "https://wbmcc.nic.in/pg-medical-notice-events/", medicalOnly: true, level: "pg" },
   { id: "br", label: "Bihar BCECEB", url: "https://bceceboard.bihar.gov.in/", require: /ugmac|pgmac|neet|mbbs|bds|medical|dental/i },
   { id: "jh", label: "Jharkhand JCECEB", url: "https://jceceb.jharkhand.gov.in/" },
-  { id: "pb", label: "Punjab BFUHS", url: "https://bfuhs.ac.in/" },
+  { id: "pb", label: "Punjab BFUHS", url: "https://bfuhs.ac.in/", off: "notices are drawn by script; Zyn carries them" },
   { id: "as", label: "Assam DME", url: "https://dme.assam.gov.in/" },
-  { id: "cg", label: "Chhattisgarh DME", url: "https://cgdme.in/" },
-  { id: "uk", label: "Uttarakhand HNBUMU", url: "https://hnbumu.ac.in/" },
+  { id: "cg", label: "Chhattisgarh DME", url: "https://cgdme.in/", off: "the board moved; see cg-dme" },
+  { id: "cg-dme", label: "Chhattisgarh DME", url: "https://cgdme.admissions.nic.in/", medicalOnly: true },
+  { id: "uk", label: "Uttarakhand HNBUMU", url: "https://hnbumu.ac.in/", off: "answers 404 to our server; Zyn carries its notices" },
   { id: "hp", label: "Himachal AMRU", url: "https://amruhp.ac.in/" },
   { id: "py", label: "Puducherry CENTAC", url: "https://centacpuducherry.in/", require: /mbbs|bds|neet|medical|dental|md|ms|mds|pg/i },
 ];
@@ -103,7 +125,7 @@ export function datesIn(s: string): Date[] {
     if (dt.getUTCMonth() === m - 1) out.push(dt);
   };
   for (const m of s.matchAll(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/g)) push(+m[1], +m[2], +m[3]);
-  for (const m of s.matchAll(/\b(\d{1,2})[./-](\d{1,2})[./-](\d{4})\b/g)) push(+m[3], +m[2], +m[1]);
+  for (const m of s.matchAll(/\b(\d{1,2})[./_-](\d{1,2})[./_-](\d{4})\b/g)) push(+m[3], +m[2], +m[1]);
   for (const m of s.matchAll(/\b(\d{1,2})(?:st|nd|rd|th)?[\s-]+([a-z]{3})[a-z]*[\s,.-]+(\d{4})\b/gi)) {
     const i = MONTHS.indexOf(m[2].toLowerCase());
     if (i >= 0) push(+m[3], i + 1, +m[1]);
@@ -152,6 +174,24 @@ export interface FeedItem {
   position: number;
 }
 
+/**
+ * A notice put up in the first weeks of January that still says last year: MP's "(01.01.2026)", first in its list on
+ * 2 Jan 2027 above one of 15.12.2026. Only when the list itself shows it: the next dated notice below is from the weeks
+ * before. An old January notice has older ones below it and keeps its year.
+ */
+function newYearSlip(items: FeedItem[], now: Date) {
+  const shifted = (d: Date) => new Date(Date.UTC(d.getUTCFullYear() + 1, d.getUTCMonth(), d.getUTCDate()));
+  for (let i = 0; i < items.length; i++) {
+    const d = items[i].exact ? items[i].publishedOn : null;
+    if (!d || d.getUTCMonth() !== 0) continue;
+    const real = shifted(d);
+    if (real.getTime() > now.getTime() || now.getTime() - real.getTime() > 45 * DAY) continue;
+    const below = items.slice(i + 1).find((x) => x.exact && x.publishedOn)?.publishedOn;
+    if (!below || below.getTime() <= d.getTime() || real.getTime() - below.getTime() > 60 * DAY) continue;
+    items[i].publishedOn = real;
+  }
+}
+
 /** Never medical-counselling news, whatever else the title mentions. */
 const NEVER =
   /(non[\s-]*neet|ayurved|homoeo|homeopath|unani|siddha|naturopathy|\byoga\b|date[\s-]*sheet|semester|supplementary|re-?appear|practical exam|professional exam|held in the month|university exam|annual exam|(exam|examination)s? held|final year exam|\bbatch\b|re-?total(l)?ing|re-?evaluation|revaluation)/i;
@@ -177,6 +217,9 @@ export function extractItems(html: string, base: string, source: AlertSource, no
   const today = istDay(now);
   const seen = new Set<string>();
   const items: FeedItem[] = [];
+  const headings = source.dateHeading
+    ? [...html.matchAll(source.dateHeading)].map((h) => ({ at: h.index ?? 0, date: datesIn(h[1])[0] ?? null })).filter((h) => h.date)
+    : [];
   const re = /<a\b[^>]*?href\s*=\s*["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi;
   let m: RegExpExecArray | null;
   while ((m = re.exec(html))) {
@@ -219,7 +262,9 @@ export function extractItems(html: string, base: string, source: AlertSource, no
     // 23.12.2026", listed on the 21st), so it counts towards `due`, never as the publication day (2026-12-22 — two
     // pages said MCC had posted a notice "on 24 Dec").
     const past = (d: Date) => iso(d) <= today;
-    const exactDate = contextDates.filter(past).at(-1) ?? titleDates.find(past) ?? null;
+    const at = m.index;
+    const heading = headings.filter((h) => h.at < at).at(-1)?.date ?? null;
+    const exactDate = (heading && past(heading) ? heading : null) ?? contextDates.filter(past).at(-1) ?? titleDates.find(past) ?? null;
     const publishedOn = exactDate;
     const floor = publishedOn ?? uploadMonth(url);
     const later = titleDates.filter((d) => !floor || d.getTime() > floor.getTime() + DAY);
@@ -237,6 +282,7 @@ export function extractItems(html: string, base: string, source: AlertSource, no
       position: items.length,
     });
   }
+  newYearSlip(items, now);
   return items;
 }
 
@@ -368,7 +414,7 @@ async function runSource(source: AlertSource, now: Date): Promise<SourceReport> 
 /** One pass over every source, then retire whatever has expired. */
 export async function runAlertFeed(only?: string[]): Promise<{ reports: SourceReport[]; retired: number }> {
   const now = new Date();
-  const sources = only?.length ? ALERT_SOURCES.filter((s) => only.includes(s.id)) : ALERT_SOURCES;
+  const sources = ALERT_SOURCES.filter((s) => !s.off && (!only?.length || only.includes(s.id)));
   const reports: SourceReport[] = [];
   // A few at a time: these are government servers, and several are slow.
   for (let i = 0; i < sources.length; i += 4) {
@@ -380,7 +426,56 @@ export async function runAlertFeed(only?: string[]): Promise<{ reports: SourceRe
     RETURNING id
   `)) as unknown as unknown[];
   await announceCutReduction(reports).catch((e) => logError(e, { route: "alertFeed.cutReduction" }));
+  await watchQuiet(reports, now).catch((e) => logError(e, { route: "alertFeed.quiet" }));
   return { reports, retired: retired.length };
+}
+
+const QUIET_KEY = "feed.quiet";
+const QUIET_FOR = DAY;
+
+/**
+ * A board that gives nothing at all for a day — no answer, or a page without one notice on it — is told to the team once
+ * (Telegram), and again when it reads. Five states sat silent for three months before anybody looked (2 Jan 2027): a
+ * page that moved answers 200 and looks healthy. A board with notices but no *new* ones is not quiet.
+ */
+async function watchQuiet(reports: SourceReport[], now: Date) {
+  const row = (await db.execute(sql`SELECT value FROM integrations WHERE key = ${QUIET_KEY}`)) as unknown as { value: string }[];
+  let quiet: Record<string, { since: string; told?: boolean }> = {};
+  try {
+    quiet = JSON.parse(row[0]?.value ?? "{}");
+  } catch {
+    quiet = {};
+  }
+  const before = JSON.stringify(quiet);
+  const down: string[] = [];
+  const back: string[] = [];
+  for (const r of reports) {
+    const s = ALERT_SOURCES.find((x) => x.id === r.source)!;
+    if (r.ok && r.found > 0) {
+      if (quiet[r.source]?.told) back.push(s.label);
+      delete quiet[r.source];
+      continue;
+    }
+    const q = (quiet[r.source] ??= { since: now.toISOString() });
+    if (q.told || now.getTime() - Date.parse(q.since) < QUIET_FOR) continue;
+    q.told = true;
+    down.push(`- ${s.label}: ${r.ok ? "the page opens but has no notice on it" : `no answer (${(r.error ?? "").slice(0, 80)})`}\n  ${s.url}`);
+  }
+  // A source switched off or removed is not waited for.
+  for (const id of Object.keys(quiet)) if (!ALERT_SOURCES.some((s) => s.id === id && !s.off)) delete quiet[id];
+  if (JSON.stringify(quiet) !== before) {
+    await db.execute(sql`
+      INSERT INTO integrations (key, value, is_secret, updated_at) VALUES (${QUIET_KEY}, ${JSON.stringify(quiet)}, false, now())
+      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`);
+  }
+  if (!down.length && !back.length) return;
+  const { tellOwner } = await import("@/lib/telegramBot");
+  await tellOwner(
+    [
+      ...(down.length ? ["Website: nothing read from these official notice pages for 24 hours. Their new notices will not show on the site until the address is corrected:", ...down] : []),
+      ...(back.length ? [`Website: reading again: ${back.join(", ")}.`] : []),
+    ].join("\n"),
+  );
 }
 
 /**

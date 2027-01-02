@@ -17,13 +17,20 @@ export const FEED_STATE: Record<string, string> = {
   "mh-cet": "Maharashtra",
   tn: "Tamil Nadu",
   "kl-cee": "Kerala",
+  "mh-pg": "Maharashtra",
+  "mp-pg": "Madhya Pradesh",
+  goa: "Goa",
   gj: "Gujarat",
+  "gj-pg": "Gujarat",
+  "gj-ug": "Gujarat",
   wb: "West Bengal",
+  "wb-pg": "West Bengal",
   br: "Bihar",
   jh: "Jharkhand",
   pb: "Punjab",
   as: "Assam",
   cg: "Chhattisgarh",
+  "cg-dme": "Chhattisgarh",
   uk: "Uttarakhand",
   hp: "Himachal Pradesh",
   py: "Puducherry",
@@ -37,13 +44,13 @@ export const stateKey = (s: string) => {
 
 // What a notice is about, from its own words. A notice that names neither level (a board's "Seat matrix 2026") shows
 // on both pages; one that names only the other level does not.
-const PG_WORDS = /\b(pg|p\.\s?g\.?|md|ms|m\.d\.|m\.s\.|mds|dnb|post[\s-]?grad\w*|pgmac|pgdac|pget|pgmcc|neet[\s-]*pg|super[\s-]?speciality|broad[\s-]?speciality)\b/i;
-const UG_WORDS = /\b(mbbs|bds|ug|u\.g\.|ugmac|under[\s-]?graduate|neet[\s-]*ug)\b/i;
+export const PG_WORDS = /\b(pg|p\.\s?g\.?|md|ms|m\.d\.|m\.s\.|mds|dnb|post[\s-]?grad\w*|pgmac|pgdac|pget|pgmcc|neet[\s-]*pg|super[\s-]?speciality|broad[\s-]?speciality)\b/i;
+export const UG_WORDS = /\b(mbbs|bds|ug|u\.g\.|ugmac|under[\s-]?graduate|neet[\s-]*ug)\b/i;
 /** Dental PG is NEET MDS, not MD/MS: off the MD/MS page (and, being PG, off the MBBS page). */
-const DENTAL_PG = /\b(mds|pgdac)\b|post[\s-]?grad\w*\s+dental|dental\s+(pg|post[\s-]?grad)/i;
+export const DENTAL_PG = /\b(m\.?d\.?s|pgdac)\b|\b(pg|post[\s-]?grad\w*)\s+(neet\s+)?dental|dental\s+(pg|post[\s-]?grad)/i;
 /** A state board's other courses — occupational therapy, optometry, nursing, AYUSH… — are not this site's. */
-const OTHER_COURSES =
-  /occupational\s+therapy|optometry|physiotherap|nursing|pharm|para[\s-]?medical|allied\s+health|\bb\.?\s?sc\b|\bm\.?\s?sc\b|ayush|\bbams\b|\bbhms\b|\bbums\b|\bbsms\b|homoeopath|ayurved|unani|siddha|veterinary|\bbvsc\b/i;
+export const OTHER_COURSES =
+  /occupational\s+therapy|optometry|physiotherap|nursing|pharm|para[\s-]?medical|allied\s+health|\bb\.?\s?sc\b|\bm\.?\s?sc\b|ayush|\bbams\b|\bbhms\b|\bbums\b|\bbsms\b|homoeopath|ayurved|\bayu\b|unani|siddha|veterinary|\bbvsc\b/i;
 /** "Tamil Nadu: Click here to download allotment order …" — the board's link text, not the notice's name. */
 const tidy = (t: string) =>
   t

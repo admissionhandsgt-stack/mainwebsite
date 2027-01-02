@@ -173,6 +173,26 @@ html {
   overflow-wrap: break-word;
 }
 
+/* The foot of the screen. Until 2 Jan 2027 a phone drew the round call and WhatsApp buttons over the cookie choice's own
+   buttons: a visitor pressing "OK" started a phone call (5 of 5 pages tried). So the cookie choice sits above them; it
+   waits while a nudge is up in the same place; and the round buttons go while a page's own bar with the same two actions
+   is showing. The flags are set by hooks/useHtmlFlag.ts. */
+.consent-box {
+  bottom: calc(4.75rem + env(safe-area-inset-bottom));
+}
+@media (min-width: 768px) {
+  .consent-box {
+    bottom: 0.75rem;
+  }
+  html[data-decision-bar] .consent-box {
+    bottom: 6.5rem;
+  }
+}
+html[data-nudge] .consent-box,
+html[data-sticky-bar] .float-contact {
+  visibility: hidden;
+}
+
 /* 6. Z-Index Layer System */
 :root {
   --z-header: 40;

@@ -58,7 +58,7 @@ const MobileFooter = () => {
   // Hidden buttons stay mounted (so nothing re-renders the tree) but are faded, shrunk and taken out of the tab order.
   const state = shown ? 'scale-100 opacity-100' : 'pointer-events-none scale-0 opacity-0';
   const base =
-    'fixed z-[100] flex h-11 w-11 items-center justify-center rounded-full text-white transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none active:scale-90';
+    'float-contact fixed z-[100] flex h-11 w-11 items-center justify-center rounded-full text-white transition-[transform,opacity] duration-300 ease-out motion-reduce:transition-none active:scale-90';
 
   return (
     <div className="md:hidden contents">

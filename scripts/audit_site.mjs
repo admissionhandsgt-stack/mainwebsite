@@ -10,7 +10,9 @@
  * Nothing here is a guess: every finding names the element and the measured
  * value, so it can be argued with.
  *
- * Run: node scripts/audit_site.mjs [baseUrl] [--json out.json]
+ * Run: node scripts/audit_site.mjs [baseUrl] [--json out.json] [--part 1/4]
+ * The whole list takes several minutes one page after another; `--part k/n` takes every n-th page, so four parts
+ * side by side cover the same pages in about a minute and a half.
  */
 
 import { blockAnalytics } from "./lib/noAnalytics.mjs";
@@ -22,7 +24,7 @@ const jsonAt = process.argv.indexOf("--json");
 const JSON_OUT = jsonAt > -1 ? process.argv[jsonAt + 1] : null;
 
 /* The routes a visitor can actually reach, plus one of each templated kind. */
-const ROUTES = [
+const ALL_ROUTES = [
   "/",
   "/neet-college-predictor",
   "/neet-college-predictor?course=mbbs",
@@ -48,6 +50,9 @@ const ROUTES = [
   "/login",
   "/terms",
 ];
+const partAt = process.argv.indexOf("--part");
+const [part, parts] = partAt > -1 ? process.argv[partAt + 1].split("/").map(Number) : [1, 1];
+const ROUTES = ALL_ROUTES.filter((_, i) => i % parts === part - 1);
 
 /** WCAG 2.5.8 is 24px; 44px is the size a thumb actually wants. */
 const TAP_MIN = 44;
@@ -372,18 +377,25 @@ async function main() {
   /* Every internal link the site points at, actually fetched. */
   console.log(`\n  checking ${allLinks.size} internal links…`);
   let broken = 0;
-  for (const href of allLinks) {
-    try {
-      const res = await fetch(BASE + href, { redirect: "follow" });
-      if (res.status >= 400) {
-        add("HIGH", href, "link", "broken internal link", `HTTP ${res.status}`);
-        broken += 1;
+  // Eight at a time: one after another, a few hundred links took longer than every page together.
+  const queue = [...allLinks];
+  await Promise.all(
+    Array.from({ length: 8 }, async () => {
+      for (let href = queue.shift(); href !== undefined; href = queue.shift()) {
+        try {
+          const res = await fetch(BASE + href, { redirect: "follow" });
+          await res.body?.cancel();
+          if (res.status >= 400) {
+            add("HIGH", href, "link", "broken internal link", `HTTP ${res.status}`);
+            broken += 1;
+          }
+        } catch (e) {
+          add("HIGH", href, "link", "broken internal link", String(e).slice(0, 80));
+          broken += 1;
+        }
       }
-    } catch (e) {
-      add("HIGH", href, "link", "broken internal link", String(e).slice(0, 80));
-      broken += 1;
-    }
-  }
+    }),
+  );
   console.log(`  ${broken} broken`);
 
   await browser.close();

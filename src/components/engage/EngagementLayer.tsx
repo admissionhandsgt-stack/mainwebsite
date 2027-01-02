@@ -13,6 +13,7 @@ import { checkName } from "@/lib/formRules";
 import { checkPhone } from "@/lib/phone";
 import { trackEvent, trackLead } from "@/lib/analytics";
 import { TeamFigure } from "@/components/engage/TeamFigures";
+import { useHtmlFlag } from "@/hooks/useHtmlFlag";
 
 /**
  * The site reaching out (2026-10-12) — four nudges, each a step toward a
@@ -61,6 +62,8 @@ interface Alert {
 
 const KEY = "ah_nudges_v1";
 const DAY = 86_400_000;
+/** NEET PG pages: the nudges that ask for a course start on MD/MS there, not MBBS (2027-01-02). */
+const PG_PAGES = /^\/(md-ms-india|neet-pg|neet-ss|counselling\/neet-pg)/;
 const QUIET_PATHS = /^\/(login|account|admin)/;
 /** Pages read for figures that move round by round — the Telegram invite may show on the first page here. */
 const DATA_PAGES = /^\/(neet-(pg|ug|ss|mds)-cutoff|neet-(ss|mds)\/|neet-pg-counselling|neet-pg-seat-matrix|md-ms-india\/(stipend|bond|branches|states)|reports\/)/;
@@ -154,6 +157,8 @@ export default function EngagementLayer({
   const bigRef = useRef<Big>(null);
   const [online, setOnline] = useState(true);
   const telegram = useTelegram();
+  // Everything but the notice toast (top of the screen) sits where the cookie choice does; that one waits.
+  useHtmlFlag("data-nudge", bubble || (big !== null && big !== "toast"));
 
   // One nudge a visit: whichever claims the visit first is the only one.
   const show = useCallback((b: Exclude<Big, null>) => {
@@ -409,6 +414,7 @@ export default function EngagementLayer({
       {/* ---------------- 3. Rank in, report out ---------------- */}
       {big === "rank" && (
         <RankNudge
+          pg={PG_PAGES.test(pathname)}
           onClose={() => close("rank", "rank")}
           onGo={(course, rank) => {
             trackEvent("nudge_click", { type: "rank" });
@@ -437,8 +443,8 @@ export default function EngagementLayer({
   );
 }
 
-function RankNudge({ onClose, onGo }: { onClose: () => void; onGo: (course: string, rank: number) => void }) {
-  const [course, setCourse] = useState<"mbbs" | "bds" | "pg">("mbbs");
+function RankNudge({ pg, onClose, onGo }: { pg: boolean; onClose: () => void; onGo: (course: string, rank: number) => void }) {
+  const [course, setCourse] = useState<"mbbs" | "bds" | "pg">(pg ? "pg" : "mbbs");
   const [rank, setRank] = useState("");
   const checked = checkRank(rank, course === "pg" ? "pg" : "ug");
   return (
@@ -503,7 +509,7 @@ function RankNudge({ onClose, onGo }: { onClose: () => void; onGo: (course: stri
 function ExitOffer({ onClose, source }: { onClose: () => void; source: string }) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [course, setCourse] = useState<"ug" | "pg">("ug");
+  const [course, setCourse] = useState<"ug" | "pg">(PG_PAGES.test(source) ? "pg" : "ug");
   const [rank, setRank] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [error, setError] = useState<string | null>(null);

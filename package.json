@@ -17,7 +17,7 @@
     "deploy:cf": "opennextjs-cloudflare deploy",
     "smoke": "node scripts/smoke.mjs",
     "verify:gate": "node scripts/verify_gate.mjs",
-    "test:mcc": "tsx scripts/mcc/test_schedule_pdf.ts && python scripts/mcc/test_worker_titles.py"
+    "test:mcc": "tsx scripts/mcc/test_schedule_pdf.ts && tsx scripts/mcc/test_state_notices.ts && python scripts/mcc/test_worker_titles.py"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.0",

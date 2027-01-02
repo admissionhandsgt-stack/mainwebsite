@@ -253,6 +253,16 @@ showed us for almost none of them (185 impressions in 28 days) because no page a
   Objections closed 28 Nov, 11 AM; HNBUMU's **revised** provisional sheet (28 Nov, after the objections: 165 seats, 4 more
   fresh All India) was reloaded the same day under the feed's own title (109 lines; backup
   `r2_UK_PG_before_2026_11_28_revised.json`). Still provisional: **reload with the final list** and drop "may change".
+- **Madhya Pradesh and Puducherry Round 2 (loaded 2027-01-02):** MP 660 lines, 26 colleges, from DME MP's opening/closing list of
+  10 Dec (key "MP PG"); Puducherry 140 lines, 4 colleges, CENTAC's provisional list of 5 Dec (key "PNDCHRY PG"). Both had been in
+  the feed for weeks: after each round compare the feed's keys with `SELECT DISTINCT state_id, round FROM state_round_cuts`. Too
+  few colleges for a figure, left out: Telangana R3 (14 in-service lines), Tripura, NEIGRIHMS, Arunachal, Sikkim. MP's Round 1 note
+  no longer says "on hold": DME MP resumed admissions on 26 Nov (`scripts/sql/mp_round1_note_2027_01_02.sql`).
+- **Notices from our own feed (2027-01-02):** `loadNotices` adds the MD/MS round notices of `alert_feed_seen` to Zyn's, one copy
+  per file (`linkKey`), Zyn's first because it carries the summary. Off the pages: NEET MDS, AYUSH, NEET SS, the lists of refunded
+  fees (a board puts up last year's), and an undated notice that was already there when the board was first read (nobody knows
+  its day). "Round 02" reads as 2; "forfeited … removed from the merit list" is not a merit list, "will be published later" not
+  a result.
 
 ## State counselling rounds of the year in progress (2026-11-04) — never in the predictor
 

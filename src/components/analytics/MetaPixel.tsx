@@ -90,7 +90,7 @@ export default function MetaPixel({ id, copy }: { id: string; copy: Copy }) {
     <div
       role="region"
       aria-label="Cookie choice"
-      className="fixed inset-x-3 bottom-3 z-[60] mx-auto max-w-xl rounded-2xl border border-border bg-card/95 p-3 text-[13px] leading-snug text-foreground shadow-lift backdrop-blur sm:left-4 sm:right-auto sm:mx-0"
+      className="consent-box fixed inset-x-3 z-[60] mx-auto max-w-xl rounded-2xl border border-border bg-card/95 p-3 text-[13px] leading-snug text-foreground shadow-lift backdrop-blur sm:left-4 sm:right-auto sm:mx-0"
     >
       <p>
         {copy.text}{" "}

@@ -56,7 +56,8 @@ Three suites, all runnable against production:
 | Script | What it proves |
 |---|---|
 | `scripts/smoke.mjs` | 57 black-box checks — routes answer, the gate holds, removed pages redirect, no claim we cannot back, the sitemap is real |
-| `scripts/audit_site.mjs` | Renders every route in Chromium at 390px and 1440px: headings, labels, tap targets, text sizes, metadata, broken images and links, console errors |
+| `scripts/audit_site.mjs` | Renders every route in Chromium at 390px and 1440px: headings, labels, tap targets, text sizes, metadata, broken images and links, console errors. `--part k/n` runs every n-th route: start 4 parts side by side (2027-01-02) |
+| `scripts/check_foot.mjs` | What a finger really hits at the foot of the screen — cookie choice, nudges, sticky bars, round buttons — at 360, 390, 1024 and 1440px (2027-01-02: the round "Call Expert" button lay over the cookie choice's "OK" on every phone). ~40 s; takes a base URL |
 | `scripts/verify_auth_flow.mjs` | Sends a **real** code to our own gateway number, reads it back out of the gateway, redeems it, sets a password, signs in again on the password alone — then deletes its own rows |
 | `scripts/verify_documents.mjs` | Uploads as one candidate and proves another candidate, an anonymous caller and three guessed URLs all fail to reach it; that magic bytes beat the filename; and that deleting the account takes the documents with it |
 | `scripts/verify_lead_alert.mjs` | Submits a real enquiry and reads the WhatsApp alert back off the gateway — delivery, not just acceptance |
@@ -317,6 +318,21 @@ Test a likely title with `scripts/tmp/feed_titles_1230.ts` whenever either list 
 25 Dec (a proposal to lower the percentile; Round 3 on hold) went into the admin's rows
 (`scripts/sql/percentile_proposal_2026_12_30.sql`): attributed and dated, never as MCC's word. When a decision comes, empty
 `page.pg_cut_reduction.seo_description_denied` and check the Round 3 row's `resumed`.
+
+**Boards read at the wrong page (2027-01-02).** Gujarat, Maharashtra and Punjab had never given a notice, and Chhattisgarh and
+West Bengal none since October: the feed read their front pages, which answer 200 and carry no notice. Gujarat's Round 3
+schedule of 2 Jan was on no page of ours. Now:
+- `gj-pg`, `gj-ug`, `mh-pg`, `wb-pg`, `cg-dme`, and two new ones, `mp-pg` and `goa`, are the pages the notices are on. The old
+  entries stay with `off: "<why>"` — not read, but their hosts keep the state's links "official" (Zyn's check, the "official
+  website" answers). Not readable from our server and left to Zyn: UP, J&K, Uttarakhand, Haryana, Rajasthan, Punjab, Odisha.
+- `level` on a source: its titles need not say PG or UG ("Advertisement for 3rd Round Online Registration").
+- `dateHeading`: Gujarat prints "[Date: 02-Jan-2027 01:30 PM]" over a block of links. `newYearSlip`: MP's "(01.01.2026)" above a
+  notice of 15.12.2026 is January 2027.
+- **`watchQuiet`:** a source that gives nothing for 24 hours is told to the team once on Telegram, and again when it reads
+  (state in `integrations`, key `feed.quiet`). Mahacet's address carries the year (`medical2026…`), so it will fire next season.
+- A state board's MD/MS round notices from our own feed now show on the state round pages beside Zyn's
+  (`ownFeed` in lib/stateRoundPages.ts; state-rounds.md).
+- Test: `npx tsx scripts/mcc/test_state_notices.ts` (part of `npm run test:mcc`).
 
 ### In-country edge — LIVE since 2026-10-08 20:04 IST
 

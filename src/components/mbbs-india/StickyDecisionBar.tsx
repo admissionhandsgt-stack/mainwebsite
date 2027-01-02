@@ -4,10 +4,12 @@ import React, { useState, useEffect } from "react";
 import { CTAButton } from "@/components/CTAButton";
 import { WhatsAppIcon } from "@/components/icons/WhatsAppIcon";
 import { Phone, X } from "lucide-react";
+import { useHtmlFlag } from "@/hooks/useHtmlFlag";
 
 export const StickyDecisionBar = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
+  useHtmlFlag("data-decision-bar", isVisible && !isDismissed);
 
   useEffect(() => {
     // Check if user has already dismissed the bar
@@ -48,7 +50,7 @@ export const StickyDecisionBar = () => {
               Need Direct Answer?
             </p>
             <p className="text-cyan-300/60 text-[11px] font-black uppercase tracking-widest">
-              Experts Online Now
+              Counsellors 10 AM – 10 PM
             </p>
           </div>
 

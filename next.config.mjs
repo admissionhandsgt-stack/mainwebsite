@@ -163,6 +163,15 @@ const nextConfig = {
       { source: "/md-ms-india/rounds", destination: `${tool}?course=pg`, permanent: true },
       { source: "/mbbs-india/cutoffs", destination: `${tool}?course=mbbs`, permanent: true },
       { source: "/md-ms-india/cutoffs", destination: `${tool}?course=pg`, permanent: true },
+      // The territory has two spellings and our addresses use both (state pages "pondicherry", city pages "puducherry"):
+      // the other spelling goes to the page instead of a 404 (2027-01-02).
+      { source: "/mbbs-india/puducherry", destination: "/mbbs-india/pondicherry", permanent: true },
+      { source: "/mbbs-india/fees/puducherry", destination: "/mbbs-india/fees/pondicherry", permanent: true },
+      { source: "/md-ms-india/:kind(states|fees|bond|stipend)/puducherry", destination: "/md-ms-india/:kind/pondicherry", permanent: true },
+      { source: "/md-ms-india/branches/:branch/puducherry", destination: "/md-ms-india/branches/:branch/pondicherry", permanent: true },
+      { source: "/counselling/:exam(mbbs|neet-pg)/puducherry", destination: "/counselling/:exam/pondicherry", permanent: true },
+      { source: "/neet-pg-counselling/:year/:round/puducherry", destination: "/neet-pg-counselling/:year/:round/pondicherry", permanent: true },
+      { source: "/:family(medical-colleges|top-medical-colleges)/pondicherry", destination: "/:family/puducherry", permanent: true },
       // /md-ms-india/fees 308ed to the college list from 2026-09-25 (it was one net-cost figure); since 2026-11-09 it
       // is the PG fee matrix, state by state, so the redirect is gone.
       // One NEET SS course was two pages: MCC's PDF wrapped "Reconstructive" across a line (lib/ssQueries.ts).
