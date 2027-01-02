@@ -5366,10 +5366,13 @@ export const PAGE_COPY = {
       },
       faq_vacant_q: { label: "FAQ: vacant seats — {year} (blank answer hides it)", value: "How many NEET PG {year} seats are vacant before round 3?" },
       faq_vacant_a: {
-        label: "…answer (MCC's round 3 lists; blank hides the question)",
+        label: "…answer (MCC's round 3 lists; blank hides the question) — {vac_on}, {vac_clear}, {vac_virtual}",
         long: true,
         value:
+          "MCC's Round 3 seat lists of {vac_on} have {vac_clear} seats on the clear vacancy list and {vac_virtual} on the virtual vacancy list. Virtual vacancies are seats held by candidates that open only if those candidates upgrade or leave, so the two are not one count of empty seats. Vacant seats were the reason given for earlier reductions, but a reduction comes only by NBEMS's notice.",
+        was: [
           "MCC's Round 3 seat lists of 30 Nov 2026 have 10,382 seats on the clear vacancy list and 21,095 on the virtual vacancy list. Virtual vacancies are seats held by candidates that open only if those candidates upgrade or leave, so the two are not one count of empty seats. Vacant seats were the reason given for earlier reductions, but a reduction comes only by NBEMS's notice.",
+        ],
       },
       pct_title: {
         label: "Percentile to marks — heading — {year}",
