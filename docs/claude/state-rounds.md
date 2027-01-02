@@ -258,8 +258,9 @@ showed us for almost none of them (185 impressions in 28 days) because no page a
   the feed for weeks: after each round compare the feed's keys with `SELECT DISTINCT state_id, round FROM state_round_cuts`. Too
   few colleges for a figure, left out: Telangana R3 (14 in-service lines), Tripura, NEIGRIHMS, Arunachal, Sikkim. MP's Round 1 note
   no longer says "on hold": DME MP resumed admissions on 26 Nov (`scripts/sql/mp_round1_note_2027_01_02.sql`).
-- **Notices from our own feed (2027-01-02):** `loadNotices` adds the MD/MS round notices of `alert_feed_seen` to Zyn's, one copy
-  per file (`linkKey`), Zyn's first because it carries the summary. Off the pages: NEET MDS, AYUSH, NEET SS, the lists of refunded
+- **Notices from our own feed (2027-01-02):** `mergeNotices` adds the MD/MS round notices of `alert_feed_seen` to Zyn's. One file
+  (`linkKey`), or one title in one round within three days (`titleKey`), is one notice, and Zyn's copy stays because it carries
+  the summary. Off the pages: NEET MDS, AYUSH, NEET SS, the lists of refunded
   fees (a board puts up last year's), and an undated notice that was already there when the board was first read (nobody knows
   its day). "Round 02" reads as 2; "forfeited … removed from the merit list" is not a merit list, "will be published later" not
   a result.

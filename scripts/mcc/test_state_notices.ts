@@ -9,7 +9,7 @@ import type { AlertSource } from "../../src/lib/alertFeed";
 
 async function main() {
   const { ALERT_SOURCES, extractItems } = await import("../../src/lib/alertFeed");
-  const { noticeKind, roundNoticesOf, roundOrder } = await import("../../src/lib/stateRoundPages");
+  const { mergeNotices, noticeKind, roundNoticesOf, roundOrder } = await import("../../src/lib/stateRoundPages");
   let bad = 0;
   const eq = (name: string, got: unknown, want: unknown) => {
     const ok = JSON.stringify(got) === JSON.stringify(want);
@@ -65,6 +65,14 @@ async function main() {
   eq("Last year's refund lists stay off", shown(row("gj-pg", "List of the successful candidates whose Tuition fee is Refunded in Round 1", "2026-09-16")), 0);
   eq("MBBS stays off", shown(row("gj-ug", "Advertisement for 3rd Round Online Registration", "2026-11-17")), 0);
   eq("Undated and already there when first read: nobody knows its day", shown(row("mh-pg", "PROVISIONAL SELECTION LIST FOR NEET(PG) Round1", null, true)), 0);
+
+  const n = (title: string, day: string, url: string, state = "Puducherry") =>
+    ({ state, title, url, on: `${day}T12:00:00+05:30`, exact: true, authority: "CENTAC Puducherry", kind: noticeKind(title), order: roundOrder(title)!, brief: null, points: [] });
+  const zyn = [n("[12-12-2026] - NOTICE : EXTENSION OF LAST DATE FOR ROUND 3 REGISTRATION FOR PG MEDICAL (M.D./M.S) COURSES", "2026-12-12", "https://a/1.pdf")];
+  const merged = (own: ReturnType<typeof n>[]) => mergeNotices(zyn, own).length;
+  eq("One notice from two readers is listed once", merged([n("Notice : extension of last date for round 3 registration for PG medical (m.d./m.s) courses", "2026-12-12", "https://b/2.pdf")]), 1);
+  eq("A later extension is another notice", merged([n("Notice : extension of last date for round 3 registration for PG medical (m.d./m.s) courses", "2026-12-18", "https://b/3.pdf")]), 2);
+  eq("The same file under http and www is listed once", merged([n("PG round 3 registration extended", "2026-12-12", "http://www.a/1.pdf")]), 1);
 
   console.log(bad ? `\n${bad} failed` : "\nall good");
   process.exit(bad ? 1 : 0);

@@ -191,6 +191,43 @@ export function roundNoticesOf(list: FeedRow[]): (RoundNotice & { state: string 
   return out;
 }
 
+/**
+ * A title without what only one of the two readers keeps: "[12-12-2026] - NOTICE : EXTENSION OF LAST DATE …" and "Notice :
+ * extension of last date …" are one notice of CENTAC's.
+ */
+const titleKey = (t: string) =>
+  t
+    .toLowerCase()
+    .replace(/^\W*\d{1,2}[./_-]\d{1,2}[./_-]\d{4}\W*/, "")
+    .replace(/^(important\s+)?(notice|notification)\b\W*/, "")
+    .replace(/\b(new|view pdf|click here to (view|download))\b/g, "")
+    .replace(/[^a-z0-9]/g, "");
+
+/**
+ * Zyn's notices, then ours that are not already there. One file (by address), or one title in one round within three days
+ * (by its words; a long title is cut short in our feed), is one notice, and Zyn's copy stays: it has the approved summary.
+ * A board is called what Zyn calls it, so one page does not name it two ways.
+ */
+export function mergeNotices<T extends RoundNotice & { state: string }>(zyn: T[], own: T[]): T[] {
+  const out = [...zyn];
+  const links = new Set(zyn.map((x) => linkKey(x.url)).filter(Boolean));
+  const name = new Map(zyn.filter((x) => x.authority).map((x) => [stateKey(x.state), x.authority]));
+  for (const x of own) {
+    const link = linkKey(x.url);
+    if (link && links.has(link)) continue;
+    const t = titleKey(x.title);
+    const twin = zyn.some((z) => {
+      if (z.order !== x.order || stateKey(z.state) !== stateKey(x.state) || Math.abs(Date.parse(z.on) - Date.parse(x.on)) > 3 * 86_400_000) return false;
+      const u = titleKey(z.title);
+      return u === t || (Math.min(u.length, t.length) >= 40 && (u.startsWith(t) || t.startsWith(u)));
+    });
+    if (twin) continue;
+    if (link) links.add(link);
+    out.push({ ...x, authority: name.get(stateKey(x.state)) ?? x.authority });
+  }
+  return out;
+}
+
 /** Every published PG notice of a counselling year that names a round, by state. July of the year to June of the next. */
 const loadNotices = unstable_cache(
   async (year: number): Promise<(RoundNotice & { state: string })[]> => {
@@ -232,17 +269,10 @@ const loadNotices = unstable_cache(
         points: Array.isArray(raw) ? raw.filter((p): p is string => typeof p === "string" && !!p.trim()).map((p) => p.trim()).slice(0, 8) : [],
       });
     }
-    // Ours after Zyn's: of two copies of one file, the one with the approved summary stays.
-    const links = new Set(out.map((x) => linkKey(x.url)).filter(Boolean));
-    for (const x of await ownFeed(year).catch((e) => (logError(e, { route: "stateRoundPages:feed" }), []))) {
-      const k = linkKey(x.url);
-      if (k && links.has(k)) continue;
-      if (k) links.add(k);
-      out.push(x);
-    }
+    const all = mergeNotices(out, await ownFeed(year).catch((e) => (logError(e, { route: "stateRoundPages:feed" }), [])));
     // The same notice sent twice (one title, one day, two links) is listed once.
     const seen = new Set<string>();
-    return out
+    return all
       .sort((a, b) => Date.parse(b.on) - Date.parse(a.on))
       .filter((x) => {
         const k = `${x.state}|${x.order}|${x.title.toLowerCase()}|${x.on.slice(0, 10)}`;
@@ -251,7 +281,7 @@ const loadNotices = unstable_cache(
         return true;
       });
   },
-  ["state-round-notices-v3"],
+  ["state-round-notices-v4"],
   { revalidate: 900, tags: ["alerts", "state-round"] },
 );
 
@@ -362,7 +392,7 @@ export const getStateRoundIndex = unstable_cache(
       return { year: new Date().getFullYear(), entries: [] };
     }
   },
-  ["state-round-index-v4"],
+  ["state-round-index-v5"],
   { revalidate: 900, tags: ["alerts", "state-round", "seat-data"] },
 );
 
