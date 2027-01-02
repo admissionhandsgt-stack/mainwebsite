@@ -18,6 +18,8 @@ import { extractStateName } from "@/lib/stateQueries";
 import CollegeRankCheck from "@/components/colleges/CollegeRankCheck";
 import { generalBands } from "@/lib/cutoffBands";
 import CutoffBands from "@/components/colleges/CutoffBands";
+import { otherSeats } from "@/lib/cutoffBands";
+import { getUgStateCuts, hasCutPage, ugCutPath } from "@/lib/ugStateCuts";
 import MbbsFees from "@/components/colleges/MbbsFees";
 import MbbsFeeCue from "@/components/fees/MbbsFeeCue";
 import CounsellorEdge from "@/components/home/CounsellorEdge";
@@ -100,13 +102,16 @@ export default async function UgCollegePage(props0: { params: Promise<{ slug: st
   if (!data) notFound();
   const { college, cutoffs, fees, extras, nmc, summary: s } = data;
   // The state page, linked from the breadcrumb (see the PG college page).
-  const [states, similar, pgPage] = await Promise.all([
+  const [states, similar, pgPage, cuts] = await Promise.all([
     getMbbsStates(),
     getSimilarColleges(params.slug, "ug", 5),
     // The same college's MD/MS page, when NMC pairs the two (lib/collegeQueries.ts).
     getOtherLevelPage(params.slug, "ug"),
+    getUgStateCuts(),
   ]);
   const stateSlug = states.find((st) => extractStateName(st) === college.state)?.slug ?? null;
+  // The state's own cut off page, where it has one (lib/ugStateCuts.ts).
+  const cutState = cuts.find((x) => x.slug === stateSlug && hasCutPage(x));
 
   const where = [extras?.city, college.state].filter(Boolean).join(", ");
   const quotas = Array.from(new Set(cutoffs.map((c) => c.quota).filter(Boolean)));
@@ -247,6 +252,8 @@ export default async function UgCollegePage(props0: { params: Promise<{ slug: st
               rows={bands}
               collegeName={college.name}
               level="ug"
+              others={otherSeats(cutoffs, bands)}
+              hub={courseLabel === "MBBS" && cutState ? { href: ugCutPath(cutState.slug), label: `NEET cut off for MBBS in ${cutState.name}` } : undefined}
               ctaHref={`/neet-college-predictor?course=${predictorCourse}`}
             />
           </div>
@@ -313,8 +320,8 @@ export default async function UgCollegePage(props0: { params: Promise<{ slug: st
                   All MBBS colleges in {college.state}
                 </Link>
               )}
-              <Link href={courseLabel === "BDS" ? "/bds-india" : "/neet-ug-cutoff"} className="font-semibold text-primary hover:underline">
-                {courseLabel === "BDS" ? "BDS cutoff and colleges in India" : "NEET UG cutoff by category"}
+              <Link href={courseLabel === "BDS" ? "/bds-india" : ugCutPath(cutState?.slug)} className="font-semibold text-primary hover:underline">
+                {courseLabel === "BDS" ? "BDS cutoff and colleges in India" : cutState ? `NEET cut off for MBBS in ${cutState.name}` : "NEET UG cutoff by category"}
               </Link>
             </p>
           </section>

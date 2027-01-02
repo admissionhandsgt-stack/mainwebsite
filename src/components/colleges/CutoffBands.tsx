@@ -19,6 +19,8 @@ export default function CutoffBands({
   intro,
   footnote,
   trendLabel,
+  others,
+  hub: stateHub,
   id = "bands-h",
 }: {
   rows: BandRow[];
@@ -30,6 +32,10 @@ export default function CutoffBands({
   intro?: string;
   footnote?: string;
   trendLabel?: string;
+  /** The seats this college has that the table does not show (`otherSeats`); left out, every kind is named. */
+  others?: string;
+  /** The state's own cut off page, linked before the national one. */
+  hub?: { href: string; label: string };
   id?: string;
 }) {
   if (!rows.length) return null;
@@ -47,7 +53,11 @@ export default function CutoffBands({
       </h2>
       <p className="mt-1.5 max-w-[72ch] text-[14.5px] leading-relaxed text-muted-foreground">
         {intro ?? "Where the last seat of each category was taken across all rounds, shown as a band."}{" "}
-        {cats.length ? "" : "Other categories, "}PwD, NRI and management seats, and your own chance, are a free sign-in away.
+        {others === undefined
+          ? `${cats.length ? "" : "Other categories, "}PwD, NRI and management seats, and your own chance, are a free sign-in away.`
+          : others
+            ? `${others} seats, and your own chance, are a free sign-in away.`
+            : "Your own chance here is a free sign-in away."}
       </p>
 
       <div className="mt-4 overflow-x-auto rounded-2xl border border-border bg-card">
@@ -103,7 +113,9 @@ export default function CutoffBands({
                   className="inline-flex items-center gap-2 text-[13.5px] font-semibold text-primary-strong hover:underline dark:text-primary"
                 >
                   <Lock className="h-4 w-4" aria-hidden="true" />
-                  {cats.length ? "PwD, NRI and management" : "OBC, SC, ST, EWS, PwD, NRI and management"} — see your own chance, free
+                  {others === ""
+                    ? "See your own chance here, free"
+                    : `${others ?? (cats.length ? "PwD, NRI and management" : "OBC, SC, ST, EWS, PwD, NRI and management")} — see your own chance, free`}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </td>
@@ -112,7 +124,14 @@ export default function CutoffBands({
         </table>
       </div>
       <p className="mt-2 text-[11.5px] leading-relaxed text-muted-foreground">
-        {footnote ?? BAND_FOOTNOTE} National category-wise cutoffs are on the{" "}
+        {footnote ?? BAND_FOOTNOTE}{" "}
+        {stateHub && (
+          <>
+            Every category and college in the state:{" "}
+            <Link href={stateHub.href} className="text-primary hover:underline">{stateHub.label}</Link>.{" "}
+          </>
+        )}
+        National category-wise cutoffs are on the{" "}
         <Link href={hub} className="text-primary hover:underline">
           {level === "pg" ? "NEET PG" : "NEET UG"} cutoff page
         </Link>

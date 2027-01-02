@@ -458,11 +458,19 @@ export const PAGE_COPY = {
       college_ug_points: {
         label: "Four points, one per line: title | text — college ug pages",
         value: [
-          "Which seat at this college | Government, management, NRI and All India seats here each close at their own rank and fee. We tell you which one your rank can reach.",
+          "Which seat at this college | Each kind of seat here closes at its own rank and fee. We tell you which one your rank can reach.",
           "The whole course, not one year | Fee, hostel, deposits and any bond — we add up the whole MBBS course before you choose.",
           "Where it sits in your list | We place this college against the others your rank reaches, in the order you would actually take them.",
           "A word with the college | We speak to the college office about fees and joining, and tell you what they say before you lock.",
         ].join("\n"),
+        was: [
+          [
+            "Which seat at this college | Government, management, NRI and All India seats here each close at their own rank and fee. We tell you which one your rank can reach.",
+            "The whole course, not one year | Fee, hostel, deposits and any bond — we add up the whole MBBS course before you choose.",
+            "Where it sits in your list | We place this college against the others your rank reaches, in the order you would actually take them.",
+            "A word with the college | We speak to the college office about fees and joining, and tell you what they say before you lock.",
+          ].join("\n"),
+        ],
         long: true,
       },
     },
@@ -737,6 +745,11 @@ export const PAGE_COPY = {
       route_state: {
         label: "Section: the state counselling card — {state}, {authority}",
         value: "{authority} — {state}'s own counselling | The state quota at government colleges, and the private colleges' seats — government, management and NRI — in the state's merit list. Domicile rules are {state}'s own.",
+        long: true,
+      },
+      route_state_no_paid: {
+        label: "Section: the state counselling card, where private colleges have no management or NRI quota — {state}, {authority}, {no_paid_note}",
+        value: "{authority} — {state}'s own counselling | The state quota at government colleges, and the seats at private colleges. {no_paid_note} Domicile rules are {state}'s own.",
         long: true,
       },
       route_mcc: {
@@ -3631,18 +3644,163 @@ export const PAGE_COPY = {
   "page.neet_ug_cutoff.hero": {
     group: "Page: NEET UG cutoff",
     fields: hero({
-      eyebrow: { label: "Hero eyebrow", value: "NEET UG · All India Quota" },
-      title: { label: "Hero title — {year}", value: "NEET UG cutoff {year}:" },
-      accent: { label: "Hero title, coloured part", value: "MBBS and BDS, by category" },
+      eyebrow: { label: "Hero eyebrow", value: "NEET UG · state quota and All India Quota", was: ["NEET UG · All India Quota"] },
+      title: { label: "Hero title — {year}", value: "NEET UG cut off {year}:", was: ["NEET UG cutoff {year}:"] },
+      accent: { label: "Hero title, coloured part", value: "state wise and category wise", was: ["MBBS and BDS, by category"] },
       subtitle: {
         label: "Hero line",
-        value: "Where All India Quota seats actually ran out — the tightest round-1 close and the last rank admitted — from MCC's published results. Not a prediction and not the qualifying percentile.",
+        value: "The last rank admitted to MBBS in government colleges, state by state and in the All India Quota, for every category. These are the ranks seats were allotted at, not the qualifying percentile.",
+        was: ["Where All India Quota seats actually ran out — the tightest round-1 close and the last rank admitted — from MCC's published results. Not a prediction and not the qualifying percentile."],
         long: true,
       },
       cta: { label: "Hero button", value: "Enter your rank — see every seat it reaches" },
-      source: { label: "Source line — {year}", value: "From MCC's published round results for {year}, All India Quota. AIR is the All India Rank.", long: true },
+      source: { label: "Source line — {year}", value: "From MCC's and the state counselling authorities' published {year} results. AIR is the All India Rank.", was: ["From MCC's published round results for {year}, All India Quota. AIR is the All India Rank."], long: true },
       visual_title: { label: "Chart title — {year}", value: "MBBS last AIR admitted, {year}" },
     }),
+  },
+  "page.neet_ug_cutoff.states": {
+    group: "Page: NEET UG cutoff",
+    fields: {
+      own_eyebrow: { label: "State table — eyebrow — {year}", value: "State quota · {year}" },
+      own_title: { label: "State table — heading — {year}", value: "State wise NEET cut off {year} for MBBS government colleges" },
+      own_intro: {
+        label: "State table — line — {states}",
+        long: true,
+        value: "The last All India Rank each state admitted to its own government colleges, for candidates who meet its domicile rule. The state with the nearest rank comes first. Open a state for private colleges, every category and college wise bands.",
+      },
+      own_note: {
+        label: "State table — small print",
+        long: true,
+        value: "A rank is the furthest any college in the group went, over three or more colleges, in any round published. Where a state keeps an SEBC or BC list in place of OBC, that list is shown and named. A dash means the state splits that group into lists of its own: open the state for them.",
+      },
+      aiq_title: { label: "All India Quota by state — heading — {year}", value: "All India Quota cut off, state wise" },
+      aiq_intro: {
+        label: "All India Quota by state — line — {aiq_states}",
+        long: true,
+        value: "How far the 15% All India seats in each state's government colleges went. Any candidate can take these, whatever the home state.",
+      },
+      all_title: { label: "Every state — heading", value: "MBBS colleges and seats in every state" },
+      all_intro: {
+        label: "Every state — line",
+        long: true,
+        value: "The other 85% of government seats, and private college seats, are filled by each state's own counselling. Open your state for its colleges, seats and the counselling that fills them.",
+      },
+      faq: {
+        label: "Questions, one 'Question | Answer' a line; a line whose figure is missing is left out — {year}, {states}, {far_state}, {far_rank}, {far_next}, {near_list}, {aiq_far}, {aiq_near}",
+        long: true,
+        value:
+          "Which state has the lowest NEET cut off for MBBS in government colleges? | Among the {states} states whose {year} results are on this page in All India Rank, {far_state} went furthest: its last General seat in a government college went to rank {far_rank}. Next came {far_next}. These are state quota seats, so the state's domicile rule applies.\n" +
+          "Which state has the highest NEET cut off for MBBS? | The nearest General ranks in {year} were in {near_list}: a government seat there needed the best rank of the states listed.\n" +
+          "Which state is easiest in the All India Quota? | The difference is smaller than in the state quota. In {year}, the General list in government colleges went furthest in {aiq_far}, and closed earliest in {aiq_near}.",
+      },
+    },
+  },
+  "site.ug_quota_facts": {
+    group: "Site: MBBS quota facts by state",
+    fields: {
+      no_paid: { label: "States whose private medical colleges have no management or NRI quota, one a line", long: true, value: "Uttar Pradesh" },
+      no_paid_note: {
+        label: "What their pages say — {state}",
+        long: true,
+        value: "Private medical colleges in {state} have no management or NRI quota. Their seats are filled from the state counselling's list, with a minority quota at minority colleges.",
+      },
+    },
+  },
+  // /neet-ug-cutoff/<state> (2027-01-02) — figures from lib/ugStateCuts.ts.
+  "page.ug_cut_state": {
+    group: "Page: NEET cut off in one state",
+    fields: {
+      eyebrow: { label: "Eyebrow — {state}, {year}", value: "NEET UG {year} · {state}" },
+      title: { label: "Title — {state}, {year}", value: "NEET cut off for MBBS in {state}, {year}:" },
+      accent: { label: "Accent words after the title", value: "category and college wise" },
+      answer: {
+        label: "Lines under the title, one sentence a line; a line whose figure is missing is left out — {state}, {year}, {gov_n}, {gov_gen}, {gov_list}, {pvt_gen}, {pvt_n}, {aiq_gen}",
+        long: true,
+        value:
+          "In {state}'s {year} counselling, the last General seat in a government medical college went to All India Rank {gov_gen}, across {gov_n} colleges.\n" +
+          "Other lists closed at {gov_list}.\n" +
+          "At private colleges the state's last General seat went to rank {pvt_gen}.",
+        was: [
+          "In {state}'s {year} counselling, the last General seat in a government medical college went to All India Rank {gov_gen}, across {gov_n} colleges.\n" +
+          "The other lists closed at {gov_list}.\n" +
+          "At private colleges the state's last General seat went to rank {pvt_gen}.",
+        ],
+      },
+      cta: { label: "Hero button", value: "See the colleges your rank reaches" },
+      source: {
+        label: "Source line, one sentence a line — {authority}, {year}, {rounds}, {aiq_year}",
+        long: true,
+        value: "From the published {year} allotments of {authority}, {rounds}.\nEvery rank is an All India Rank. A later round, where one was held, can reach further.",
+      },
+      visual_title: { label: "Card title — {state}, {year}", value: "Government colleges, last rank admitted" },
+      visual_note: { label: "Card footnote — {state}", value: "{state}'s own quota, all rounds published. All India Ranks." },
+      gov_title: { label: "Government colleges — heading — {state}, {year}", value: "NEET cut off {year} for MBBS government colleges in {state}" },
+      gov_intro: {
+        label: "Government colleges — line — {state}",
+        long: true,
+        value: "The state quota: seats {state} fills itself, for candidates who meet its domicile rule. The last rank is the furthest any college in the group went, so most colleges closed earlier.",
+      },
+      pvt_title: { label: "Private colleges — heading — {state}, {year}", value: "NEET cut off {year} for private medical colleges in {state}" },
+      pvt_intro: { label: "Private colleges — line — {state}", long: true, value: "Seats at private colleges that the state fills on merit, apart from management and NRI seats." },
+      pvt_intro_plain: { label: "Private colleges — line where we hold no management or NRI list — {state}", long: true, value: "Seats at private colleges that the state's counselling fills on merit." },
+      more_lists: { label: "Fold under a table — {count}", value: "{count} more, by the state's own codes: women, disability, defence, sports and others", was: ["{count} more lists: women, disability, defence, sports and others"] },
+      table_note: {
+        label: "Small print under the tables",
+        long: true,
+        value:
+          "*The middle college: half the colleges in the group had closed by this rank, shown as a band. A rank is printed only for a group of three or more colleges. Category names are the state's own.",
+      },
+      aiq_title: { label: "All India Quota — heading — {state}, {aiq_year}", value: "All India Quota cut off {aiq_year} in {state}'s government colleges" },
+      aiq_intro: {
+        label: "All India Quota — line — {aiq_n}, {state}",
+        long: true,
+        value: "15% of the seats in a state's government colleges, filled by MCC and open to candidates of every state. No domicile is needed.",
+      },
+      paid_title: { label: "Management and NRI — heading — {state}", value: "Management and NRI seats in {state}: how far they went" },
+      paid_intro: { label: "Management and NRI — line", long: true, value: "The rank matters less here than the fee: these seats stay open far down the list." },
+      college_title: { label: "Colleges — heading — {state}, {year}", value: "College wise NEET cut off {year} in {state}" },
+      college_intro: {
+        label: "Colleges — line — {state}",
+        long: true,
+        value: "Each college's cut off on {state}'s own merit seats, as a band (K = thousand, L = lakh), and its All India Quota band. Colleges are in order of name.",
+      },
+      bds_title: { label: "BDS — heading — {state}, {year}", value: "BDS cut off {year} in {state}" },
+      bds_intro: { label: "BDS — line", long: true, value: "Dental colleges on the state's own merit list, where three or more of them admitted in a category." },
+      lead_title: { label: "Enquiry band — heading — {short}", value: "Which {short} colleges fit your rank and category?" },
+      lead_body: {
+        label: "Enquiry band — line",
+        long: true,
+        value: "Tell us your rank, category and domicile. A counsellor sets out the state, All India and private seats that fit, in the order to fill them.",
+      },
+      others_title: { label: "Other states — heading", value: "NEET cut off in other states, government colleges" },
+      faq_title: { label: "Questions — heading — {state}", value: "NEET cut off in {state}: common questions" },
+      faq: {
+        label: "Questions, one 'Question | Answer' a line; a line whose figure is missing is left out",
+        long: true,
+        value:
+          "What is the NEET cut off {year} for MBBS government colleges in {state}? | For the General category, {state}'s own counselling admitted up to All India Rank {gov_gen} in government colleges ({rounds}, {gov_n} colleges).\n" +
+          "What is the {short} NEET cut off for OBC, SC, ST and the other categories? | In {year}, the last ranks in {state}'s government colleges on the state quota were {gov_all}.\n" +
+          "How far does the {short} cut off move after round 1? | In {year}, the last General seat in a government college went to rank {gov_gen_r1} in round 1 and to {gov_gen} by the last round published.\n" +
+          "What is the NEET cut off for private medical colleges in {state}? | On the seats the state fills on merit, the last General seat in a private college went to All India Rank {pvt_gen} in {year}, across {pvt_n} colleges.\n" +
+          "Do private medical colleges in {state} have management or NRI seats? | {no_paid_note}\n" +
+          "What rank gets a management seat in {state}? | On the {paid_name} list, private colleges in {state} admitted up to All India Rank {paid_last} in {year}, across {paid_n} colleges. The fee decides these seats more than the rank does.\n" +
+          "What is the All India Quota cut off in {state}? | In MCC's {aiq_year} All India Quota, the last General seat in {state}'s government colleges went to All India Rank {aiq_gen}. These seats are open to candidates of any state.\n" +
+          "Which rank is safe for a government MBBS seat in {state}? | Look at the middle college rather than the last one: in {year}, half of {state}'s government colleges had closed their General list by a rank of {gov_mid}. A rank inside that band had a real choice of colleges; a rank near {gov_gen} had far fewer.\n" +
+          "Is this cut off in marks or in rank? | In rank. Counselling allots seats by NEET All India Rank, and the marks behind a rank change every year with the paper. Your rank is printed on your NEET scorecard.\n" +
+          "What will the NEET {next_year} cut off be in {state}? | It is known only when the {next_year} counselling allots its seats. The {year} ranks on this page are the latest published allotments and the closest guide until then.",
+        was: [
+          "What is the NEET cut off {year} for MBBS government colleges in {state}? | For the General category, {state}'s own counselling admitted up to All India Rank {gov_gen} in government colleges ({rounds}, {gov_n} colleges). Round 1 alone had reached {gov_gen_r1}.\n" +
+          "What is the {short} NEET cut off for OBC, SC and ST? | In {year}, the last ranks in {state}'s government colleges on the state quota were OBC {gov_obc}, SC {gov_sc} and ST {gov_st}.\n" +
+          "What is the NEET cut off for private medical colleges in {state}? | On the seats the state fills on merit, the last General seat in a private college went to All India Rank {pvt_gen} in {year}, across {pvt_n} colleges. Management and NRI seats went further.\n" +
+          "What is the All India Quota cut off in {state}? | In MCC's {aiq_year} All India Quota, the last General seat in {state}'s government colleges went to All India Rank {aiq_gen}. These seats are open to candidates of any state.\n" +
+          "Which rank is safe for a government MBBS seat in {state}? | Look at the middle college rather than the last one: in {year}, half of {state}'s government colleges had closed their General list by a rank of {gov_mid}. A rank inside that band had a real choice of colleges; a rank near {gov_gen} had far fewer.\n" +
+          "Is this cut off in marks or in rank? | In rank. Counselling allots seats by NEET All India Rank, and the marks behind a rank change every year with the paper. Your rank is printed on your NEET scorecard.\n" +
+          "What will the NEET {next_year} cut off be in {state}? | It is known only when the {next_year} counselling allots its seats. The {year} ranks on this page are the latest published allotments and the closest guide until then.",
+        ],
+      },
+      cue: { label: "Link from other pages — {short}, {year}", value: "{short} NEET cut off {year}: category and college wise →" },
+      cue_note: { label: "Line under that link — {gov_gen}, {gov_n}", value: "Government colleges, General: last rank {gov_gen}" },
+    },
   },
   "page.quota_management.hero": {
     group: "Page: Management quota",
@@ -4457,6 +4615,29 @@ export const PAGE_COPY = {
         was: ["Twenty minutes, your actual rank and budget, and a straight read on what is reachable. No obligation after it."],
       },
       cta_button: { label: "Closing band — button", value: "Get Expert Counselling", was: ["Book my free call"] },
+    },
+  },
+  "page.bds.states": {
+    group: "Page: BDS colleges",
+    fields: {
+      title: { label: "State table — heading — {year}", value: "BDS cut off {year}, state wise" },
+      intro: {
+        label: "State table — line",
+        long: true,
+        value: "The last All India Rank each state admitted on its own merit list, in the government dental colleges and in the private ones. Management and NRI seats are not counted.",
+      },
+      note: {
+        label: "State table — small print",
+        long: true,
+        value: "A rank is the furthest any college in the group went, over three or more colleges, in any round published. Where a state keeps an SEBC or BC list in place of OBC, that list is shown and named.",
+      },
+      faq: {
+        label: "Questions, one 'Question | Answer' a line; a line whose figure is missing is left out — {year}, {govt_list}, {pvt_far}, {pvt_near}",
+        long: true,
+        value:
+          "What is the BDS cut off for government colleges in the state quota? | In {year}, the last General seat in government dental colleges went to All India Rank {govt_list}. Where a state has fewer than three, each college's own page shows its band.\n" +
+          "What is the BDS cut off for private colleges? | Private dental colleges go much further down the list. In {year}, their last General seat on the state's merit list went furthest in {pvt_far}, and closed earliest in {pvt_near}.",
+      },
     },
   },
   "page.bds.hero": {

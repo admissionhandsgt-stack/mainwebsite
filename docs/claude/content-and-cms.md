@@ -116,6 +116,8 @@ hogyi hai… kya 2168 colleges hai?… third party tool… bharosa girata hai." 
   `D:/Admisson Hands/hero_images_2026_11`. Still the older pictures: the 26 `uploads/branches-*.avif` specialty photos,
   the services carousel, `homepage_hero_doctors` / `pg_hero_doctors`. A Playwright `fullPage` screenshot draws these
   images grey (and drops the logo); check heroes with a plain viewport shot (`scripts/tmp/hero_shot.mjs`).
+- **A menu link can follow the live round** (2027-01-02): a url of `{round_page}` and the words `{round}` / `{year}` in its label are
+  filled by `lib/roundNav.ts` with the NEET PG round whose result is next or newest (rows 121, 122).
 - **Menus are grouped in Admin → Navigation.** A header item whose children have children is a mega menu:
   each child (url `#`) is a titled column, its links carry `nav_items.description` (migration 0042). MD/MS =
   Colleges & seats · Cutoff & results · Counselling guide · Fees, stipend & bond (since 2026-11-20, owner: "page mai aa

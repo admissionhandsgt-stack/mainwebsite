@@ -18,6 +18,7 @@ import { getThinDnbSlugs } from "@/lib/thinPages";
 import { getCityIndex, getCityPage } from "@/lib/cityQueries";
 import { getTopIndex, getTopUpdated, topPath, TOP_KIND_SLUGS } from "@/lib/topColleges";
 import { FEE_KINDS, feePath, getFeeStatesUg } from "@/lib/mbbsFeeTables";
+import { CUT_PAGES_SINCE, getUgStateCuts, hasCutPage, ugCutPath } from "@/lib/ugStateCuts";
 import { getOfficialBond } from "@/lib/officialBond";
 import { getOfficialStipend } from "@/lib/officialStipend";
 
@@ -486,6 +487,15 @@ async function buildSitemapGroups(): Promise<Record<SitemapGroup, SitemapEntry[]
     for (const s of states) add("states", seg(s.slug), 0.9);
   } catch (error) {
     console.error("[sitemap] MBBS fee pages could not be listed", error);
+  }
+  // NEET cut off for MBBS by state (2027-01-02): one page a state whose own results are held in All India Ranks, dated by
+  // the newest of them.
+  try {
+    for (const s of (await getUgStateCuts()).filter(hasCutPage)) {
+      out.states.push({ url: BASE + ugCutPath(seg(s.slug)), lastModified: s.updated && s.updated > CUT_PAGES_SINCE ? s.updated : CUT_PAGES_SINCE, changeFrequency: "monthly", priority: 0.9 });
+    }
+  } catch (error) {
+    console.error("[sitemap] state cut off pages could not be listed", error);
   }
   // Medical colleges by city (2026-11-11): indexed cities only (5+ MD/MS colleges, 3+ with a yearly fee), dated by the
   // newest change to their colleges or fees; the index is dated by the newest of them.

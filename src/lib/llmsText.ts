@@ -30,6 +30,8 @@ import { getStateRound } from "@/lib/stateRoundQueries";
 import { getNmcUgIndex } from "@/lib/nmcData";
 import { bandText, feePath, solid, type FeeBand } from "@/lib/mbbsFeeTables";
 import { nationalFees } from "@/lib/mbbsFeeWords";
+import { getUgStateCuts, hasCutPage, ugCutPath } from "@/lib/ugStateCuts";
+import { genLast } from "@/lib/ugCutWords";
 import { CONTACT_INFO } from "@/lib/constants";
 
 export const SITE = "https://www.admissionhands.com";
@@ -99,6 +101,7 @@ export async function llmsText(full: boolean): Promise<string> {
   const bond = await getOfficialBond().catch(() => null);
   // This year's round to point at: the latest one with a result, else the next one awaited.
   const fees = await nationalFees().catch(() => null);
+  const cutStates = (await getUgStateCuts()).filter(hasCutPage);
   const top = await getTopIndex().catch((): Awaited<ReturnType<typeof getTopIndex>> => ({ states: [], branches: [] }));
   const states = await Promise.all(ROUNDS.map((r) => getRoundState(current, r.round)));
   const liveIdx = states.map((s, i) => (s.status === "live" ? i : -1)).filter((i) => i >= 0).pop();
@@ -244,7 +247,8 @@ export async function llmsText(full: boolean): Promise<string> {
       .map((b) => link(`${SEARCH_NAME[b.name] && SEARCH_NAME[b.name] !== b.name ? `${b.name} (${SEARCH_NAME[b.name]})` : b.name} cutoff`, `/md-ms-india/branches/${b.slug}`, `${n(b.colleges)} colleges`)),
     "",
     "## NEET UG — MBBS, BDS, AYUSH",
-    link("NEET UG cutoff", "/neet-ug-cutoff", "All India Quota MBBS and BDS by category"),
+    link("NEET UG cutoff, state wise and category wise", "/neet-ug-cutoff", "each state's government colleges and the All India Quota, MBBS and BDS"),
+    ...cutStates.map((s) => link(`NEET cutoff for MBBS in ${s.name} ${s.year}`, ugCutPath(s.slug), `government colleges, last General rank ${n(genLast(s))} (AIR); private colleges, All India Quota, category and college wise`)),
     link("MBBS in India", "/mbbs-india", mbbsTotal.seats ? `${n(mbbsTotal.seats)} MBBS seats at ${n(mbbsTotal.colleges)} colleges on NMC's register, state by state` : "state by state, with every MBBS college"),
     link("MBBS colleges", "/mbbs-india/colleges"),
     ...(fees

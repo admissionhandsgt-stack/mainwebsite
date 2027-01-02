@@ -22,7 +22,7 @@ import { db } from "@/db/client";
 import { branchSlug } from "@/lib/branchSlug";
 import { getCollegeStipends, medianOf, officialCount, type ResolvedStipend, type StipendSource } from "@/lib/collegeStipend";
 import { logError } from "@/lib/logger";
-import { groupRank } from "@/lib/chance";
+import { MIN_GROUP, groupRank } from "@/lib/chance";
 
 const rows = <T,>(r: unknown) => r as unknown as T[];
 const num = (v: unknown) => (v == null ? null : Number(v));
@@ -82,7 +82,8 @@ async function aiqByCategory(counselling: string, course: string | null): Promis
   for (const x of r) {
     const year = Number(x.year);
     const y = byYear.get(year) ?? { year, rounds: [], categories: [] };
-    y.categories.push({
+    // A rank over one or two colleges is those colleges' own: the category is left out (lib/chance.ts MIN_GROUP).
+    if (Number(x.colleges) >= MIN_GROUP) y.categories.push({
       category: String(x.category),
       seats: Number(x.seats),
       colleges: Number(x.colleges),
@@ -104,12 +105,12 @@ async function aiqByCategory(counselling: string, course: string | null): Promis
 /** NEET UG: All India Quota closing ranks by category, per year, for one course. */
 export const getUgAiqCuts = unstable_cache(
   async (course: "MBBS" | "BDS") => aiqByCategory(UG_AIQ, course),
-  ["hub-ug-aiq-v1"],
+  ["hub-ug-aiq-v2"],
   { revalidate: 86400, tags: ["seat-data"] },
 );
 
 /** NEET PG: All India Quota closing ranks by category, per year, all branches together. */
-export const getPgAiqCuts = unstable_cache(async () => aiqByCategory(PG_AIQ, null), ["hub-pg-aiq-v1"], {
+export const getPgAiqCuts = unstable_cache(async () => aiqByCategory(PG_AIQ, null), ["hub-pg-aiq-v2"], {
   revalidate: 86400,
   tags: ["seat-data"],
 });

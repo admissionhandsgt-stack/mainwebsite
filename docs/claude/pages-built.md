@@ -511,3 +511,32 @@ only on college pages.
 - Linked from the MBBS hub, state and college pages, MBBS counselling pages, the top-colleges state pages, llms.txt; fee searches
   go to them in `hunt.ts` / `serpResearch.ts`.
 - **After a fee import:** `revalidate_tags.sh --purge seat-data nmc sitemap content`, then `notify_change.sh` for the states touched.
+
+## NEET cut off by state — `/neet-ug-cutoff/<state>` and the state tables on the hub (2027-01-02)
+
+Owner: *"do the next job required in the website, what about the SEO and website visibility"*. Google suggests "<state> neet cut
+off 2026 for mbbs government college" for nearly every state, "state wise neet cut off 2026", "which state has lowest cut off
+for mbbs", "bds cut off 2026 for government colleges"; the 2026 state results were in `closing_ranks` and no page answered.
+
+| Page | Answers |
+|---|---|
+| `/neet-ug-cutoff/<state>` (13) | the state's government and private colleges, category by category; AIQ in its government colleges; management and NRI seats; every college as a band; BDS |
+| `/neet-ug-cutoff` | the 13 states in one table (nearest General rank first), then the All India Quota state by state (23), then the national tables it had |
+| `/bds-india` | BDS state by state, government and private apart |
+
+- **Data:** `lib/ugStateCuts.ts` (cache `ug-state-cuts-v4`, tag `seat-data`). Only `rank_basis = 'All India Rank'` rows of the
+  newest year that reached round 3: a state's own merit number never sits beside an AIR. States without them (Tamil Nadu,
+  Andhra Pradesh, Kerala, Assam…) have no page and answer 404; they appear in the AIQ table.
+- **Rules:** a rank only over one owner + one quota + one category in **three or more colleges**; the middle college over five or
+  more, as a band; a college only as bands, in order of name. States may be ordered by rank (a state is a group). The
+  national tables (`aiqByCategory`) now drop a category held by one or two colleges too — BDS EWS PwD was one college's rank.
+- **Dental colleges** are not in the register that gives `ownership`; `GOVT_DENTAL` knows the government ones by name.
+- **Private colleges in Uttar Pradesh have no management or NRI quota** (owner, 2027-01-02; the 2025 and 2026 allotments agree:
+  an open list and a minority list). `site.ug_quota_facts` lists such states, `lib/ugQuotaFacts.ts` reads it: the cut off page,
+  the MBBS state page's seats answer and the MBBS counselling page follow it. MBBS/BDS college pages name only the kinds of seat in
+  their own allotments (`otherSeats` in `lib/cutoffBands.ts`), for every state.
+- Words: `page.ug_cut_state`, `page.neet_ug_cutoff.states`, `page.bds.states`. Words that name a missing figure drop out whole.
+- Linked from MBBS state pages (`UgCutCue`), MBBS college pages, MBBS counselling pages, llms.txt, the sitemap's states file, menus
+  (`scripts/sql/nav_neet_ug_cut_off_by_state_2027_01_02.sql`).
+- **After a UG import:** `revalidate_tags.sh --purge seat-data sitemap`, then read a changed state's page against a direct query
+  (`scripts/tmp/` keeps none; the check is: every rank printed must be a 3+ college figure of `closing_ranks`).

@@ -8,6 +8,8 @@ import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
 import { fitTitle, fitDescription } from "@/lib/seoTitle";
 import { CONTACT_INFO, OFFICE } from "@/lib/constants";
 import { feePath, getFeeStatesUg } from "@/lib/mbbsFeeTables";
+import { getUgStateCuts, hasCutPage, ugCutPath } from "@/lib/ugStateCuts";
+import { noPaidNote } from "@/lib/ugQuotaFacts";
 import { counsellingYear, getCounselPgStates, getCounselUgStates, sameState } from "@/lib/counselStates";
 import DataHero from "@/components/hero/DataHero";
 import StateAuthority from "@/components/states/StateAuthority";
@@ -39,10 +41,11 @@ async function load(slug: string) {
   const p = await getStatePage(slug);
   if (!p || !p.nmc) return null;
   const name = p.state.name;
-  const [authority, team, contact] = await Promise.all([
+  const [authority, team, contact, noPaid] = await Promise.all([
     getStateAuthority(name),
     pageCopy("page.services.figures"),
     getContactInfo().catch(() => null),
+    noPaidNote(name),
   ]);
   const year = counsellingYear();
   const nmc = p.nmc;
@@ -57,7 +60,9 @@ async function load(slug: string) {
     years: team.years,
     students: team.students,
     hours: OFFICE.hoursShort,
+    no_paid_note: noPaid ?? "",
   });
+  if (noPaid) c.route_state = c.route_state_no_paid;
   return { p, name, nmc, states, authority, c, year, contact };
 }
 
@@ -79,10 +84,11 @@ export default async function CounselUgStatePage(props: Props) {
   if (!d) notFound();
   const { p, name, nmc, c, authority, contact } = d;
   const path = `/counselling/mbbs/${p.state.slug}`;
-  const [heroImage, pgStates, feeStates] = await Promise.all([
+  const [heroImage, pgStates, feeStates, hasCut] = await Promise.all([
     pageHeroImage(`page.ug_state.${p.state.slug}.hero`, "page.ug_state.hero"),
     getCounselPgStates().catch(() => []),
     getFeeStatesUg().catch((): Awaited<ReturnType<typeof getFeeStatesUg>> => []),
+    getUgStateCuts().then((l) => l.some((s) => s.slug === p.state.slug && hasCutPage(s))),
   ]);
   const pg = sameState(pgStates, name);
   const phone = contact?.phoneNumber || CONTACT_INFO.phone;
@@ -99,7 +105,8 @@ export default async function CounselUgStatePage(props: Props) {
   const links = [
     { label: `MBBS colleges and seats in ${name}`, href: `/mbbs-india/${p.state.slug}`, note: "Every college, NMC's seats and the cut off band" },
     ...(feeStates.some((s) => s.slug === p.state.slug) ? [{ label: `MBBS fees in ${name}`, href: feePath(p.state.slug), note: "Government and private colleges, seat by seat" }] : []),
-    { label: "NEET UG cut off", href: "/neet-ug-cutoff", note: "All India Quota, category by category" },
+    ...(hasCut ? [{ label: `NEET cut off for MBBS in ${name}`, href: ugCutPath(p.state.slug), note: "Government and private colleges, category by category" }] : []),
+    { label: "NEET UG cut off, state wise", href: "/neet-ug-cutoff", note: "Every state and the All India Quota" },
     { label: "Deemed universities", href: "/mbbs-india/deemed-universities", note: "MBBS at deemed universities, through MCC" },
     { label: "Check your MBBS colleges", href: "/neet-college-predictor?course=mbbs", note: "Your rank, your chance at each college" },
     ...(pg ? [{ label: `NEET PG counselling in ${pg.name}`, href: `/counselling/neet-pg/${pg.slug}` }] : []),

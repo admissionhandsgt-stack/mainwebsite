@@ -36,6 +36,24 @@ export interface BandRow {
   byCategory: Partial<Record<BandCategory, string>>;
 }
 
+/**
+ * The kinds of seat this college has that its bands do not show, as a phrase — "PwD, NRI and management", or "Minority" at a
+ * college in Uttar Pradesh, whose private colleges have no management or NRI quota (owner, 2027-01-02). Empty when none.
+ */
+export function otherSeats(cutoffs: CourseCutoff[], bands: BandRow[]): string {
+  const shown = new Set(bands.flatMap((b) => Object.keys(b.byCategory)));
+  const has = (re: RegExp) => cutoffs.some((c) => re.test(c.quota ?? "") || re.test(c.category));
+  const xs = [
+    ...["OBC", "SC", "ST", "EWS"].filter((f) => !shown.has(f) && cutoffs.some((c) => FAMILY.get(categoryKey(c.category)) === f)),
+    ...(has(/pwd|disab|handicap|\bph\b/i) ? ["PwD"] : []),
+    ...(has(/\bnri\b/i) ? ["NRI"] : []),
+    ...(has(/manag|mgmt|others \(q\)|private seats|private mq/i) ? ["management"] : []),
+    ...(has(/minor|\bmin\b/i) ? ["minority"] : []),
+  ];
+  const text = xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0] ?? "";
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 const trendOf = (latest: number | null, previous: number | null): BandRow["trend"] => {
   if (!latest || !previous) return null;
   const d = (latest - previous) / previous;

@@ -20,6 +20,8 @@ import { pageCopy, pageHeroImage } from "@/lib/pageCopy";
 import SectionHead from "@/components/ui/SectionHead";
 import TopCue from "@/components/top/TopCue";
 import MbbsFeeCue from "@/components/fees/MbbsFeeCue";
+import UgCutCue from "@/components/cutoffs/UgCutCue";
+import { noPaidNote } from "@/lib/ugQuotaFacts";
 import ExpertPlaybook from "@/components/lead/ExpertPlaybook";
 import DataTools from "@/components/ui/DataTools";
 import { toolLabels } from "@/lib/dataToolLabels";
@@ -126,13 +128,14 @@ export default async function MBBSStatePage(props: Props) {
   const name = p.state.name;
   const path = `/mbbs-india/${p.state.slug}`;
   // Words from Admin → Content → Text & numbers ("Page: MBBS state pages"); photo from Admin → Media.
-  const [copy, heroImage, authority, nmcUg, labels] = await Promise.all([
+  const [copy, heroImage, authority, nmcUg, labels, noPaid] = await Promise.all([
     pageCopy("page.ug_state.hero", { state: name, count: inr(p.colleges.length), counsellings: bodiesOf(p) }),
     pageHeroImage(`page.ug_state.${p.state.slug}.hero`, "page.ug_state.hero"),
     getStateAuthority(name),
     // NMC's MBBS seats and ownership per college (lib/nmcData.ts), for the college table.
     getNmcUgIndex().catch((): Awaited<ReturnType<typeof getNmcUgIndex>> => ({})),
     toolLabels("fees_search"),
+    noPaidNote(name),
   ]);
   // The college table's rows as printed, and the filters it offers (type and city, only those present).
   const tableRows = p.colleges.map((c) => {
@@ -164,7 +167,9 @@ export default async function MBBSStatePage(props: Props) {
               (nmc.colleges > nmc.govtColleges
                 ? ` and ${inr(nmc.seats - nmc.govtSeats)} at ${nmc.colleges - nmc.govtColleges} private ${nmc.colleges - nmc.govtColleges === 1 ? "college or deemed university" : "colleges and deemed universities"}.`
                 : ".") +
-              ` These are approved seats; how they split between the All India Quota, the state quota and management seats depends on the college.`,
+              (noPaid
+                ? ` These are approved seats. ${noPaid}`
+                : ` These are approved seats; how they split between the All India Quota, the state quota and management seats depends on the college.`),
           },
         ]
       : []),
@@ -404,7 +409,8 @@ export default async function MBBSStatePage(props: Props) {
             </div>
             </>
           )}
-          <div className="mt-6 grid gap-3 lg:grid-cols-2">
+          <div className="mt-6 grid gap-3 lg:grid-cols-[repeat(auto-fit,minmax(20rem,1fr))]">
+            <UgCutCue slug={p.state.slug} />
             <MbbsFeeCue slug={p.state.slug} />
             <TopCue slug={p.state.slug} />
           </div>

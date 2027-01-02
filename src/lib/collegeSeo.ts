@@ -31,7 +31,7 @@
 import { FULL_NAMES } from "@/lib/collegeFullNames";
 import type { CollegeDetail, CourseCutoff, CollegeFee } from "@/lib/collegeQueries";
 import { approxFee, exactFeeFor, exactInr, feeKind, isYearlyFee } from "@/lib/chance";
-import { generalBands } from "@/lib/cutoffBands";
+import { generalBands, otherSeats } from "@/lib/cutoffBands";
 import type { LiveBands } from "@/lib/collegeLiveBands";
 import { collegeName } from "@/lib/collegeName";
 
@@ -186,6 +186,7 @@ export function collegeFaqs(
     // (lib/cutoffBands.ts) — the rank itself stays with the counsellor.
     const bands = generalBands(cutoffs, 3);
     if (bands.length) {
+      const others = otherSeats(cutoffs, generalBands(cutoffs, 8));
       const said = bands
         .map((b) => `${b.band.replace(/\*$/, "")} on the ${b.quota} ${level === "pg" ? b.course + " " : ""}seat`)
         .join(", ");
@@ -199,9 +200,11 @@ export function collegeFaqs(
           `${said} — these are rank bands across all rounds, not exact ranks. ` +
           (cats.length
             ? `On the ${first.quota} ${level === "pg" ? first.course + " " : ""}seat the other categories closed at ${cats.join(", ")}. ` +
-              `PwD, NRI and management seats close at very different ranks; `
-            : `OBC, SC, ST, EWS and PwD seats, NRI and management close at very different ranks; `) +
-          `sign in free on AdmissionHands to see your own chance at this college, and your counsellor takes you ` +
+              (level === "pg" ? `PwD, NRI and management seats close at very different ranks; ` : "")
+            : level === "pg" ? `OBC, SC, ST, EWS and PwD seats, NRI and management close at very different ranks; ` : "") +
+          // An MBBS college names only the seats it has: not every state has management or NRI seats (2027-01-02).
+          (level === "ug" && others ? `${others} seats close at very different ranks; ` : "") +
+          `${level === "ug" && !others ? "S" : "s"}ign in free on AdmissionHands to see your own chance at this college, and your counsellor takes you ` +
           `through the round-by-round detail.`,
       });
     }

@@ -17,6 +17,9 @@ import SectionHead from "@/components/ui/SectionHead";
 import OpenOnHash from "@/components/ui/OpenOnHash";
 import { ChevronDown, MapPin } from "lucide-react";
 import { displayName } from "@/lib/collegeName";
+import { StateRankTable } from "@/components/cutoffs/UgCutTables";
+import { faqLines } from "@/lib/hinglishFaq";
+import { catOf, getUgStateCuts, hasCutPage, ugCutPath, type CutBlock, type UgStateCut } from "@/lib/ugStateCuts";
 
 const stateSlug = (s: string) => s.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 /**
@@ -28,6 +31,16 @@ const stateSlug = (s: string) => s.toLowerCase().replace(/&/g, " and ").replace(
 
 const PATH = "/bds-india";
 const n = (v: number | null | undefined) => (v == null ? "—" : v.toLocaleString("en-IN"));
+/** Each state's dental colleges on its own merit list: government and private apart, one seat type a row. */
+const bdsRows = (cuts: UgStateCut[]) =>
+  cuts.flatMap((s) => {
+    const best = (owner: CutBlock["owner"]) => s.bds.filter((b) => b.owner === owner && b.kind === "merit" && catOf(b.categories, "General")).sort((a, b) => b.colleges - a.colleges)[0];
+    return [best("government"), best("private")].flatMap((b) => (b ? [{ state: s, block: b, last: catOf(b.categories, "General")!.last }] : []));
+  });
+const named = (rows: ReturnType<typeof bdsRows>) => {
+  const xs = rows.map((r) => `${r.state.name} (${n(r.last)})`);
+  return xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0];
+};
 const complete = (years: YearCuts[]) => years.find((y) => y.rounds.includes("R3")) ?? years[0];
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,7 +52,8 @@ export async function generateMetadata(): Promise<Metadata> {
   // india", "bds cutoff": the AIQ figure is the page's own FAQ answer.
   return resolveMetadata(PATH, {
     title: fitTitle(
-      `BDS Cutoff${y}: AIQ Closing Ranks & All ${colleges.length} BDS Colleges`,
+      `BDS Cut Off${y} for Government Colleges & All ${colleges.length} BDS Colleges`,
+      `BDS Cut Off${y}: Government & Private, ${colleges.length} BDS Colleges`,
       `BDS Cutoff${y} & ${colleges.length} BDS Colleges in India`,
       `BDS Colleges in India: Cutoff${y} & Counselling`,
     ),
@@ -57,7 +71,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BdsPage() {
-  const [{ colleges, counsellings }, years] = await Promise.all([getBdsColleges(), getUgAiqCuts("BDS")]);
+  const [{ colleges, counsellings }, years, cuts] = await Promise.all([getBdsColleges(), getUgAiqCuts("BDS"), getUgStateCuts()]);
   const year = complete(years);
   const ur = year?.categories.find((c) => c.category === "UR");
 
@@ -68,7 +82,21 @@ export default async function BdsPage() {
   }
   const states = [...byState.entries()].sort((a, b) => b[1].length - a[1].length);
   // Words from Admin → Content → Text & numbers ("Page: BDS colleges"); photo from Admin → Media.
-  const [copy, heroImage] = await Promise.all([pageCopy("page.bds.hero", { year: year?.year ?? "" }), pageHeroImage("page.bds.hero")]);
+  const rows = bdsRows(cuts);
+  const govt = rows.filter((r) => r.block.owner === "government").sort((a, b) => a.last - b.last);
+  const pvt = rows.filter((r) => r.block.owner === "private").sort((a, b) => a.last - b.last);
+  const tokens = {
+    year: rows[0]?.state.year ?? undefined,
+    govt_list: govt.length ? govt.map((r) => `${n(r.last)} in ${r.state.name}`).join(", ") : undefined,
+    pvt_far: pvt.length >= 5 ? named([...pvt].reverse().slice(0, 3)) : undefined,
+    pvt_near: pvt.length >= 5 ? named(pvt.slice(0, 3)) : undefined,
+  };
+  const [copy, heroImage, w, raw] = await Promise.all([
+    pageCopy("page.bds.hero", { year: year?.year ?? "" }),
+    pageHeroImage("page.bds.hero"),
+    pageCopy("page.bds.states", tokens),
+    pageCopy("page.bds.states"),
+  ]);
 
   const faqs = [
     {
@@ -86,6 +114,7 @@ export default async function BdsPage() {
           },
         ]
       : []),
+    ...faqLines(raw.faq, tokens),
     {
       question: "Which counselling fills BDS seats?",
       answer: `In the published results: ${counsellings
@@ -161,6 +190,25 @@ export default async function BdsPage() {
           <div className="mt-5">
             <CategoryCutTable cuts={year.categories} />
           </div>
+        </section>
+      )}
+
+      {rows.length > 0 && (
+        <section id="state-wise" className="container-custom scroll-mt-24 pb-10 md:pb-14">
+          <SectionHead icon="map" title={w.title} intro={w.intro} />
+          <StateRankTable
+            rows={[...govt, ...pvt].map((r) => ({
+              key: `${r.state.slug}-${r.block.owner}`,
+              href: hasCutPage(r.state) ? `${ugCutPath(r.state.slug)}#bds` : `/mbbs-india/${r.state.slug}`,
+              name: r.state.name,
+              tag: r.block.owner,
+              categories: r.block.categories,
+              colleges: r.block.colleges,
+            }))}
+            caption={w.title}
+            unit="Colleges"
+          />
+          <p className="mt-3 max-w-[90ch] text-[13px] leading-relaxed text-muted-foreground">{w.note}</p>
         </section>
       )}
 

@@ -12,12 +12,21 @@ import CategoryCutTable from "@/components/cutoffs/CategoryCutTable";
 import StructuredData, { breadcrumb, faqPage, webPage } from "@/components/seo/StructuredData";
 import LeadCapture from "@/components/lead/LeadCapture";
 import TelegramJoin from "@/components/engage/TelegramJoin";
+import { StateRankTable } from "@/components/cutoffs/UgCutTables";
+import { fitDescription, fitTitle } from "@/lib/seoTitle";
+import { faqLines } from "@/lib/hinglishFaq";
+import { stateShort } from "@/lib/mbbsFeeWords";
+import { catOf, getUgStateCuts, govBlock, hasCutPage, ugCutPath } from "@/lib/ugStateCuts";
+import { genLast, hubTokens, tightFirst } from "@/lib/ugCutWords";
 
 /**
  * "NEET cutoff for MBBS", "MBBS cutoff for government college", "NEET cutoff
  * for OBC" — the most-typed admission searches, answered from the All India
  * Quota's own closing ranks. Ranges per category, both ends named; the seat
  * rows stay on each college's page behind the gate. See lib/cutoffHubQueries.ts.
+ *
+ * 2027-01-02: "state wise neet cut off 2026", "which state has lowest cut off for mbbs" — one table of the states' own
+ * quota (lib/ugStateCuts.ts), each row opening its state's page, and one of the All India Quota state by state.
  */
 
 const PATH = "/neet-ug-cutoff";
@@ -28,17 +37,27 @@ const complete = (years: YearCuts[]) => years.find((y) => y.rounds.includes("R3"
 const open = (y: YearCuts | undefined) => y?.categories.find((c) => c.category === "UR") ?? y?.categories[0];
 
 export async function generateMetadata(): Promise<Metadata> {
-  const years = await getUgAiqCuts("MBBS");
+  const [years, cuts] = await Promise.all([getUgAiqCuts("MBBS"), getUgStateCuts()]);
   const mbbs = complete(years);
   // The year in progress leads the title once it has rounds: people search the
   // current year, and the page already carries its round 1 and 2.
   const later = years.find((y) => mbbs && y.year > mbbs.year);
   const span = later ? `${later.year} & ${mbbs?.year}` : `${mbbs?.year ?? ""}`;
+  const named = ["bihar", "uttar-pradesh", "maharashtra"].flatMap((slug) => {
+    const s = cuts.find((x) => x.slug === slug && hasCutPage(x));
+    return s ? [`${stateShort(s.name)} ${n(genLast(s))}`] : [];
+  });
   return resolveMetadata(PATH, {
-    title: `NEET UG Cutoff ${span}: MBBS & BDS Closing Rank by Category`,
-    description: `NEET UG ${mbbs?.year ?? ""} All India Quota closing ranks for MBBS and BDS, by category — the round-1 close and the last rank admitted, from MCC's published results.`,
+    title: fitTitle(
+      ...(named.length ? [`NEET UG Cut Off ${span}: State Wise & Category Wise (MBBS, BDS)`, `NEET UG Cut Off ${span}: State Wise & Category Wise`] : []),
+      `NEET UG Cut Off ${span}: MBBS & BDS Closing Rank by Category`,
+    ),
+    description: fitDescription(
+      ...(named.length >= 2 ? [`State wise NEET ${mbbs?.year ?? ""} cut off for MBBS government colleges: last General rank ${named.join(", ")}. Also OBC, SC, ST, EWS, AIQ and BDS.`] : []),
+      `NEET UG ${mbbs?.year ?? ""} cut off for MBBS and BDS by category: the round 1 close and the last rank admitted in the All India Quota.`,
+    ),
     keywords:
-      "NEET UG cutoff, NEET cutoff for MBBS, MBBS cutoff for government college, NEET cutoff for OBC, NEET cutoff for SC, BDS cutoff, AIQ cutoff, NEET closing rank",
+      "state wise neet cut off 2026, NEET UG cutoff, NEET cutoff for MBBS, MBBS cutoff for government college, NEET cutoff for OBC, NEET cutoff for SC, BDS cutoff, AIQ cutoff, NEET closing rank",
   });
 }
 
@@ -55,7 +74,7 @@ function YearBlock({ title, y, note }: { title: string; y: YearCuts; note?: stri
 }
 
 export default async function NeetUgCutoffPage() {
-  const [mbbsYears, bdsYears, states] = await Promise.all([getUgAiqCuts("MBBS"), getUgAiqCuts("BDS"), getMbbsStates()]);
+  const [mbbsYears, bdsYears, states, cuts] = await Promise.all([getUgAiqCuts("MBBS"), getUgAiqCuts("BDS"), getMbbsStates(), getUgStateCuts()]);
   const mbbs = complete(mbbsYears);
   const bds = complete(bdsYears);
   const mbbsLater = mbbsYears.find((y) => mbbs && y.year > mbbs.year);
@@ -64,12 +83,20 @@ export default async function NeetUgCutoffPage() {
   const obc = mbbs?.categories.find((c) => c.category === "OBC");
   const sc = mbbs?.categories.find((c) => c.category === "SC");
   // Words from Admin → Content → Text & numbers ("Page: NEET UG cutoff"); photo from Admin → Media.
-  const [copy, heroImage] = await Promise.all([
+  const tokens = { ...hubTokens(cuts), year: cuts.find(hasCutPage)?.year ?? mbbs?.year };
+  const [copy, heroImage, w, raw] = await Promise.all([
     pageCopy("page.neet_ug_cutoff.hero", { year: mbbs?.year ?? "" }),
     pageHeroImage("page.neet_ug_cutoff.hero"),
+    pageCopy("page.neet_ug_cutoff.states", tokens),
+    pageCopy("page.neet_ug_cutoff.states"),
   ]);
+  const own = tightFirst(cuts).map((s) => ({ key: s.slug, href: ugCutPath(s.slug), name: s.name, categories: govBlock(s)!.categories, colleges: govBlock(s)!.colleges }));
+  const aiqStates = cuts
+    .filter((s) => catOf(s.aiq, "General"))
+    .map((s) => ({ key: s.slug, href: hasCutPage(s) ? `${ugCutPath(s.slug)}#all-india-quota` : `/mbbs-india/${s.slug}`, name: s.name, categories: s.aiq, colleges: s.aiqColleges }));
 
   const faqs = [
+    ...faqLines(raw.faq, tokens),
     ...(ur && mbbs
       ? [
           {
@@ -156,6 +183,14 @@ export default async function NeetUgCutoffPage() {
         }
       />
 
+      {own.length > 0 && (
+        <section id="state-wise" className="container-custom scroll-mt-24 pt-10 md:pt-14">
+          <SectionHead icon="map" eyebrow={w.own_eyebrow} title={w.own_title} intro={w.own_intro} />
+          <StateRankTable rows={own} caption={w.own_title} unit="Colleges" />
+          <p className="mt-3 max-w-[90ch] text-[13px] leading-relaxed text-muted-foreground">{w.own_note}</p>
+        </section>
+      )}
+
       <section className="container-custom py-10 md:py-14">
         <SectionHead
           icon="college"
@@ -170,6 +205,13 @@ export default async function NeetUgCutoffPage() {
             y={mbbsLater}
             note={`Counselling for ${mbbsLater.year} is still running and these are the rounds released so far — later rounds usually reach further.`}
           />
+        )}
+        {aiqStates.length > 0 && (
+          <div id="aiq-state-wise" className="mt-10 scroll-mt-24">
+            <h3 className="text-lg font-semibold text-foreground">{w.aiq_title}</h3>
+            <p className="mt-1 max-w-[80ch] text-sm text-muted-foreground">{w.aiq_intro}</p>
+            <StateRankTable rows={aiqStates} caption={w.aiq_title} unit="Colleges" />
+          </div>
         )}
       </section>
 
@@ -187,11 +229,8 @@ export default async function NeetUgCutoffPage() {
       )}
 
       <section className="container-custom py-10 md:py-14">
-        <SectionHead icon="map" eyebrow="85% state quota" title="State quota cutoffs" />
-        <p className="mt-2 max-w-[70ch] text-muted-foreground">
-          The other 85% of government seats, and private college seats, are filled by each state on its own merit list — a
-          state rank, not AIR. Open your state for its colleges and the counselling that fills them.
-        </p>
+        <SectionHead icon="map" eyebrow="85% state quota" title={w.all_title} />
+        <p className="mt-2 max-w-[70ch] text-muted-foreground">{w.all_intro}</p>
         <ul className="mt-5 flex flex-wrap gap-2">
           {states.map((s) => (
             <li key={s.slug}>

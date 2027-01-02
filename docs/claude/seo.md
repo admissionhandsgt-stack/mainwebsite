@@ -588,3 +588,10 @@ round the state has posted about (`noticeRound`, `round_label`) and its notices 
 linked from every PG stipend and fee state page and from /neet-pg-counselling/<current year>, which linked none of them
 ("<state> neet pg counselling" stood at #9-15 in every state). Judge around 20 Jan 2027; Google's January 2027 core update
 is announced, so compare with untouched pages.
+
+**2027-01-02 — the round page before its result, and cut offs by state.** /neet-pg-counselling/2026/round-3-result stood at #8-9 on
+500-3,000 impressions a day with few clicks, and only about five pages linked to it: its title and H1 now carry the result date,
+MCC's notices for the round are on it, last years' round pages point to it, and the menu and footer link it from every page.
+New family `/neet-ug-cutoff/<state>` (`pages-built.md`); the hub's title is "state wise & category wise", BDS's is "for
+government colleges" (#13 before). Judge the round page on 9-12 Jan and the states around 1 Feb 2027. Not built: NEET UG / PG 2027 exam pages — NTA's site
+refuses automated reading and NBEMS lists no 2027 exam, so no date could be confirmed.
