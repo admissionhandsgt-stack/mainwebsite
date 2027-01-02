@@ -18,7 +18,8 @@ import { isAdminSubdomain } from '@/utils/envHelper'
 import { getNav, getSettings, getLiveAlerts, setting } from '@/lib/content'
 import { currentUser } from '@/lib/userAuth'
 import { profileIncomplete } from '@/lib/counsellingProfile'
-import { getTelegramCue } from '@/lib/mccResults'
+import { getNavRound, getTelegramCue } from '@/lib/mccResults'
+import { fillRoundNav } from '@/lib/roundNav'
 
 /*
   Fonts: all three are `swap`, so no text ever waits for one — it paints in the
@@ -112,8 +113,9 @@ export default async function RootLayout({
   // 0.105, over Google's 0.1, from exactly that. Read here, the bar and the
   // space for it are both in the first HTML.
   // And the NEET PG round whose result is next, for the Telegram invites (cached; null between counsellings).
-  const [headerNav, footerExplore, footerQuick, settings, liveAlerts, telegramCue] = isAdmin
-    ? [[], [], [], {} as Record<string, string>, [], null]
+  // `navRound` fills the menu items that follow the running round (lib/roundNav.ts).
+  const [headerNav, footerExplore, footerQuick, settings, liveAlerts, telegramCue, navRound] = isAdmin
+    ? [[], [], [], {} as Record<string, string>, [], null, null]
     : await Promise.all([
         getNav('header'),
         getNav('footer_explore'),
@@ -121,6 +123,7 @@ export default async function RootLayout({
         getSettings(),
         getLiveAlerts(),
         getTelegramCue(),
+        getNavRound(),
       ])
 
   // Who, if anyone, is signed in. The layout already reads headers() so it is
@@ -192,9 +195,9 @@ export default async function RootLayout({
             <SiteShell
               accountName={siteUser?.name?.split(' ')[0] ?? (siteUser ? 'Account' : null)}
               resumeProfile={resumeProfile}
-              headerNav={headerNav}
-              footerExplore={footerExplore}
-              footerQuick={footerQuick}
+              headerNav={fillRoundNav(headerNav, navRound)}
+              footerExplore={fillRoundNav(footerExplore, navRound)}
+              footerQuick={fillRoundNav(footerQuick, navRound)}
               footerTagline={setting(settings, 'footer.tagline')}
               headerCtaLabel={setting(settings, 'header.cta_label')}
               showThemeToggle={setting(settings, 'header.show_theme_toggle', 'true') !== 'false'}

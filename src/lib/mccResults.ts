@@ -614,6 +614,31 @@ export const getTelegramCue = unstable_cache(
   { revalidate: 300, tags: ["mcc-results"] },
 );
 
+/**
+ * The round a menu link goes to (2027-01-02: Round 3's page, the site's biggest coming search, had links from five pages).
+ * A result of the last ten days; else the first round still awaited. Menu items write it as {round_page}, {round} and
+ * {year} (lib/roundNav.ts), so the link moves from round to round with MCC and never has to be edited.
+ */
+export const getNavRound = unstable_cache(
+  async (): Promise<{ year: number; label: string; path: string } | null> => {
+    try {
+      const year = await getCounsellingYear();
+      const specs = ROUNDS.filter((r) => r.order <= 4);
+      const states = await Promise.all(specs.map((r) => getRoundState(year, r.round)));
+      const fresh = states.findLastIndex((s) => s.status !== "pending" && !!s.detectedAt && Date.now() - new Date(s.detectedAt).getTime() < 10 * DAY_MS);
+      const i = fresh >= 0 ? fresh : states.findIndex((s) => s.status === "pending");
+      if (i < 0) return null;
+      const { year: y, label, path } = cueFor(year, specs[i]);
+      return { year: y, label, path };
+    } catch (error) {
+      logError(error, { route: "mccResults:navRound" });
+      return null;
+    }
+  },
+  ["mcc-nav-round-v1"],
+  { revalidate: 300, tags: ["mcc-results"] },
+);
+
 export interface LatestRound {
   year: number;
   spec: RoundSpec;

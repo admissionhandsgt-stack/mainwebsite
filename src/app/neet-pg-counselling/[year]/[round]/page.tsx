@@ -41,6 +41,7 @@ import CounselCard from "@/components/lead/CounselCard";
 import { getSeatMatrixOverview } from "@/lib/pgSeatData";
 import { ROUND_RULES, SOURCES } from "@/lib/choiceFillingRules";
 import { getStateRoundIndex } from "@/lib/stateRoundPages";
+import { getMccRoundNotices } from "@/lib/stateNotices";
 
 /**
  * /neet-pg-counselling/<year>/<round> (2026-10-21) — one round of MCC's NEET PG counselling, built by
@@ -72,6 +73,16 @@ const IST = new Intl.DateTimeFormat("en-IN", {
 const ist = (iso: string | null | undefined) => (iso ? `${IST.format(new Date(iso))} IST` : "");
 const DAY = new Intl.DateTimeFormat("en-IN", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" });
 const DAY_IST = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", year: "numeric" });
+const CLOCK = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit", hour12: true });
+const MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+/** Has the last date named in a schedule cell ("2 – 7 Jan, till 11:30 AM of 7 Jan") gone by? It is over at midnight IST that night. */
+function dayOver(text: string | null | undefined, year: number): boolean {
+  const all = [...(text ?? "").matchAll(/(\d{1,2})\s+([A-Za-z]{3})/g)].filter((m) => MON.includes(m[2].toLowerCase()));
+  const m = all[all.length - 1];
+  if (!m) return false;
+  const mon = MON.indexOf(m[2].toLowerCase());
+  return Date.now() > Date.UTC(mon < 6 ? year + 1 : year, mon, Number(m[1]), 18, 30); // 24:00 IST
+}
 /** "2nd round", as searched ("neet pg 2nd round result 2026"). */
 const ORDINAL: Record<number, string> = { 1: "1st round", 2: "2nd round", 3: "3rd round" };
 
@@ -214,11 +225,19 @@ export async function generateMetadata(props: { params: Promise<Params> }): Prom
   } else {
     const overdueMeta = !!when?.expected && Date.now() > when.expected.getTime() + 18.5 * 3600 * 1000; // past midnight IST after MCC's day
     const expected = when?.expected && !overdueMeta ? DAY.format(when.expected) : null;
+    const expectedShort = expected?.replace(/\s\d{4}$/, "") ?? null; // "9 Jan"
     const steps = d.steps;
     meta = await resolveMetadata(path, {
       // "neet pg round 2 result 2026", "neet pg round 2 date", "neet pg round 2 cut off 2025" (autocomplete,
       // Oct 2026): before the result, the page shows MCC's dates and last year's same round — its cut off.
+      // "… result date" and "… result time" are among the round's biggest searches (Search Console, Dec 2026 – Jan 2027):
+      // the day itself is in the title while MCC's schedule prints it; choice filling leaves it once it has closed.
       title: fitTitle(
+        ...(steps?.result && expectedShort
+          ? dayOver(steps.choiceFilling, year)
+            ? [`NEET PG ${T} Result ${year}: Date ${expectedShort}, Seat Allotment & Cut Off`, `NEET PG ${T} Result ${year}: Date ${expectedShort} & Seat Allotment`]
+            : [`NEET PG ${T} Result ${year}: Date ${expectedShort}, Choice Filling & Cut Off`, `NEET PG ${T} Result ${year}: Date ${expectedShort} & Choice Filling`]
+          : []),
         ...(steps?.choiceFilling ? [`NEET PG ${T} Result ${year}: Dates, Choice Filling & Cut Off`, `NEET PG ${year} ${T}: Choice Filling Dates & Result`] : []),
         ...(d.rule ? [`NEET PG ${T} Counselling ${year}: Date, Result, Rules & Cut Off`, `NEET PG ${T} ${year}: Date, Result, Rules & Cut Off`] : []),
         ...(prev ? [`NEET PG ${T} Result ${year}: Date, Seat Allotment & Cut Off`] : []),
@@ -239,6 +258,10 @@ export async function generateMetadata(props: { params: Promise<Params> }): Prom
                 ...(overdueMeta
                   ? [`NEET PG ${year} ${lc} result: MCC's schedule said ${res}; not out yet. MCC's PDF, seat allotment and branch-wise last rank here the moment it is out.`]
                   : []),
+                ...(dayOver(steps.choiceFilling, year)
+                  ? [`NEET PG ${year} ${lc} result date: ${res}, as per MCC's schedule${steps.reporting ? `; joining ${steps.reporting.split(",")[0].trim()}` : ""}. MCC's PDF, seat allotment and branch-wise last rank here the moment it is out.`]
+                  : []),
+                `NEET PG ${year} ${lc} result date: ${res}, as per MCC's schedule. Choice filling ${cf}. MCC's PDF, seat allotment and branch-wise cut off here once it is out.`,
                 `NEET PG ${year} ${lc}: ${reg ? `registration ${reg}, ` : ""}choice filling ${cf}, result ${res} as per MCC's schedule. MCC's PDF, seat allotment and branch-wise last rank here the moment it is out.`,
                 `NEET PG ${year} ${lc}: choice filling ${cf}, result ${res} as per MCC's schedule. Seat allotment and branch-wise last rank here the moment it is out.`,
                 `NEET PG ${year} ${lc}: choice filling ${cf}, result ${res} (MCC). Seat allotment and branch-wise last rank here when it is out.`,
@@ -282,6 +305,20 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
     // The same round in each state's own counselling (lib/stateRoundPages.ts): the running year only.
     year === current ? getStateRoundIndex().catch(() => null) : Promise.resolve(null),
   ]);
+  const running = year === current;
+  // MCC's own notices on this round, newest first ("neet pg round 3 latest news"); the rounds already out this year, for
+  // "what time will the result come"; and on an earlier year's page, the running year's same round.
+  const [notices, earlier, nowState, nowSchedule] = await Promise.all([
+    running ? getMccRoundNotices(spec.order) : Promise.resolve([]),
+    running ? Promise.all(ROUNDS.filter((r) => r.order < spec.order).map(async (r) => ({ r, s: await getRoundState(year, r.round) }))) : Promise.resolve([]),
+    running ? Promise.resolve(null) : getRoundState(current, spec.round),
+    running ? Promise.resolve([]) : getPgProcessContent().then((c) => c.schedule),
+  ]);
+  const nowWhen = nowState && nowState.status === "pending" ? roundSchedule(spec, current, nowSchedule) : null;
+  const nowDue = nowWhen?.expected && Date.now() < nowWhen.expected.getTime() + 18.5 * 3600 * 1000 ? DAY.format(nowWhen.expected) : null;
+  const pastTimes = earlier
+    .filter(({ s }) => s.status === "live" && s.detectedAt)
+    .map(({ r, s }) => `${r.label}'s by ${CLOCK.format(new Date(s.detectedAt!)).toUpperCase()} on ${DAY_IST.format(new Date(s.detectedAt!))}`);
   const stateRounds = (stateIndex?.entries ?? []).filter((e) => e.order === spec.order).sort((a, b) => a.state.localeCompare(b.state));
   const stateCopy = stateRounds.length ? await pageCopy("page.pg_state_round", { round: spec.label, year }) : null;
   const stateSlug = new Map(pgStates.map((s) => [s.name, s.slug]));
@@ -345,6 +382,9 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
     state_join_by: row?.stateJoinBy && row.stateJoinBy !== "—" ? row.stateJoinBy : undefined,
     prev_aiq_open_last: prev?.aiqOpenLast ? n(prev.aiqOpenLast) : undefined,
     prev_aiq_colleges: prev ? n(prev.aiqOpenColleges) : undefined,
+    past_times: pastTimes.length > 1 ? `${pastTimes.slice(0, -1).join(", ")} and ${pastTimes[pastTimes.length - 1]}` : pastTimes[0],
+    current,
+    current_due: nowDue ?? undefined,
   };
   const [copy, body, heroImage, shownBody] = await Promise.all([
     pageCopy("page.pg_round.hero", tokens),
@@ -359,19 +399,14 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
   const out = !live && (state.status === "detected" || state.status === "failed");
   // A reporting date that has passed is history (2026-11-05: Round 1's page still said "closes 2 Nov" on 5 Nov).
   // "2 Nov" is the counselling year's (a January date the next year's); it is over at midnight IST that night.
-  const joinPassed = (() => {
-    const m = when?.joinBy?.match(/(\d{1,2})\s+([A-Za-z]{3})/);
-    const mon = m ? ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(m[2].toLowerCase()) : -1;
-    if (!m || mon < 0) return false;
-    return Date.now() > Date.UTC(mon < 6 ? year + 1 : year, mon, Number(m[1]), 18, 30); // 24:00 IST
-  })();
+  const joinPassed = dayOver(when?.joinBy, year);
   // MCC's day has passed (the window's last date, from midnight IST after it) and nothing
   // is out: say so, never "expected around" a past date (owner, 2026-11-17).
   const overdue = !live && !out && !!when?.expected && Date.now() > when.expected.getTime() + 18.5 * 3600 * 1000;
   // MCC has put the round on hold (the admin's schedule row carries MCC's reason): that, before any date.
   const held = !live && !out && year === current && !!row?.hold;
   const resumed = held && !!row?.hold?.resumed;
-  const accent = live ? copy.accent_live : out ? copy.accent_out : resumed ? copy.accent_resumed : held ? copy.accent_hold : overdue ? copy.accent_overdue : expected ? copy.accent_pending : copy.accent_pending_nodate;
+  const accent = live ? copy.accent_live : out ? copy.accent_out : resumed ? copy.accent_resumed : held ? copy.accent_hold : overdue ? copy.accent_overdue : expected && steps?.result ? copy.accent_due : expected ? copy.accent_pending : copy.accent_pending_nodate;
   const subtitle = live
     ? copy.subtitle_live
     : state.status === "failed"
@@ -423,6 +458,7 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
               { label: body.fact_reading, value: state.status === "failed" ? body.fact_reading_failed : body.fact_reading_now, wide: true },
             ]
           : []),
+        ...(!out && !held && !overdue && expected && steps?.result ? [{ label: body.fact_result_date, value: expected, wide: true }] : []),
         ...(when ? [{ label: body.fact_window, value: when.window }] : []),
         ...(when?.joinBy ? [{ label: body.fact_join, value: when.joinBy }] : []),
         ...(matrix && matrix.year === year ? [{ label: body.fact_matrix, value: n(matrix.total), wide: true }] : []),
@@ -442,6 +478,7 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
       ]
     : [];
 
+  const dueAnswered = !result && !out && !held && !overdue && !!expected && !!steps?.result && !!steps.reporting;
   const faqs = [
     // A round that was on hold and moves again: the result, its date, choice filling and the hold, as searched.
     ...(resumed
@@ -450,6 +487,15 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
           { question: body.faq_h_when_q, answer: body.faq_h_when_a },
           { question: body.faq_h_choice_q, answer: body.faq_h_choice_a },
           { question: body.faq_h_why_q, answer: body.faq_h_why_a },
+        ]
+      : []),
+    // The awaited round's biggest questions first (Search Console, 26 Dec 2026 – 1 Jan 2027): its date, whether it is out,
+    // and the time of day, which MCC never gives — so the times of this year's earlier rounds.
+    ...(dueAnswered
+      ? [
+          { question: body.faq_due_q, answer: body.faq_due_a },
+          ...(pastTimes.length ? [{ question: body.faq_time_q, answer: body.faq_time_a }] : []),
+          { question: body.faq_isout_q, answer: body.faq_isout_a },
         ]
       : []),
     ...(!result && steps?.choiceFilling && steps.choiceLocking && steps.registration && steps.result && steps.reporting
@@ -467,7 +513,7 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
     // is in the round's rule) — the awaited round's question, asked of a round whose seats are now held.
     ...(result && year === current && rule ? [{ question: body.faq_r_leave_q, answer: body.faq_r_leave_a }] : []),
     ...(result && year === current && nextSpec && nextWhen?.window && nextWhen.joinBy ? [{ question: body.faq_next_q, answer: body.faq_next_a }] : []),
-    ...(!result && when?.joinBy ? [{ question: body.faq3_q, answer: body.faq3_a }] : []),
+    ...(!result && when?.joinBy && !dueAnswered ? [{ question: body.faq3_q, answer: body.faq3_a }] : []),
     // The awaited round's own questions (2026-11-20, Round 3): dates for both counsellings, who can take part,
     // registration, seats, resigning, upgrading, last year's cut off and the round's other name — from the bulletin.
     ...(!result && !held && rule && when?.window && row?.state && row.state !== "—" ? [{ question: body.faq_r_when_q, answer: body.faq_r_when_a }] : []),
@@ -576,6 +622,22 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
         </section>
       )}
 
+      {/* An earlier year's result is often what a search for this year's opens: the way to the running round, first thing. */}
+      {nowState && body.now_link && (
+        <section className={`container-custom ${topGap}`}>
+          <Link
+            href={roundPath(current, spec.slug)}
+            data-placement="round_past_to_current"
+            className="flex flex-col gap-1 rounded-2xl border border-primary/30 bg-primary-soft px-5 py-4 transition-colors hover:border-primary sm:flex-row sm:items-center sm:justify-between sm:gap-6"
+          >
+            <span className="font-heading text-[17px] font-bold leading-snug text-primary-strong dark:text-primary">{body.now_link} →</span>
+            <span className="text-[14px] leading-snug text-foreground/80">
+              {nowState.status !== "pending" ? body.now_note_out : nowDue ? body.now_note_due : body.now_note}
+            </span>
+          </Link>
+        </section>
+      )}
+
       {awaited && roundAlert(true)}
 
       {/* MCC posted a notice moving this round's dates that is not read in yet: the dates below may change. */}
@@ -623,6 +685,36 @@ export default async function RoundResultPage(props: { params: Promise<Params> }
               {(steps ?? row)?.source ? ` — ${(steps ?? row)!.source}` : ""}
             </p>
           )}
+        </section>
+      )}
+
+      {/* ------------------------------ MCC's own notices on this round, newest first ------------------------------ */}
+      {notices.length > 0 && !joinPassed && (
+        <section className="container-custom pt-8" id="latest">
+          <SectionHead icon="list" title={body.news_title} intro={body.news_intro} />
+          <ul className="mt-5 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+            {notices.map((x) => (
+              <li key={`${x.url}-${x.title}`} className="grid gap-x-5 gap-y-0.5 px-4 py-3 sm:grid-cols-[6.5rem_1fr]">
+                <time dateTime={x.on.slice(0, 10)} className="tnum text-[13px] font-semibold leading-6 text-muted-foreground">
+                  {DAY_IST.format(new Date(x.on))}
+                </time>
+                {x.url ? (
+                  <a
+                    href={x.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-placement="round_mcc_notice"
+                    className="text-[14.5px] font-semibold leading-snug text-foreground [overflow-wrap:anywhere] hover:text-primary hover:underline"
+                  >
+                    {x.title}
+                    <ExternalLink className="ml-1 inline h-3.5 w-3.5 align-[-2px] text-muted-foreground" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <span className="text-[14.5px] font-semibold leading-snug text-foreground">{x.title}</span>
+                )}
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

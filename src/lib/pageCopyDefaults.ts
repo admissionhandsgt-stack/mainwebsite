@@ -6572,7 +6572,7 @@ export const PAGE_COPY = {
     group: "Page: NEET PG round result",
     fields: hero({
       eyebrow: { label: "Hero eyebrow — {year}, {kind_label}", value: "NEET PG {year} · MCC · {kind_label}" },
-      title: { label: "Hero title — {year}, {round}", value: "NEET PG {year} {round} result:" },
+      title: { label: "Hero title — {year}, {round}", value: "NEET PG {year} {round} counselling result:", was: ["NEET PG {year} {round} result:"] },
       accent_live: { label: "Hero title, coloured part, result read — {total}", value: "{total} seats allotted" },
       subtitle_live: {
         label: "Hero line, result read — {round_lc}",
@@ -6598,6 +6598,7 @@ export const PAGE_COPY = {
           "MCC published it at {detected}, but its PDF could not be read automatically. Our team is on it. Meanwhile, MCC's own PDF is linked below.",
         ],
       },
+      accent_due: { label: "Hero title, coloured part, MCC's schedule prints the result's day — {expected}", value: "due on {expected}" },
       accent_pending: { label: "Hero title, coloured part, not out — {expected}", value: "expected around {expected}" },
       accent_pending_nodate: { label: "Hero title, coloured part, not out, no date", value: "not out yet" },
       // Owner, 2026-11-17 ("date bhi galat… chije change hoti rehti hai"): once MCC's scheduled day has passed and the
@@ -6679,8 +6680,41 @@ export const PAGE_COPY = {
       status_result: { label: "Badge: result", value: "Result" },
       status_out: { label: "Badge: PDF just out", value: "Just published" },
       status_pending: { label: "Badge: not out", value: "Awaited" },
+      fact_result_date: { label: "Card fact: the result's day, as MCC's schedule prints it", value: "Result date, MCC's schedule" },
       fact_window: { label: "Card fact: MCC's dates", value: "MCC's dates" },
       fact_join: { label: "Card fact: join by", value: "Join by" },
+      // An earlier year's page to the running year's same round (2027-01-02: 2025's and 2024's pages were shown for
+      // "neet pg round 3 result" and had no link to 2026's).
+      now_link: { label: "Earlier year's page: link to the running year's round — {current}, {round}", value: "NEET PG {current} {round} result" },
+      now_note_due: { label: "Earlier year's page: beside that link, the date known — {current_due}", value: "Due on {current_due} as per MCC's schedule. Dates, choice filling and rules." },
+      now_note_out: { label: "Earlier year's page: beside that link, the result out", value: "MCC's result PDF, seat allotment and branch-wise cut off." },
+      now_note: { label: "Earlier year's page: beside that link, no date", value: "This year's dates, rules and result." },
+      news_title: { label: "MCC's notices on the round: heading — {year}, {round}", value: "NEET PG {year} {round} latest news: MCC's notices" },
+      news_intro: {
+        label: "MCC's notices on the round: line",
+        value: "Newest first, each linked to MCC's own notice. A later notice replaces an earlier one.",
+        long: true,
+      },
+      faq_due_q: { label: "Question, awaited round with MCC's date — {year}, {round_lc}", value: "What is the NEET PG {year} {round_lc} result date?" },
+      faq_due_a: {
+        label: "Answer — {expected}, {year}, {round_lc}, {reporting}",
+        value:
+          "MCC's schedule puts the NEET PG {year} {round_lc} result on {expected}. Reporting and joining follow: {reporting}. MCC has changed its dates before, so check its latest notice, linked on this page.",
+        long: true,
+      },
+      faq_time_q: { label: "Question, awaited round: the time of day — {year}, {round_lc}", value: "At what time will the NEET PG {year} {round_lc} result be out?" },
+      faq_time_a: {
+        label: "Answer — {past_times} (this year's earlier rounds), {year}",
+        value: "MCC's schedule gives a date, not a time. In this year's earlier rounds the result was on MCC's site at different hours: {past_times}.",
+        long: true,
+      },
+      faq_isout_q: { label: "Question, awaited round: is it out — {year}, {round_lc}", value: "Is the NEET PG {year} {round_lc} result out?" },
+      faq_isout_a: {
+        label: "Answer — {expected}, {round_lc}",
+        value:
+          "It is due on {expected} as per MCC's schedule. When MCC publishes it, its result PDF is linked at the top of this page, with the seats allotted and the last rank admitted, branch by branch.",
+        long: true,
+      },
       dates_title: { label: "Dates table heading — {round}, {year}", value: "NEET PG {year} {round} dates" },
       dates_intro: {
         label: "Dates table line",

@@ -183,6 +183,18 @@ const loadHub = unstable_cache(
 );
 
 /**
+ * MCC's own NEET PG notices that name one round, newest first, for that round's page ("neet pg round 3 latest news",
+ * 2027-01-02). Our own pages in the alerts bar are not MCC's notices, so a link of ours is left out.
+ */
+export async function getMccRoundNotices(order: number, limit = 8): Promise<StateNotice[]> {
+  const all = await getHubNotices("pg", 800);
+  return all
+    .filter((x) => x.where === "MCC" && !x.state && !x.url?.startsWith("/") && !/\bUG\b/.test(x.title) && noticeRound(x.title) === order)
+    .slice(0, limit)
+    .map((x) => ({ ...x, title: x.title.replace(/^MCC(?:\s*\((?:PG|UG)\))?\s*:\s*/i, "").replace(/\.pdf$/i, "") }));
+}
+
+/**
  * The newest NEET PG or NEET UG notices from MCC, NBEMS, NMC and every state authority we follow — the same notices
  * the alerts bar and the state pages carry, by the same rules (other courses and dental PG left out).
  */
